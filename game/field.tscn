@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://field.gd" id="field"]
+[ext_resource type="Script" path="res://unit.gd" id="motion"]
+[ext_resource type="Script" path="res://camera.gd" id="view"]
+[ext_resource type="Script" path="res://destination.gd" id="marker"]
+[ext_resource type="Script" path="res://gait.gd" id="gait"]
+[ext_resource type="PackedScene" path="res://Kain.glb" id="kain"]
+[ext_resource type="Shader" path="res://floor.gdshader" id="floor"]
+[ext_resource type="Script" path="res://pennants.gd" id="pennants"]
+
+[sub_resource type="Environment" id="Day"]
+background_mode = 1
+background_color = Color(0.045, 0.065, 0.085, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.88, 1, 1)
+ambient_light_energy = 0.51
+tonemap_exposure = 0.87
+
+[sub_resource type="ShaderMaterial" id="Slate"]
+shader = ExtResource("floor")
+
+[sub_resource type="BoxMesh" id="Field"]
+material = SubResource("Slate")
+size = Vector3(64, 0.5, 64)
+
+[sub_resource type="BoxShape3D" id="Surface"]
+size = Vector3(64, 0.5, 64)
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mint"]
+shading_mode = 0
+albedo_color = Color(0.46, 1, 0.71, 1)
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Mint")
+inner_radius = 0.595
+outer_radius = 0.625
+rings = 96
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Order"]
+material = SubResource("Mint")
+inner_radius = 0.29
+outer_radius = 0.33
+rings = 48
+ring_segments = 8
+
+[sub_resource type="StyleBoxFlat" id="Box"]
+bg_color = Color(0.4, 1, 0.68, 0.09)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.46, 1, 0.71, 0.9)
+
+[node name="Field" type="Node3D"]
+script = ExtResource("field")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+
+[node name="Surface" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Field")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Surface")
+
+[node name="View" type="Camera3D" parent="." node_paths=PackedStringArray("focus")]
+physics_interpolation_mode = 2
+position = Vector3(0, 17.35, 11.18386)
+rotation = Vector3(-0.9773844, 0, 0)
+projection = 1
+current = true
+size = 7.65
+environment = SubResource("Day")
+script = ExtResource("view")
+frame_size = Vector2(13.6, 7.65)
+focus = NodePath("../Unit")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.96, -0.56, 0)
+light_color = Color(1, 0.96, 0.87, 1)
+light_energy = 0.46
+shadow_enabled = true
+shadow_bias = 0.045
+directional_shadow_max_distance = 42.0
+
+[node name="Unit" type="CharacterBody3D" parent="."]
+rotation = Vector3(0, -2.67, 0)
+collision_layer = 2
+script = ExtResource("motion")
+
+[node name="Collision" type="CollisionShape3D" parent="Unit"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Body")
+
+[node name="Selection" type="MeshInstance3D" parent="Unit"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("Ring")
+cast_shadow = 0
+
+[node name="Kain" parent="Unit" instance=ExtResource("kain")]
+rotation = Vector3(0, 3.1415927, 0)
+script = ExtResource("gait")
+
+[node name="Destination" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+visible = false
+script = ExtResource("marker")
+
+[node name="Pulse" type="MeshInstance3D" parent="Destination"]
+position = Vector3(0, 0.023, 0)
+mesh = SubResource("Order")
+cast_shadow = 0
+
+[node name="Pennants" type="Node2D" parent="."]
+script = ExtResource("pennants")
+
+[node name="Marquee" type="Panel" parent="."]
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box")

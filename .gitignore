@@ -1,0 +1,37 @@
+# Godot i izvezeni paketi
+.godot/
+.import/
+.mono/
+export_credentials.cfg
+*.translation
+*.tmp
+*.pck
+*.exe
+*.dll
+*.pdb
+*.apk
+*.aab
+*.keystore
+build/
+exports/
+runs/
+
+# Lokalne postavke, pristupni podaci i arhive
+.codex/
+.vscode/
+.idea/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+*.7z
+*.bak
+*.log
+*.mp4
+*.avi
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,36 @@
+# Bliss · stanje projekta
+
+## 23. decembar 2026. · Izdvajanje za privatni GitHub
+
+**Razvoj je na čekanju.** Izdvojena je verzija Sight 06 (`focus-e`) za Godot 4.8, sa odlukama iz razgovora o dizajnu. Igra ima jednu metu i jednog posmatrača na otvorenom polju. Cilj izdvajanja je da se sadržaj projekta može obnoviti bez stare Git istorije. Ovo je samostalna kopija na grani `main`. Izmene u ranijem radnom direktorijumu ne prenose se automatski.
+
+| Podatak | Vrednost |
+| --- | --- |
+| Izvorna grana | `experiment/godot-squad` |
+| Implementacija Sight 06 | `6f07730e507d8e679b2fa5bf1ca91b425c2090ec` |
+| Polazni commit pri izdvajanju | `3fb90b1e4a38642b633234ee78c0d6ced8496139` |
+| Dokumentacija | Odluke od 23. decembra obuhvataju i lokalne zapise nastale posle polaznog commita. |
+| Izvorna scena | [watch.tscn](game/watch.tscn) i [field.tscn](game/field.tscn) |
+| Sadržaj igre | [46 fajlova, 22.111.717 bajtova](docs/Sight06.sha256) |
+| SHA-256 korišćenog Godota | `8c7728414c31641c0ce9411dc0e00f2f06915890d7fbf94e63b6592379ee491c` |
+| SHA-256 proverenog lokalnog paketa | `b8b220dfb123ae308f742d6761ea42c39d1f3f2310015d3b43070cba7b4e1b5a` |
+
+### Provereno u izvornoj verziji 22. decembra
+
+Dva tempa prikaza dala su isti trag kroz 1.440 koraka simulacije. Prošlo je 289 provera i 20.864 geometrijska uzorka. Stalni ritam koraka gubio je metu na 1 m. Prilagođen ritam i izmene položaja ruku i krila održali su kontakt na svih 16 kružnih putanja. U 14.343 proverene poze nije pronađen ispitivani presek udova ili krila.
+
+Snimci, dijagnostika, paket i izvorni manifest ostaju u lokalnoj arhivi. Referenca za merenja je `research/standalone/solo/runs/focus-e/manifest.json` iz polaznog projekta. Pri izdvajanju su provereni bajtovi datoteka. Igra i merenja nisu ponovo pokretani.
+
+### Gde tražiti ponašanje
+
+[Pogled i otkrivanje](game/sentry.gd) · [Osmatranje](game/idle.gd) · [Okret u mestu](game/pivot.gd) · [Iscrtavanje konusa](game/sight.gdshader) · [Nalozi](game/field.gd) · [Kretanje](game/unit.gd)
+
+Za slobodnu igru ostaje procena da li posle gubitka kontakta zadržavanje poslednjeg smera od 0,48 s deluje prirodno. Otvorena pitanja su delimičan zaklon, istovremeno uočavanje više meta i odziv na ručne komande.
+
+### Sledeća provera tek po odobrenju
+
+Proveriti da li simulacija može da koristi smer lica nezavisno od prikaza konusa. Uporediti istih 1.440 koraka sa vidljivim, skrivenim i uklonjenim prikazom. Sačuvati prvu razliku u položaju, smeru, frontu ili stanju. Za poređenje će biti potrebna izvorna kontrolna putanja iz lokalne arhive. Detalji su u [odlukama o igri](docs/Architecture.md). Jedan visoki zid za Sight 07 dolazi kasnije.
+
+### Poreklo materijala
+
+Modeli i teksture u igri su adaptacije prema slikama koje je dizajner dostavio u arhivama `Kain-3D-Reference.zip` i `Raziel-Defiance.zip`. Uključene su samo datoteke Godot projekta. Originalne arhive, radni materijali za modelovanje, glasovi i istorijske verzije ostaju van ove kopije. Stariji resurs `watchman.res` je isključen iz izvoza u [podešavanjima](game/export_presets.cfg) i izostavljen ovde. Kopija je namenjena privatnom radu.

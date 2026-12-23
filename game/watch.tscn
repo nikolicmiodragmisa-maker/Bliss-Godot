@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://field.tscn" id="solo"]
+[ext_resource type="Script" path="res://sentry.gd" id="observer"]
+[ext_resource type="PackedScene" path="res://Raziel.glb" id="raziel"]
+[ext_resource type="Script" path="res://idle.gd" id="idle"]
+[ext_resource type="Shader" path="res://sight.gdshader" id="shader"]
+
+[sub_resource type="PlaneMesh" id="Plane"]
+resource_local_to_scene = true
+
+[sub_resource type="ShaderMaterial" id="Light"]
+resource_local_to_scene = true
+render_priority = -2
+shader = ExtResource("shader")
+
+[sub_resource type="PrismMesh" id="Arrow"]
+size = Vector3(0.32, 0.32, 0.018)
+
+[sub_resource type="StandardMaterial3D" id="Mark"]
+resource_local_to_scene = true
+shading_mode = 0
+
+[node name="Watch" instance=ExtResource("solo")]
+
+[node name="View" parent="." index="1"]
+position = Vector3(7.8, 17.35, 12.18386)
+frame_size = Vector2(20.8, 11.7)
+
+[node name="Sentry" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+position = Vector3(15.65, 0, -2.65)
+rotation = Vector3(0, 1.79768913, 0)
+script = ExtResource("observer")
+target = NodePath("../Unit")
+
+[node name="Guard" parent="Sentry" instance=ExtResource("raziel")]
+rotation = Vector3(0, 3.1415927, 0)
+script = ExtResource("idle")
+
+[node name="Cone" type="MeshInstance3D" parent="Sentry"]
+position = Vector3(0, 0.001, 0)
+cast_shadow = 0
+mesh = SubResource("Plane")
+material_override = SubResource("Light")
+
+[node name="Direction" type="MeshInstance3D" parent="Sentry"]
+position = Vector3(0, 0.022, -0.72)
+rotation = Vector3(-1.5707963, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Arrow")
+material_override = SubResource("Mark")
+
+[node name="Alert" type="Label3D" parent="Sentry"]
+position = Vector3(0, 2.65, 0)
+visible = false
+cast_shadow = 0
+billboard = 1
+pixel_size = 0.006
+text = "!"
+font_size = 88
+outline_size = 15
+modulate = Color(1, 0.3, 0.22, 1)
+outline_modulate = Color(0.11, 0.05, 0.035, 1)

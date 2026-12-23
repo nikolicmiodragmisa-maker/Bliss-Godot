@@ -1,0 +1,77 @@
+# BLISS · Pojmovnik za igru
+
+U razgovoru su dovoljni nazivi iz prve kolone. Engleski nazivi služe za pretragu koda i dokumentacije.
+
+Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel prati Kaina pogledom. Narandžasti **konus otkrivanja** širi se od stražara. Njegova svetla zakrivljena ivica je **front otkrivanja**. Ako ovde pritisneš **Space** pre nego što front stigne do Kaina, Raziel gubi trag. Kad se pojavi **!** i ceo konus pocrveni, moraš da izađeš iz vidnog polja da prekineš praćenje.
+
+## Vid i otkrivanje
+
+| Naš naziv | Tehnički naziv | Na šta pokazuješ |
+|---|---|---|
+| **Posmatrač** | Observer | Stražar koji gleda. U ovoj sceni to je Raziel. |
+| **Meta** | Target | Jedinica koju stražar može da primeti. U ovoj sceni to je Kain. |
+| **Vidni konus** | Field of view (FOV), view cone | Ceo kružni isečak na podu, uključujući šrafure. V uključuje ili skriva prikaz. Stražar u oba slučaja vidi isto. |
+| **Vrh konusa** | Apex | Tačka na podu ispod stražara iz koje konus polazi. |
+| **Smer pogleda** | Gaze direction | Srednja osa konusa prati smer lica po tlu. Pokazuje je strelica. |
+| **Osmatranje** | Scan | Stražar pogleda ulevo, udesno i opet pravo. Menja ugao i trajanje pogleda. |
+| **Praćenje** | Target tracking | Čim opazi metu, stražar prekida osmatranje i usmerava sredinu konusa na nju. Praćenje počinje još dok je prikazan upitnik. |
+| **Smer tela** | Body facing | Pravac u kom je stražar okrenut nogama. Pogled i ramena mogu da ga preteknu. |
+| **Okret u mestu** | Turn in place | Kad meta obilazi stražara, on prenosi težinu i naizmenično premešta stopala. Ostaje na svojoj poziciji. |
+| **Gubitak kontakta** | Loss of sight | Stražar više ne prati metu. Još oko pola sekunde gleda u poslednjem poznatom pravcu, vraća se u početni položaj i nastavlja osmatranje. |
+| **Ugao vida** | FOV angle | Ceo ugao između dve bočne ivice. Manji ugao sužava konus. |
+| **Domet vida** | Sight range | Rastojanje od vrha do spoljnog luka. Veći domet produžava konus. |
+| **Puna zona** | Solid zone | Prvih 7,5 m od stražara. Ovde može da primeti Kaina u oba stava. |
+| **Šrafirana zona** | Striped zone | Sledećih 7,5 m. Ovde čučanj skriva Kaina pre potvrde otkrivanja. Kad je konus crven, Raziel ga i dalje vidi. |
+| **Granica zona** | Zone boundary | Luk na 7,5 m koji se okreće s pogledom. Pre potvrde šunjanje štiti Kaina tek kad je ceo njegov otisak izvan pune zone. |
+| **Konus otkrivanja** | Detection cone | Unutrašnja obojena površina koja raste i opada. |
+| **Front otkrivanja** | Detection front | Pokretni luk na ivici unutrašnjeg konusa. |
+| **Domet otkrivanja** | Detection radius | Trenutno rastojanje fronta od stražara. |
+| **Otisak jedinice** | Footprint | Krug koji telo zauzima na podu. Veličinu određuje fizičko telo. Zeleni krug selekcije je širi. |
+| **Dodir** | Contact | Prvi presek konusa otkrivanja sa otiskom mete, uključujući dodir sa strane. |
+| **Brzina širenja** | Expansion speed | Koliko metara u sekundi front napreduje dok je meta vidljiva stražaru. |
+| **Brzina opadanja** | Decay speed | Koliko metara u sekundi front gubi posle izlaska. |
+| **Preostali domet** | Residual radius | Koliko konusa otkrivanja je ostalo pri ponovnom ulasku. |
+| **Vreme do otkrivanja** | Time to detection | Zavisi od razdaljine, kretanja i preostalog dometa. |
+
+## Četiri stanja stražara
+
+| Stanje | Signal | Pravilo |
+|---|---|---|
+| **Mirno** (idle) | Zlatni vidni konus | Meta je skrivena ili van vidnog polja, a preostali domet je nula. |
+| **Uočavanje** (acquiring) | Upitnik | Meta je vidljiva i front joj se približava. |
+| **Potvrđeno otkrivanje** (detected) | Crveni uzvičnik i ceo crveni konus | Kad front dotakne metu, obe zone se odmah popune. Čučanj više ne skriva metu. Potvrda traje dok makar deo otiska dodiruje vidni konus. |
+| **Opadanje** (decaying) | Front se povlači | Meta se prikrila pre potvrde ili izašla iz vidnog polja. Ako opet postane vidljiva, front nastavlja od preostalog dometa. Povratak u čučnju samo kroz šrafure ne otkriva metu. |
+
+Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do granice zona stiže za **1,5 s**, a do kraja za **3 s**. Opada **1,5 m/s**, od punog dometa do nule za **10 s**. Kainov otisak ima poluprečnik **0,4 m**. Ako stoji na osi na 10,4 m od stražara, front iz mirovanja prelazi 10 m do njegovog otiska za 2 s. Ako ustane dok preostali konus već doseže njegov otisak, odmah je otkriven.
+
+## Kontrole i putanja
+
+| Naš naziv | Tehnički naziv | Kako radi |
+|---|---|---|
+| **Selekcija** | Selection | Levi klik na model. Levi klik na prazno skida selekciju. |
+| **Silueta** | Projected silhouette | Obris modela u trenutnoj pozi iz ugla kamere. |
+| **Okvir selekcije** | Box selection, marquee | Prevlačenje levim tasterom zahvata i deo modela. |
+| **Krug selekcije** | Selection ring | Zelena oznaka ispod izabranog Kaina. |
+| **Nalog za kretanje** | Move order | Desni klik zamenjuje postojeću putanju. |
+| **Oznaka klika** | Move ping | Krug koji nakratko pokaže prihvaćeno odredište. |
+| **Red komandi** | Command queue | Shift + desni klik dodaje sledeći nalog. S prekida kretanje i prazni red. |
+| **Putna tačka** | Waypoint | Odredište jednog naloga. |
+| **Zastavica** | Waypoint pennant | Mala numerisana oznaka putne tačke. Broj 1 je trenutno odredište. |
+| **Aktivna tačka** | Current destination | Bordo zastavica sa zlatnim rubom. Kad Kain stigne, sledeća dobija broj 1. |
+| **Tačke na čekanju** | Queued waypoints | Tamne zastavice sa svetlijim rubom. Broj označava mesto u preostalom redu. |
+| **Deonica** | Path segment | Put između dve uzastopne tačke. |
+| **Zaustavljanje** | Stop | S odmah prekida kretanje i briše sve preostale zastavice izabranog lika. |
+| **Brzina kretanja** | Movement speed | Pređeni metri u sekundi. |
+| **Šunjanje** | Sneak | Jedan pritisak na Space uključuje šunjanje, sledeći vraća uspravan stav. Brzina je 1,28 m/s umesto 2,56 m/s. Red komandi ostaje isti. |
+| **Prikriveno mirovanje** | Sneak idle | Kad Kain u šunjanju stigne na cilj ili ga zaustaviš sa S, ostaje spušten. |
+| **Promena stava** | Stance transition | Provera vida odmah koristi novi stav. Prelaz između poza u mestu traje 0,35 s, a tokom kretanja mešanje animacija traje približno 0,24 s. |
+| **Okretanje** | Turning | Promena smera u koji je Kain okrenut. |
+| **Animacija kretanja** | Locomotion | Mirovanje, okretanje, hod ili trčanje u zavisnosti od kretanja. |
+| **Prelaz animacije** | Animation blend | Postepena promena poze pri prelasku, recimo iz hoda u trčanje. |
+| **Pomeranje kamere** | Pan | Prevlačenje pritisnutim srednjim tasterom. |
+| **Zum** | Zoom | Točkić približava ili udaljava prikaz. |
+| **Vraćanje kadra** | Recenter | Home vraća početni kadar oko Kaina. |
+
+Običan desni klik ostavlja kratku oznaku klika. Kad dodaš tačku uz Shift, vidi se cela preostala putanja izabranog lika. Ako više puta klikneš isti piksel, vidi se samo sledeća poseta tom mestu. Skidanje selekcije sakriva zastavice i čuva komande.
+
+Možeš, na primer, da kažeš „Suzi vidni konus, zadrži domet vida, uspori front i produži opadanje.“ Ili „Smanji zastavice na čekanju, aktivnu ostavi ovakvu.“
