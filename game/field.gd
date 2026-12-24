@@ -30,7 +30,7 @@ var partner_size := 1.38:
 	set(value):
 		partner_size = value
 		if partner:
-			partner.get_node("Kain").scale = Vector3.ONE * value
+			partner.model.scale = Vector3.ONE * value
 			partner.profile.crown_offset = 0.12 * value
 			partner.get_node("Collision").shape.height = 1.8 * value
 			partner.get_node("Collision").position.y = 0.9 * value

@@ -67,7 +67,7 @@ func _run() -> void:
 	await _photo("movement")
 	_check(panel.drawer.visible and cam.size > original_size, "Open by mouse")
 	_check(cam.unproject_position(observer.position).x < panel.drawer.position.x, "Full field visible")
-	_check(panel.sections.size() == 13 and panel.entries.size() == 89, "All modules")
+	_check(panel.sections.size() == 13 and panel.entries.size() == 91, "All modules")
 	for row in panel.entries:
 		controls[row.key] = row.control
 	var bar: HSlider = controls.speed
@@ -89,7 +89,15 @@ func _run() -> void:
 	controls.near_ratio.value = 60
 	var material: ShaderMaterial = observer.get_node("Cone").material_override
 	_check(is_equal_approx(observer.near_reach, 7.2) and is_equal_approx(observer.angle_degrees, 71.0), "Live sector")
-	_check(is_equal_approx(material.get_shader_parameter("reach"), 12) and is_equal_approx(material.get_shader_parameter("near_reach"), 7.2), "Shader sync")
+	_check(is_equal_approx(material.get_shader_parameter("reach"), 12) and material.get_shader_parameter("near_limits").is_equal_approx(Vector2(7.2,7.2)), "Shader sync")
+	controls.reference_height.value = 2.167
+	await _wait_frames()
+	_check(absf(observer.crouch_reach(unit) - 5.76) < 0.005, "Scale by reference height")
+	controls.height_weight.value = 0
+	await _wait_frames()
+	_check(is_equal_approx(observer.crouch_reach(unit),7.2), "Disable height effect")
+	controls.reference_height.value = 1.734
+	controls.height_weight.value = 100
 	await _photo("perception")
 	_click(controls.reach.get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_DOWN)
 	await _wait_frames(10)

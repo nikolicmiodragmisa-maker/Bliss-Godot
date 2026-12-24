@@ -102,14 +102,15 @@ func run() -> void:
 	hud.pointer = Vector2(-1,-1)
 	press(KEY_3)
 	var mixed := await snap("mixed")
-	check(mask(mixed,blank,far_box) == open,"Mixed group keeps underlying arcs")
-	check(mask(mixed,low,far_box).count(1) > 100, "Risk dots over arcs")
+	var group := mask(mixed,blank,far_box)
+	check(group.count(1) > open.count(1) and group.count(0) > 500,"Taller member extends solid zone and leaves arcs")
 	world.partner.sneaking = true
 	var both := await snap("both-low",60)
-	check(mask(both,blank,far_box) == open,"Two crouchers, full range")
+	check(mask(mixed,both,far_box).count(1) > 100, "Risk dots over arcs")
+	check(mask(both,blank,far_box) == group,"Two crouchers, full range")
 	press(KEY_2)
 	var single := await snap("only-tall")
-	check(mask(single,blank,far_box) == open,"Only the tall croucher")
+	check(mask(single,blank,far_box) == group,"Only the tall croucher")
 	panel.height_m = 2.05
 	press(KEY_3)
 	var pair := await snap("pair-shadow")
@@ -186,5 +187,87 @@ func run() -> void:
 	panel.height_m = 2.8
 	await wait()
 	check(not guard.detected,"Real wall breaks confirmation")
+	await size_sweep()
 	print("Planning checks=",checks," failures=",failures)
 	quit(int(failures > 0))
+
+func size_sweep() -> void:
+	# Keep both real units outside the cone until the last placement test.
+	var hero = world.actor
+	hero.position = Vector3.ZERO
+	hero.reset_physics_interpolation()
+	panel.height_m = 0
+	press(KEY_3)
+	await wait()
+	var partner = world.partner
+	hero.sneaking = true
+	partner.sneaking = true
+	guard.front = 0
+	await wait(60)
+	var dir: Vector3 = -guard.sight_basis.z
+	var origin: Vector3 = guard.global_position
+	var point := origin + dir * 9.0
+	for percent in range(60,161):
+		panel.target_scale = percent * 0.01
+		var cutoff := 7.5 * percent * 0.01
+		check(absf(guard.crouch_reach(hero) - cutoff) < 0.00001, "Linear at %d" % percent)
+		check(guard.preview_at(origin + dir * (cutoff - 0.02),hero), "Inside personal limit")
+		check(not guard.preview_at(origin + dir * (cutoff + 0.02),hero), "Outside personal limit")
+		var edge: Vector3 = origin + dir * (cutoff + hero.footprint_radius)
+		check(is_finite(guard._visible_touch(edge - dir * 0.02,guard.sight_basis,false)), "Chest just inside")
+		check(not is_finite(guard._visible_touch(edge + dir * 0.02,guard.sight_basis,false)), "Chest just outside")
+	panel.target_scale = 1
+	check(is_equal_approx(guard.crouch_reach(partner),10.35), "Model scale counted once")
+	guard.height_weight = 0.5
+	check(is_equal_approx(guard.crouch_reach(partner),8.925), "Half influence")
+	guard.height_weight = 0
+	check(is_equal_approx(guard.crouch_reach(partner),7.5), "Original behavior")
+	guard.height_weight = 1
+	hud.pointer = cam.unproject_position(point)
+	await snap("size-pair")
+	check(hud.result == [false,true], "At nine metres only the taller croucher is exposed")
+	world._choose([partner,hero])
+	await wait()
+	check(hud.result == [true,false], "Reversed order")
+	hud.pointer = Vector2(-1,-1)
+	press(KEY_F2)
+	panel.sections["Percepcija"].pressed.emit()
+	await snap("size-settings",14)
+	press(KEY_F2)
+	press(KEY_3)
+	await wait()
+	var sample := region(Vector3(6.3,0,-1.0),Vector3(7.5,0,-0.2))
+	guard.cone_visible = false
+	var base := await snap("size-off")
+	guard.cone_visible = true
+	var pair := await snap("size-both")
+	press(KEY_1)
+	var small := await snap("size-solo")
+	press(KEY_2)
+	var tall := await snap("size-tall")
+	check(mask(pair,base,sample).count(0) == 0 and mask(small,base,sample).count(0) > 100, "Solid group, striped solo")
+	check(mask(pair,tall,sample).count(1) == 0, "No extra dots between limits")
+	guard.near_ratio = 0.95
+	check(is_equal_approx(guard.crouch_reach(partner),15.0), "Saturate at outer edge")
+	check(not guard.preview_at(origin + dir * 15.1,partner), "No extension beyond reach")
+	var full := await snap("size-full")
+	check(mask(full,base,far_box).count(0) == 0, "Full cone renders at saturation")
+	guard.near_ratio = 0.5
+	press(KEY_1)
+	partner.position = point
+	partner.reset_physics_interpolation()
+	await wait(10)
+	check(guard.tracked == partner and guard.contact_parts[partner] != 0, "Unselected large target acquired")
+	world.partner_size = 0.93
+	await wait()
+	check(guard.contact_parts[partner] == 0 and not guard.preview_at(point,partner), "Live size stops acquisition")
+	world.partner_size = 1.38
+	await wait(300)
+	check(guard.detected and guard.tracked == partner, "Large croucher confirmed")
+	world.partner_size = 0.8
+	await wait()
+	check(guard.detected and guard.preview_at(point,partner), "Confirmation overrides new size")
+	panel.height_m = 2.8
+	await wait()
+	check(not guard.detected, "Full cover breaks confirmation")
+	print("Size sweep 60..160, nine metres, reversed group, saturation, live resizing")

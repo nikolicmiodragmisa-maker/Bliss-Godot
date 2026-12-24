@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 
 uniform float reach;
-uniform float near_reach;
+uniform vec2 near_limits;
 uniform float front;
 uniform vec2 edge;
 uniform float margin;
@@ -114,14 +114,21 @@ void fragment() {
 	float a = exposure(levels, floor_y, radius, sides);
 	float b = paired ? exposure(other_levels, floor_y, radius, sides) : a;
 	float standing = max(a, b);
-	bool near_field = radius <= near_reach + margin;
+	float near_reach = max(near_limits.x, near_limits.y);
+	bool near_a = radius <= near_limits.x + margin;
+	bool near_b = radius <= near_limits.y + margin;
+	bool near_field = near_a || near_b;
 	bool sample_low = (show_low_cover && near_field) || (paired && partial_dots && (low.x + low.y > 0.0));
 	float ca = sample_low ? exposure(low_levels, floor_y, radius, sides) : a;
 	float cb = (sample_low && paired) ? exposure(other_low_levels, floor_y, radius, sides) : ca;
-	bool risk_a = low.x > 0.5 ? (ca >= 0.0 && (near_field || limited.x < 0.5)) : a >= 0.0;
-	bool risk_b = low.y > 0.5 ? (cb >= 0.0 && (near_field || limited.y < 0.5)) : b >= 0.0;
-	bool partial = paired && partial_dots && (((a >= 0.0) != (b >= 0.0)) || (risk_a != risk_b));
-	bool cover_arcs = show_low_cover && near_field && max(ca, cb) < 0.0;
+	bool risk_a = low.x > 0.5 ? (ca >= 0.0 && (near_a || limited.x < 0.5)) : a >= 0.0;
+	bool risk_b = low.y > 0.5 ? (cb >= 0.0 && (near_b || limited.y < 0.5)) : b >= 0.0;
+	// A different size alone moves the common boundary without a band of dots.
+	bool same_cover = (ca >= 0.0) == (cb >= 0.0);
+	bool between_limits = near_a != near_b && same_cover && low.x == limited.x && low.y == limited.y;
+	bool partial = paired && partial_dots && (((a >= 0.0) != (b >= 0.0)) || (!between_limits && risk_a != risk_b));
+	// Each member must clear their own obstacle AND be within their own range.
+	bool cover_arcs = show_low_cover && near_field && !(near_a && ca >= 0.0) && !(near_b && cb >= 0.0);
 	inset = min(inset, standing);
 	if (shelf.x > 0.0) {
 		float across = (apex.x + from_apex.x - shelf.y) * shelf.z;
@@ -139,7 +146,8 @@ void fragment() {
 	float far_zone = cover_arcs ? 1.0 : smoothstep(-0.5, 0.5, split);
 	float span = reach - near_reach;
 	float count = max(1.0, floor(span / arc_spacing + 0.5));
-	float pitch = span / count;
+	// Even a fully solid open sector can have arcs behind low cover.
+	float pitch = span >= arc_spacing * 0.5 ? span / count : arc_spacing;
 	float arc = abs(fract((radius - near_reach) / pitch) - 0.5) * pitch;
 	float half_line = min(0.34 * pitch, arc_width * 0.5);
 	float aa = radial_pixel * 0.55;
@@ -167,8 +175,10 @@ void fragment() {
 	if (partial) {
 		// Bright beads identify mixed risk without cutting gaps into
 		// the underlying arcs or suppressing the acquisition front.
-		float marked = max(far_opacity, smoothstep(0.15, 0.90, band) * dotted_band * 0.99);
-		opacity = mix(max(0.07 + dots * 0.76, lip * 0.8), marked, far_zone);
+		// A dot in the solid part must not bleed across the antialiased
+		// transition into the first gap between arcs.
+		float accent = near_field && !cover_arcs ? dots * 0.83 : smoothstep(0.15, 0.90, band) * dotted_band * 0.99;
+		opacity = max(opacity, accent);
 	}
 	vec3 ink = mix(fill, gold, rim * (1.0 - far_zone));
 	ALBEDO = detected ? red : mix(ink, highlight, lip);

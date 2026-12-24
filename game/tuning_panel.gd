@@ -26,7 +26,9 @@ func _ready() -> void:
 	group("Percepcija")
 	slider(observer, "reach", "Domet vida", 0.1, 32, 0.1, "%.1f m")
 	slider(observer, "angle_degrees", "Ugao vida", 1, 180, 0.1, "%.1f°")
-	slider(observer, "near_ratio", "Puna zona", 5, 95, 1, "%.0f %%", 100.0)
+	slider(observer, "near_ratio", "Osnovna puna zona", 5, 95, 1, "%.0f %%", 100.0)
+	slider(observer, "reference_height", "Referentna visina", 0.8, 3.0, 0.001, "%.3f m")
+	slider(observer, "height_weight", "Uticaj visine", 0, 100, 1, "%.0f %%", 100.0)
 	slider(observer, "expansion_time", "Vreme širenja", 0.1, 20, 0.1, "%.1f s")
 	slider(observer, "decay_speed", "Povlačenje fronta", 0.1, 20, 0.1, "%.1f m/s")
 	switch(observer, "sensing", "Otkrivanje mete")
@@ -142,7 +144,15 @@ func _readout() -> void:
 		elif e.key == "sneak_speed_ratio":
 			e.label.text = ("Šunjanje   ·   %.2f m/s" % (unit.speed * unit.sneak_speed_ratio)).replace(".", ",")
 		elif e.key == "near_ratio":
-			e.label.text = ("Puna zona   ·   %.2f m" % observer.near_reach).replace(".", ",")
+			e.label.text = ("Osnova   ·   %.2f m" % observer.near_reach).replace(".", ",")
+		elif e.key == "height_weight" and e.row.is_visible_in_tree():
+			var pick: Array = get_parent().preview_units()
+			var distances := PackedStringArray()
+			if pick.is_empty():
+				distances.append("%.2f" % observer.crouch_reach(null))
+			for member in pick:
+				distances.append("%.2f" % observer.crouch_reach(member))
+			e.label.text = ("Uticaj visine  ·  " + " / ".join(distances) + " m").replace(".", ",")
 		elif e.key == "wall_on":
 			e.label.text = "Zid i zaklon" if _height > 0 else "Zid   ·   nema ga na 0 m"
 		elif e.key == "target_scale":

@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const SightBody = preload("res://sight_body.gd")
+@onready var model: Node3D = $Kain
 @onready var profile := SightBody.new(self, $Kain.rig)
 
 signal order_ended(id: int, reason: StringName)

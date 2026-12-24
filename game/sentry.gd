@@ -24,6 +24,10 @@ var partial_dots := true
 var stable_preview := true
 var show_low_cover := true
 var neutral_height := 1.734
+## At full influence, a 20% taller silhouette extends only the distance
+## at which crouching is unsafe by 20%. Never use animated pose or floor Y.
+@export_range(0.8, 3.0, 0.001, "suffix:m") var reference_height := 1.734
+@export_range(0.0, 1.0, 0.01) var height_weight := 1.0
 const HIGH_POSE := Vector3(1.614, 1.24, 0.48)
 const LOW_POSE := Vector3(1.335, 0.97, 0.36)
 const CROWN := 0.12
@@ -86,7 +90,7 @@ var cone_opacity := 1.0:
 		if is_node_ready():
 			_show_state(_displayed)
 
-## Both shader and sensor use this exact boundary.
+## Baseline for a target of reference_height.
 var near_reach: float:
 	get:
 		return reach * near_ratio
@@ -127,9 +131,8 @@ func _ready() -> void:
 	refresh_wall()
 	_aim()
 	_previous_sight = sight_basis
-	_sync_sector()
 	_update_angles()
-	_update_height()
+	_sync_sector()
 	_show_state(State.IDLE)
 
 func refresh_wall(visual_height := -1.0) -> void:
@@ -174,12 +177,15 @@ func _update_height() -> void:
 		# everyone is crouched. Only the dots need current posture.
 		var first: Unit = null if selection.is_empty() else selection[0]
 		var other: Unit = selection[1] if selection.size() > 1 else null
-		_material.set_shader_parameter("levels", reference_levels(first, false))
+		var high := reference_levels(first, false)
+		var second := reference_levels(other, false) if other else high
+		_material.set_shader_parameter("near_limits", Vector2(_reach_at_height(high.x), _reach_at_height(second.x)))
+		_material.set_shader_parameter("levels", high)
 		_material.set_shader_parameter("low_levels", reference_levels(first, true))
 		_material.set_shader_parameter("paired", other != null)
 		_material.set_shader_parameter("show_low_cover", show_low_cover)
 		if other:
-			_material.set_shader_parameter("other_levels", reference_levels(other, false))
+			_material.set_shader_parameter("other_levels", second)
 			_material.set_shader_parameter("other_low_levels", reference_levels(other, true))
 			_material.set_shader_parameter("low", Vector2(float(first.sneaking), float(other.sneaking)))
 			_material.set_shader_parameter("limited", Vector2(float(_limited(first)), float(_limited(other))))
@@ -209,9 +215,9 @@ func _sync_sector() -> void:
 		return
 	_cone.mesh.size = Vector2.ONE * (2.0 * reach + 0.1)
 	_material.set_shader_parameter("reach", reach)
-	_material.set_shader_parameter("near_reach", near_reach)
 	_material.set_shader_parameter("edge", _edge)
 	_material.set_shader_parameter("margin", MARGIN)
+	_update_height()
 
 ## Smallest sector radius that touches the circular footprint, in metres.
 ## Infinity means no amount of radial growth could reach it at this bearing.
@@ -262,7 +268,7 @@ func _visible_touch(point: Vector3, facing: Basis, confirmed: bool, physics := t
 	if not sensing or not is_instance_valid(subject):
 		return INF
 	var radius := subject.footprint_radius
-	var limit := near_reach if subject.sneaking and not confirmed else reach
+	var limit := crouch_reach(subject) if subject.sneaking and not confirmed else reach
 	var gap := point - global_position
 	if gap.x * gap.x + gap.z * gap.z > pow(limit + radius + MARGIN, 2):
 		return INF
@@ -351,9 +357,16 @@ func reference_levels(member: Unit, crouched: bool) -> Vector3:
 	if member == null:
 		pose.x += CROWN
 		return pose * (neutral_height / (HIGH_POSE.x + CROWN))
-	pose *= member.get_node("Kain").scale.y
+	pose *= member.model.scale.y
 	pose.x += member.profile.crown_offset
 	return pose * member.profile.scale_y
+
+func _reach_at_height(height: float) -> float:
+	var ratio := height / maxf(reference_height, 0.001)
+	return clampf(near_reach * lerpf(1.0, ratio, height_weight), 0.0, reach)
+
+func crouch_reach(member: Unit) -> float:
+	return _reach_at_height(reference_levels(member, false).x)
 
 func preview_levels(member: Unit) -> Vector3:
 	if not stable_preview:
@@ -365,7 +378,7 @@ func preview_levels(member: Unit) -> Vector3:
 func preview_at(point: Vector3, member: Unit) -> bool:
 	var offset := sight_basis.inverse() * (point - global_position)
 	var distance := Vector2(offset.x, offset.z).length()
-	if distance > (near_reach if _limited(member) else reach) + MARGIN or absf(offset.x) * _edge.x + offset.z * _edge.y > MARGIN:
+	if distance > (crouch_reach(member) if _limited(member) else reach) + MARGIN or absf(offset.x) * _edge.x + offset.z * _edge.y > MARGIN:
 		return false
 	var start := eye
 	var direction := Vector2(point.x - start.x, point.z - start.z)

@@ -127,7 +127,11 @@ func run() -> void:
 	key(KEY_SPACE)
 	await wait(30)
 	check(not hero.active_order and not tall.active_order and tall.sneaking and hero.sneaking, "Stop and crouch")
-	check(not guard.preview_at(aim(7.6), tall), "Far crouch")
+	check(not guard.preview_at(aim(7.6), tall), "Wall covers even the taller croucher")
+	panel.height_m = 0
+	check(guard.preview_at(aim(7.6), tall) and not guard.preview_at(aim(7.6), hero), "Only taller croucher exposed in open")
+	check(not guard.preview_at(aim(4.0), tall), "Far crouch")
+	panel.height_m = 2.05
 	key(KEY_SPACE)
 	await wait(30)
 	place(hero, 8.85, -1.63)
