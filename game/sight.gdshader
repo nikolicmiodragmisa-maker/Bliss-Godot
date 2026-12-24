@@ -10,15 +10,48 @@ uniform bool detected;
 uniform float strength = 1.0;
 uniform bool has_wall = false;
 uniform vec3 wall_planes[4];
+uniform vec3 wall_back[4];
+uniform float wall_top;
+uniform float eye_y;
+uniform vec2 slopes;
+uniform vec3 levels;
+uniform vec3 shelf;
 uniform vec3 gold : source_color = vec3(1.0, 0.77, 0.40);
 uniform vec3 ember : source_color = vec3(1.0, 0.43, 0.20);
 uniform vec3 red : source_color = vec3(1.0, 0.25, 0.22);
 varying vec2 ground;
 varying vec2 from_apex;
+varying vec2 origin_xy;
 
 void vertex() {
 	ground = VERTEX.xz;
 	from_apex = (MODEL_MATRIX * vec4(VERTEX, 0.0)).xz;
+	origin_xy = MODEL_MATRIX[3].xy;
+}
+
+// Positive when a ray to this part of a standing or crouching unit
+// clears every box plane. Sample on the actual floor under this decal.
+float clearance(float target_y, float radius, float sides) {
+	float height = target_y - eye_y;
+	float gap = min(slopes.x * radius - height, slopes.y * radius + height);
+	if (shelf.x > 0.0 && abs(from_apex.x) > 0.00001) {
+		float t = (shelf.y - origin_xy.x) / from_apex.x;
+		if (t > 0.0 && t < 1.0) {
+			gap = min(gap, mix(eye_y, target_y, t) - shelf.x - margin);
+		}
+	}
+	if (has_wall && min(eye_y, target_y) <= wall_top) {
+		float end_t = target_y > wall_top ? (wall_top - eye_y) / max(height, 0.000001) : 1.0;
+		vec3 p = vec3(from_apex, 1.0 / max(end_t, 0.000001));
+		float bound = max(sides, max(dot(wall_planes[2], p), dot(wall_planes[3], p)));
+		if (eye_y > wall_top) {
+			p.z = -height / max(eye_y - wall_top, 0.000001);
+			bound = max(bound, max(max(dot(wall_back[0], p), dot(wall_back[1], p)),
+				max(dot(wall_back[2], p), dot(wall_back[3], p))));
+		}
+		gap = min(gap, bound - margin);
+	}
+	return gap;
 }
 
 void fragment() {
@@ -26,13 +59,15 @@ void fragment() {
 	float radius = length(ground);
 	float side = -ground.y * edge.y - abs(ground.x) * edge.x;
 	float inset = min(reach - radius, side) + margin;
-	if (has_wall) {
-		// The same observer-relative half-planes as the sensor. Clip the
-		// outline, stripes and both alert colours together as the gaze turns.
-		vec3 p = vec3(from_apex, 1.0);
-		float sides = max(dot(wall_planes[0], p), dot(wall_planes[1], p));
-		float faces = max(dot(wall_planes[2], p), dot(wall_planes[3], p));
-		inset = min(inset, max(sides, faces) - margin);
+	float floor_y = max(origin_xy.y - 0.001, 0.0);
+	float sides = max(dot(wall_planes[0].xy, from_apex), dot(wall_planes[1].xy, from_apex));
+	float head = clearance(floor_y + levels.x, radius, sides);
+	float chest = clearance(floor_y + levels.y, radius, sides);
+	float knees = clearance(floor_y + levels.z, radius, sides);
+	inset = min(inset, max(head, max(chest, knees)));
+	if (shelf.x > 0.0) {
+		float across = (origin_xy.x + from_apex.x - shelf.y) * shelf.z;
+		inset = min(inset, floor_y > 0.01 ? across : -across);
 	}
 	float pixels = inset / max(fwidth(inset), 0.00001);
 	float coverage = smoothstep(-0.5, 0.5, pixels);

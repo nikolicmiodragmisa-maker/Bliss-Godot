@@ -115,3 +115,4 @@ func _physics_process(delta: float) -> void:
 	player.advance(step)
 	position.y = _ground_blend() if _blend_left > 0.0 else 0.0
 	_blend_left = maxf(0.0, _blend_left - step * minf(rate, 1.0))
+	actor.profile.sample()

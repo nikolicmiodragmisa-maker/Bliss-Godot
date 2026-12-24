@@ -1,10 +1,12 @@
 extends Node3D
-## Flat-ground sight. Sensor-local -Z follows the gaze. The radial front belongs to
+## Sensor-local -Z follows the gaze. The horizontal radial front belongs to
 ## the observer, so a brief exit retains exactly the distance not yet lost.
 const Unit = preload("res://unit.gd")
 const WallShadow = preload("res://wall_shadow.gd")
 const Field = preload("res://field.gd")
 const GuardPose = preload("res://idle.gd")
+const SightBody = preload("res://sight_body.gd")
+const TERRAIN := 8
 const MARGIN := Unit.ARRIVAL_EPSILON
 const GOLD := Color("ffc465")
 const EMBER := Color("ff9556")
@@ -32,6 +34,27 @@ enum State { IDLE, ACQUIRING, DETECTED, DECAYING }
 		if is_node_ready():
 			_sync_sector()
 @export var sensing := true
+@export var upward_deg := 50.0
+@export var downward_deg := 65.0
+var eye: Vector3:
+	get: return global_position + Vector3.UP * profile.eye_height()
+var draw_rays := false:
+	set(value):
+		draw_rays = value
+		if _lines:
+			_lines.visible = value
+var _lines: MeshInstance3D
+var _ink: StandardMaterial3D
+var _ray := PhysicsRayQueryParameters3D.new()
+var _contact := Vector2.ZERO
+var _terrain_blocked := false
+var _last_touch := INF
+var _slopes := Vector2.ZERO
+var _wall_height := -1.0
+var _upper: MeshInstance3D
+var _shelf := Vector3.ZERO
+var visible_parts := 0
+var ray_count := 0
 var cone_visible: bool:
 	get: return is_instance_valid(_cone) and _cone.visible
 	set(value):
@@ -76,6 +99,7 @@ var sight_basis: Basis:
 var _displayed := -1
 @onready var _field := get_parent() as Field
 @onready var _guard := $Guard as GuardPose
+@onready var profile := SightBody.new(self, _guard._rig)
 var reduced := false
 @onready var _cone := get_node_or_null("Cone") as MeshInstance3D
 @onready var _material: ShaderMaterial = _cone.material_override if _cone else null
@@ -90,14 +114,45 @@ func _ready() -> void:
 	_aim()
 	_previous_sight = sight_basis
 	_sync_sector()
+	_update_height()
 	_show_state(State.IDLE)
 
-func refresh_wall() -> void:
+func refresh_wall(visual_height := -1.0) -> void:
+	if visual_height >= 0.0:
+		_wall_height = visual_height
 	_shadow = WallShadow.new(global_position, wall) if wall and not wall.disabled else null
+	if _shadow and _wall_height >= 0.0:
+		_shadow.top = _shadow.bottom + _wall_height
 	if _material:
 		if _shadow:
 			_material.set_shader_parameter("wall_planes", _shadow.planes)
+			_material.set_shader_parameter("wall_back", _shadow.back)
+			_material.set_shader_parameter("wall_top", _shadow.top)
 		_material.set_shader_parameter("has_wall", _shadow != null)
+
+func set_shelf(height: float, edge_x: float, side: float) -> void:
+	_shelf = Vector3(height, edge_x, side)
+	if not is_instance_valid(_cone):
+		return
+	_cone.position.y = 0.001 - global_position.y
+	if not is_instance_valid(_upper) and height > 0.0:
+		_upper = MeshInstance3D.new()
+		_upper.mesh = _cone.mesh
+		_upper.material_override = _material
+		_upper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_cone.add_child(_upper)
+	if is_instance_valid(_upper):
+		_upper.position.y = height
+		_upper.visible = height > 0.0
+	_material.set_shader_parameter("shelf", _shelf)
+	_cone.reset_physics_interpolation()
+
+func _update_height() -> void:
+	_slopes = Vector2(tan(deg_to_rad(upward_deg)), tan(deg_to_rad(downward_deg)))
+	if _material and cone_visible and is_instance_valid(target):
+		_material.set_shader_parameter("eye_y", eye.y)
+		_material.set_shader_parameter("levels", target.profile.levels())
+		_material.set_shader_parameter("slopes", _slopes)
 
 ## Project the face onto the ground without swinging the body or moving
 ## the apex. At a vertical gaze keep the last defined horizontal bearing.
@@ -128,11 +183,12 @@ func _sync_sector() -> void:
 func first_touch(point: Vector3, radius: float) -> float:
 	return _touch(point, radius, sight_basis)
 
-func _touch(point: Vector3, radius: float, facing: Basis) -> float:
+func _touch(point: Vector3, radius: float, facing: Basis, use_wall := true) -> float:
 	var p := facing.inverse() * (point - global_position)
 	var offset := Vector2(absf(p.x), -p.z)
 	var distance := offset.length()
 	if distance <= radius + MARGIN:
+		_contact = Vector2.ZERO
 		return 0.0
 	# Fold left and right together. If the centre is within the angle,
 	# the nearest point is directly on the line from observer to centre.
@@ -146,28 +202,109 @@ func _touch(point: Vector3, radius: float, facing: Basis) -> float:
 		if along <= 0.0:
 			return INF
 		touch = along - sqrt(maxf(0.0, radius * radius - outside * outside))
-	if not _shadow:
-		return touch
 	var delta := point - global_position
 	var center := Vector2(delta.x, delta.z)
 	var forward := Vector2(-facing.z.x, -facing.z.z)
 	var ray := center.normalized()
 	if outside > 0.0:
 		ray = forward * _edge.x + Vector2(facing.x.x, facing.x.z) * (signf(p.x) * _edge.y)
-	if not _shadow.covers(ray * touch, MARGIN):
+	_contact = ray * touch
+	if not use_wall or not _shadow or not _shadow.slice(eye.y, point.y) or not _shadow.covers(_contact, MARGIN):
 		return touch
-	return _shadow.exposed_touch(center, radius, forward, _edge, MARGIN)
+	var exposed := _shadow.exposed_touch(center, radius, forward, _edge, MARGIN)
+	if is_finite(exposed):
+		_contact = _shadow.exposed
+	return exposed
 
 func contains(point: Vector3) -> bool:
 	return first_touch(point, 0.0) <= reach + MARGIN
 
 ## Crouching in the stripes breaks suspicion, but cannot hide a confirmed
 ## target. Leaving the finite sector always ends this exception.
-func _visible_touch(point: Vector3, facing: Basis, confirmed: bool) -> float:
-	if not sensing:
+func _visible_touch(point: Vector3, facing: Basis, confirmed: bool, physics := true, show := false) -> float:
+	if not sensing or not is_instance_valid(target):
 		return INF
-	var touch := _touch(point, target.footprint_radius, facing)
-	return INF if not confirmed and target.sneaking and touch > near_reach + MARGIN else touch
+	var radius := target.footprint_radius
+	var limit := near_reach if target.sneaking and not confirmed else reach
+	var gap := point - global_position
+	if gap.x * gap.x + gap.z * gap.z > pow(limit + radius + MARGIN, 2):
+		return INF
+	var first := _touch(point, radius, facing, false)
+	if first > limit + MARGIN:
+		return INF
+	var levels := target.profile.levels()
+	var torso := point + Vector3.UP * levels.y
+	var best := _part(torso, radius, facing, limit, physics, show, 2)
+	# The chest disk fills the footprint. When its nearest point is visible,
+	# no smaller sample can reach the front earlier.
+	var head := point + Vector3.UP * levels.x + target.profile.head_shift(radius)
+	var legs := point + Vector3.UP * levels.z
+	if best <= first + MARGIN:
+		if show and draw_rays:
+			# Diagnostic-only rays must not alter interpolation of the alert.
+			var blocked := _terrain_blocked
+			_part(head, 0.0, facing, limit, physics, true, 1)
+			_part(legs, 0.0, facing, limit, physics, true, 4)
+			_terrain_blocked = blocked
+		return best
+	best = minf(best, _part(head, 0.0, facing, limit, physics, show, 1))
+	return minf(best, _part(legs, 0.0, facing, limit, physics, show, 4))
+
+func _part(point: Vector3, radius: float, facing: Basis, limit: float, physics: bool, show: bool, bit: int) -> float:
+	var distance := _touch(point, radius, facing)
+	var start := eye
+	var dy := point.y - start.y
+	var minimum := absf(dy) / (_slopes.x if dy > 0.0 else _slopes.y)
+	# The near half of the disk can lie in a vertical blind spot. Advance
+	# along the same ray to the first height-compatible horizontal range.
+	if radius > 0.0 and distance < minimum and minimum <= limit + MARGIN:
+		var ray := _contact.normalized() if distance > MARGIN else Vector2(-facing.z.x, -facing.z.z)
+		var candidate := ray * minimum
+		var center := Vector2(point.x - start.x, point.z - start.z)
+		if candidate.distance_to(center) <= radius + MARGIN:
+			if not _shadow or not _shadow.slice(start.y, point.y) or not _shadow.covers(candidate, MARGIN):
+				distance = minimum
+				_contact = candidate
+	var endpoint := Vector3(global_position.x + _contact.x, point.y, global_position.z + _contact.y)
+	var clear := distance <= limit + MARGIN and distance + MARGIN >= minimum
+	if physics and clear and start.distance_squared_to(endpoint) > MARGIN * MARGIN:
+		# Projected boxes already account for grazing the wall. Layer 4
+		# (mask 8) accepts arbitrary opaque terrain, including the ledge.
+		_ray.from = start
+		_ray.to = endpoint
+		_ray.collision_mask = TERRAIN
+		_ray.hit_from_inside = true
+		ray_count += 1
+		var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
+		if not hit.is_empty():
+			_terrain_blocked = true
+			endpoint = hit.position
+			clear = false
+	if show:
+		if clear:
+			visible_parts |= bit
+		if draw_rays:
+			_draw_segment(start, endpoint if is_finite(distance) else point, clear)
+	return distance if clear else INF
+
+func _draw_segment(start: Vector3, end: Vector3, clear: bool) -> void:
+	if not _lines:
+		_lines = MeshInstance3D.new()
+		_lines.mesh = ImmediateMesh.new()
+		_lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_lines.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_ink = StandardMaterial3D.new()
+		_ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_ink.vertex_color_use_as_albedo = true
+		_ink.no_depth_test = true
+		_ink.render_priority = 8
+		add_child(_lines)
+	var lines := _lines.mesh as ImmediateMesh
+	lines.surface_begin(Mesh.PRIMITIVE_LINES, _ink)
+	lines.surface_set_color(Color("58f5ae") if clear else Color("ff5544"))
+	lines.surface_add_vertex(to_local(start))
+	lines.surface_add_vertex(to_local(end))
+	lines.surface_end()
 
 func _bearing() -> Vector3:
 	if not track_target or not is_instance_valid(target) or state not in [State.ACQUIRING, State.DETECTED]:
@@ -188,7 +325,7 @@ func _classify(touch: float, extent: float) -> State:
 ## A visible cone, a possible contact or a returning pose always gets a
 ## full update. The radius test precedes the camera test even off screen.
 func _distant_idle() -> bool:
-	if not _field or not _field.reduce_distant_idle or _field.idle_interval <= 1:
+	if draw_rays or not _field or not _field.reduce_distant_idle or _field.idle_interval <= 1:
 		return false
 	if state != State.IDLE or _displayed != State.IDLE or not is_instance_valid(target):
 		return false
@@ -208,6 +345,10 @@ func _distant_idle() -> bool:
 	return not rect.grow(radius * span / view.size).has_point(view.unproject_position(global_position))
 
 func _physics_process(delta: float) -> void:
+	ray_count = 0
+	visible_parts = 0
+	if _lines and draw_rays:
+		_lines.mesh.clear_surfaces()
 	var was_reduced := reduced
 	reduced = _distant_idle()
 	if was_reduced != reduced:
@@ -221,6 +362,8 @@ func _physics_process(delta: float) -> void:
 	_previous_sight = sight_basis
 	_guard.watch(delta, _bearing())
 	_aim()
+	profile.sample()
+	_update_height()
 	if was_reduced and not reduced:
 		_previous_sight = sight_basis
 		_guard.match_previous_pose()
@@ -228,8 +371,10 @@ func _physics_process(delta: float) -> void:
 	if reduced:
 		return
 	var touch := INF
+	_terrain_blocked = false
 	if is_instance_valid(target):
-		touch = _visible_touch(target.global_position, sight_basis, _was_detected)
+		touch = _visible_touch(target.global_position, sight_basis, _was_detected, true, true)
+	_last_touch = touch
 	var inside := touch <= reach + MARGIN
 	var limit := reach if inside else 0.0
 	var speed := expansion_speed if inside else decay_speed
@@ -252,7 +397,7 @@ func _process(_delta: float) -> void:
 		var facing := sight_basis
 		if is_physics_interpolated_and_enabled():
 			facing = _previous_sight.slerp(facing, alpha)
-		touch = _visible_touch(target.get_global_transform_interpolated().origin, facing, _was_detected)
+		touch = _last_touch if _terrain_blocked else _visible_touch(target.get_global_transform_interpolated().origin, facing, _was_detected, false)
 		if target.is_physics_interpolated_and_enabled():
 			# Hold the previous radius until the visible body crosses too.
 			# Otherwise the first hint of growth can appear before entry.

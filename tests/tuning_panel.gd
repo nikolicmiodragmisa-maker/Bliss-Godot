@@ -67,7 +67,7 @@ func _run() -> void:
 	await _photo("movement")
 	_check(panel.drawer.visible and cam.size > original_size, "Open by mouse")
 	_check(cam.unproject_position(observer.position).x < panel.drawer.position.x, "Full field visible")
-	_check(panel.sections.size() == 9 and panel.entries.size() == 56, "All modules")
+	_check(panel.sections.size() == 10 and panel.entries.size() == 66, "All modules")
 	for row in panel.entries:
 		controls[row.key] = row.control
 	var bar: HSlider = controls.speed
@@ -171,6 +171,14 @@ func _run() -> void:
 	await _photo("edges")
 	panel.scroll.scroll_vertical = int(panel.sections["Performanse"].position.y)
 	await _photo("cost")
+	panel.scroll.scroll_vertical = int(panel.sections["Visina i pogled"].position.y)
+	controls.draw_rays.button_pressed = true
+	controls.height_m.value = 1.6
+	await _photo("height")
+	controls.height.value = 3.0
+	controls.right_high.button_pressed = true
+	await _photo("ledge")
+	panel.restore_defaults()
 	_key(KEY_F2)
 	_check(not panel.drawer.visible, "Close by hotkey")
 	observer.get_node("Cone").free()

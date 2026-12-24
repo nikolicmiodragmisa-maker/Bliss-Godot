@@ -30,7 +30,7 @@ func _run() -> void:
 		await physics_frame
 		check(is_equal_approx(panel.height_m, height), "Height")
 		check(panel.wall.visible == (height > 0) and panel.solid.disabled == (height == 0), "Geometry")
-		check(is_inf(observer.first_touch(hidden, 0.4)) == (height > 0), "Sensor at %s" % height)
+		check(is_inf(observer.first_touch(hidden + Vector3.UP * 1.5, 0.4)) == (height > 1.5), "Sensor at %s" % height)
 		if height > 0:
 			check(is_equal_approx(panel.masonry.mesh.size.y, height), "Visible height")
 			check(is_zero_approx(panel.masonry.global_position.y - height * 0.5), "Sits on floor")

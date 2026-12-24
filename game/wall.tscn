@@ -3,6 +3,22 @@
 [ext_resource type="PackedScene" path="res://watch.tscn" id="open"]
 [ext_resource type="Shader" path="res://stone.gdshader" id="stone"]
 [ext_resource type="Script" path="res://tuning_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://ledge.gd" id="ledge"]
+[ext_resource type="Shader" path="res://ledge.gdshader" id="rock"]
+
+[sub_resource type="BoxShape3D" id="Shelf"]
+resource_local_to_scene = true
+
+[sub_resource type="BoxShape3D" id="Lip"]
+resource_local_to_scene = true
+size = Vector3(0.02, 3.0, 64.0)
+
+[sub_resource type="BoxMesh" id="Plateau"]
+resource_local_to_scene = true
+
+[sub_resource type="ShaderMaterial" id="Rim"]
+resource_local_to_scene = true
+shader = ExtResource("rock")
 
 [sub_resource type="BoxShape3D" id="Solid"]
 resource_local_to_scene = true
@@ -34,6 +50,28 @@ shape = SubResource("Solid")
 
 [node name="Masonry" type="MeshInstance3D" parent="Wall"]
 mesh = SubResource("Wall")
+
+[node name="Ledge" type="StaticBody3D" parent="."]
+collision_layer = 9
+collision_mask = 0
+script = ExtResource("ledge")
+
+[node name="Collision" type="CollisionShape3D" parent="Ledge"]
+shape = SubResource("Shelf")
+disabled = true
+
+[node name="Rock" type="MeshInstance3D" parent="Ledge"]
+visible = false
+material_override = SubResource("Rim")
+mesh = SubResource("Plateau")
+
+[node name="Lip" type="StaticBody3D" parent="Ledge"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Ledge/Lip"]
+shape = SubResource("Lip")
+disabled = true
 
 [node name="Parameters" type="CanvasLayer" parent="."]
 layer = 12

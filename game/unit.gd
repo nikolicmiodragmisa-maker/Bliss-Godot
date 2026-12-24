@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+const SightBody = preload("res://sight_body.gd")
+@onready var profile := SightBody.new(self, $Kain.rig)
+
 signal order_ended(id: int, reason: StringName)
 
 # In metres. The engine discarded motions up to this length in the C02 probe.

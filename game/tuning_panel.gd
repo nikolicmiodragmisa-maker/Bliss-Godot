@@ -7,6 +7,7 @@ extends "res://tuning_ui.gd"
 @onready var camera = $"../View"
 @onready var screen = $"../View/Screen"
 @onready var wall: StaticBody3D = $"../Wall"
+@onready var ledge = $"../Ledge"
 @onready var solid: CollisionShape3D = $"../Wall/Collision"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
 @onready var _height: float = masonry.mesh.size.y
@@ -65,6 +66,18 @@ func _ready() -> void:
 	slider(self, "wall_x", "Položaj X", 3, 13, 0.05, "%.2f m")
 	slider(self, "wall_z", "Položaj Z", -5, 5, 0.05, "%.2f m")
 
+	group("Visina i pogled")
+	switch(observer, "draw_rays", "Prikaži zrake do tela")
+	slider(self, "target_scale", "Kain · visina za vid", 60, 160, 1, "%.0f %%", 100.0)
+	slider(unit.profile, "crown_offset", "Od glave do temena", 0, 0.3, 0.01, "%.2f m")
+	slider(self, "guard_scale", "Raziel · visina za vid", 60, 160, 1, "%.0f %%", 100.0)
+	slider(observer.profile, "eye_offset", "Oči iznad zgloba glave", -0.1, 0.3, 0.01, "%.2f m")
+	slider(observer, "upward_deg", "Pogled nagore", 1, 89, 1, "%.0f°")
+	slider(observer, "downward_deg", "Pogled nadole", 1, 89, 1, "%.0f°")
+	slider(ledge, "height", "Visina litice", 0, 6, 0.05, "%.2f m")
+	switch(ledge, "right_high", "Izdigni desnu stranu")
+	slider(ledge, "edge", "Ivica litice X", 1, 14.5, 0.05, "%.2f m")
+
 	group("Ekran i ivice")
 	switch(screen, "fullscreen", "Ceo ekran   ·   F11")
 	switch(screen, "confine", "Zadrži kursor   ·   F10")
@@ -102,13 +115,31 @@ func _readout() -> void:
 			e.label.text = ("Puna zona   ·   %.2f m" % observer.near_reach).replace(".", ",")
 		elif e.key == "wall_on":
 			e.label.text = "Zid i zaklon" if _height > 0 else "Zid   ·   nema ga na 0 m"
+		elif e.key == "target_scale":
+			e.label.text = ("Kain · teme na %.2f m" % (unit.global_position.y + unit.profile.top_height())).replace(".", ",")
+		elif e.key == "guard_scale":
+			e.label.text = ("Raziel · oči na %.2f m" % observer.eye.y).replace(".", ",")
 		elif e.key == "idle_interval":
 			e.label.text = "Poza na %.1f Hz" % (float(Engine.physics_ticks_per_second) / e.obj.idle_interval)
+	if observer.draw_rays and Time.get_ticks_msec() >= _notice_until:
+		var parts: Array[String] = []
+		for i in 3:
+			if observer.visible_parts & (1 << i):
+				parts.append(["glava", "grudi", "noge"][i])
+		footer.text = "Vidi  ·  " + " + ".join(parts) if parts else "Nijedan deo tela nije vidljiv."
+
+var target_scale: float:
+	get: return unit.profile.scale_y
+	set(value): unit.profile.scale_y = value
+var guard_scale: float:
+	get: return observer.profile.scale_y
+	set(value): observer.profile.scale_y = value
 
 func restore_defaults() -> void:
 	# Restore the whole box before checking whether it can be enabled.
 	# Never move the actor to resolve an overlap.
 	wall_on = false
+	ledge.height = 0.0
 	for e in entries:
 		if e.key != "wall_on":
 			e.obj.set(e.key, e.initial)
@@ -118,6 +149,8 @@ func restore_defaults() -> void:
 var radius_m: float:
 	get: return unit.footprint_radius
 	set(value):
+		if ledge.height > 0.0 and not ledge.safe_edge(ledge.edge, value):
+			return
 		if not solid.disabled and _overlaps(wall.position, solid.shape.size, value):
 			notice("Pomeri Kaina dalje od zida.")
 			return
@@ -164,7 +197,7 @@ var wall_on: bool:
 func _apply_wall() -> void:
 	solid.disabled = not _enabled or _height == 0.0
 	wall.visible = not solid.disabled
-	observer.refresh_wall()
+	observer.refresh_wall(_height)
 
 var length_m: float:
 	get: return solid.shape.size.z
