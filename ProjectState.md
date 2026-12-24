@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Sight 09 · lukovi i izbor likova
+
+**[Sight 09 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/sight-09` nastavlja Sight 08 na `cd032b0c`. Implementacija `9a3dbc24`, Godot 4.8, [wall.tscn](game/wall.tscn), [68 izvora](docs/Sight09.sha256). SHA-256 paketa je `1d622769b633781ffb84066217a2deb9e43e218cc5ede9c00c271bec5dc30c21`. [Postupak i rezultati](docs/Sight09.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sight-09_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Dalja zona ima koncentrične lukove bez okvira. Selekcija menja procenu izloženosti. Posmatrač proverava i neizabranu metu. Visoki zid i niski stub zajedno su zaklonili sve delove koje bi svaki ponaosob ostavio vidljivim. Na 25.454 kontrolne tačke iza stuba i stene nema razlika između slike i provere fizičkim zracima. Sva tri prolaza su saglasna. Za deset bliskih i 490 udaljenih posmatrača sa jednom metom medijana je 8,665 ms, za stotinu bliskih 10,754 ms.
+
+**Sledeći korak** je proba 1, 2 i 3 uz zid od 2,05 m i promena stava. Proveriti čitljivost isprekidanih lukova i razliku između procene tačke i stvarnih položaja para. Saputnik je privremen, sa istim modelom u drugoj veličini. Prikaz trenutno podržava dva lika, zid, liticu, stub i jednu konveksnu stenu. Posle potvrde predložiti Navigation 01, obilaženje jedne prepreke po ravnom terenu. Dalji razvoj i prihvatanje na `main` čekaju odluku dizajnera.
+
 ## 24. decembar 2026. · Sight 08 · visina glave i zaklona
 
 **[Sight 08](docs/Sight08.md) je spreman za proveru dizajnera.** Posle potvrde ponašanja Camera 01 grana `experiment/sight-08` nastavlja `af0a8c61`. Implementacija `32ad5e7b`, Godot 4.8, [wall.tscn](game/wall.tscn), [63 izvora](docs/Sight08.sha256). Paket ima SHA-256 `d4c5329c106d2adcaf01934263cbae9f601a22a6b0ceae5f16eedf1485ea9a51`. Lokalni dokazi su u `../Arhiva Codex/Sight-08_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.

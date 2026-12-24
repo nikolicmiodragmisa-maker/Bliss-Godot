@@ -2,15 +2,15 @@
 
 U razgovoru su dovoljni nazivi iz prve kolone. Engleski nazivi služe za pretragu koda i dokumentacije.
 
-Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel prati Kaina pogledom. Narandžasti **konus otkrivanja** širi se od stražara. Njegova svetla zakrivljena ivica je **front otkrivanja**. Ako ovde pritisneš **Space** pre nego što front stigne do Kaina, Raziel gubi trag. Kad se pojavi **!** i ceo konus pocrveni, moraš da izađeš iz vidnog polja da prekineš praćenje.
+Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Raziel prati Kaina pogledom. Narandžasti **konus otkrivanja** širi se od stražara. Njegova svetla zakrivljena ivica je **front otkrivanja**. Ako ovde pritisneš **Space** pre nego što front stigne do Kaina, Raziel gubi trag. Kad se pojavi **!** i ceo konus pocrveni, moraš da izađeš iz vidnog polja da prekineš praćenje.
 
 ## Vid i otkrivanje
 
 | Naš naziv | Tehnički naziv | Na šta pokazuješ |
 |---|---|---|
 | **Posmatrač** | Observer | Stražar koji gleda. U ovoj sceni to je Raziel. |
-| **Meta** | Target | Jedinica koju stražar može da primeti. U ovoj sceni to je Kain. |
-| **Vidni konus** | Field of view (FOV), view cone | Ceo kružni isečak na podu, uključujući šrafure. V uključuje ili skriva prikaz. Stražar u oba slučaja vidi isto. |
+| **Meta** | Target | Jedinica koju stražar može da primeti. Raziel može da opazi Kaina i probnog saputnika nezavisno od selekcije. |
+| **Vidni konus** | Field of view (FOV), view cone | Projekcija izloženosti izabranih likova na podu, uključujući lukove. V uključuje ili skriva prikaz. Stražar u oba slučaja vidi isto. |
 | **Vrh konusa** | Apex | Tačka na podu ispod stražara iz koje konus polazi. |
 | **Visina očiju** | Eye height | Visina glave iz animacije, korigovana do nivoa očiju i uvećana za visinu tla ispod posmatrača. |
 | **Linija pogleda** | Line of sight | Duž od visine očiju do dela tela. Zelena znači da je izložen, crvena da je zaklonjen ili van dozvoljenog ugla. |
@@ -22,10 +22,12 @@ Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel pr
 | **Okret u mestu** | Turn in place | Kad meta obilazi stražara, on prenosi težinu i naizmenično premešta stopala. Ostaje na svojoj poziciji. |
 | **Gubitak kontakta** | Loss of sight | Stražar više ne prati metu. Još oko pola sekunde gleda u poslednjem poznatom pravcu, vraća se u početni položaj i nastavlja osmatranje. |
 | **Ugao vida** | FOV angle | Ceo ugao između dve bočne ivice. Manji ugao sužava konus. |
-| **Domet vida** | Sight range | Rastojanje od vrha do spoljnog luka. Veći domet produžava konus. |
+| **Domet vida** | Sight range | Najveće horizontalno rastojanje od vrha konusa. Veći domet produžava konus. |
 | **Puna zona** | Solid zone | Prvih 7,5 m od stražara. Ovde može da primeti Kaina u oba stava. |
-| **Šrafirana zona** | Striped zone | Sledećih 7,5 m. Ovde čučanj skriva Kaina pre potvrde otkrivanja. Kad je konus crven, Raziel ga i dalje vidi. |
-| **Granica zona** | Zone boundary | Luk na 7,5 m koji se okreće s pogledom. Pre potvrde šunjanje štiti Kaina tek kad je ceo njegov otisak izvan pune zone. |
+| **Dalja zona** | Far zone | Sledećih 7,5 m označavaju koncentrični lukovi. Pre potvrde čučanj ovde skriva lika. |
+| **Delimična izloženost grupe** | Mixed exposure | Tačkice u punoj zoni ili isprekidani lukovi označavaju da bi samo jedan izabrani lik bio vidljiv na tom mestu. |
+| **Provera tačke** | Position preview | Otvoreno oko uz pokazivač znači da je lik izložen, precrtano da je skriven. Svaki lik se procenjuje na istoj tački. |
+| **Granica zona** | Zone boundary | Kraj pune površine na 7,5 m. Pre potvrde šunjanje štiti Kaina tek kad je ceo njegov otisak izvan pune zone. |
 | **Konus otkrivanja** | Detection cone | Unutrašnja obojena površina koja raste i opada. |
 | **Front otkrivanja** | Detection front | Pokretni luk na ivici unutrašnjeg konusa. |
 | **Domet otkrivanja** | Detection radius | Trenutno rastojanje fronta od stražara. |
@@ -42,8 +44,8 @@ Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel pr
 |---|---|---|
 | **Mirno** (idle) | Zlatni vidni konus | Meta je skrivena ili van vidnog polja, a preostali domet je nula. |
 | **Uočavanje** (acquiring) | Upitnik | Meta je vidljiva i front joj se približava. |
-| **Potvrđeno otkrivanje** (detected) | Crveni uzvičnik i ceo crveni konus | Kad front dotakne metu, obe zone se odmah popune. Sam čučanj u šrafurama više ne skriva metu. Stvaran zaklon koji prekine sve linije pogleda prekida i potvrdu. |
-| **Opadanje** (decaying) | Front se povlači | Meta se prikrila pre potvrde ili izašla iz vidnog polja. Ako opet postane vidljiva, front nastavlja od preostalog dometa. Povratak u čučnju samo kroz šrafure ne otkriva metu. |
+| **Potvrđeno otkrivanje** (detected) | Crveni uzvičnik i ceo crveni konus | Kad front dotakne metu, puna zona i lukovi pocrvene. Sam čučanj u daljoj zoni više ne skriva potvrđenu metu. Stvaran zaklon koji prekine sve linije pogleda prekida i potvrdu. |
+| **Opadanje** (decaying) | Front se povlači | Meta se prikrila pre potvrde ili izašla iz vidnog polja. Ako opet postane vidljiva, front nastavlja od preostalog dometa. Povratak u čučnju samo kroz dalju zonu ne otkriva metu. |
 
 Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do granice zona stiže za **1,5 s**, a do kraja za **3 s**. Opada **1,5 m/s**, od punog dometa do nule za **10 s**. Kainov otisak ima poluprečnik **0,4 m**. Ako stoji na osi na 10,4 m od stražara, front iz mirovanja prelazi 10 m do njegovog otiska za 2 s. Ako ustane dok preostali konus već doseže njegov otisak, odmah je otkriven.
 
@@ -51,10 +53,10 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 
 | Naš naziv | Tehnički naziv | Kako radi |
 |---|---|---|
-| **Selekcija** | Selection | Levi klik na model. Levi klik na prazno skida selekciju. |
+| **Selekcija** | Selection | Levi klik na model. Shift dodaje lika. Levi klik na prazno skida selekciju. Tasteri 1, 2 i 3 biraju Kaina, saputnika i obojicu. |
 | **Silueta** | Projected silhouette | Obris modela u trenutnoj pozi iz ugla kamere. |
 | **Okvir selekcije** | Box selection, marquee | Prevlačenje levim tasterom zahvata i deo modela. |
-| **Krug selekcije** | Selection ring | Zelena oznaka ispod izabranog Kaina. |
+| **Krug selekcije** | Selection ring | Zelen za Kaina, plav za saputnika. |
 | **Nalog za kretanje** | Move order | Desni klik zamenjuje postojeću putanju. |
 | **Oznaka klika** | Move ping | Jedan prsten za obično odredište, dva za sprint. |
 | **Sprint** | Sprint | Brz desni dvoklik ubrzava jednu deonicu. Na početnim podešavanjima Kain trči 3,84 m/s. Iz čučnja ustaje na početku sprinta. |

@@ -1,16 +1,26 @@
-# Bliss · Sight 08
+# Bliss · Sight 09
 
-Solo prototip za **Godot 4.8**. Grana `experiment/sight-08` nastavlja [Camera 01](docs/Camera01.md). [Sight 08](docs/Sight08.md) proverava koje delove tela posmatrač vidi preko zida ili ivice litice. Panel **Parametri** menja ponašanje igre uživo.
+Prototip za **Godot 4.8**. Grana `experiment/sight-09` nastavlja [Sight 08](docs/Sight08.md). [Sight 09](docs/Sight09.md) prikazuje domet u lukovima, zaklone iza različitih prepreka i rizik za jednog ili oba izabrana lika.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/sight-08` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/sight-09` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
 
 ## Prvi prolaz
+
+**Pritisni 3** ili klikni **Obojica** u donjem levom uglu. Pojaviće se probni plavi saputnik, uvećan na 138% Kainove visine. Pritisni **1** za Kaina ili **2** za saputnika. Isti izbor možeš da napraviš klikom, dodavanjem uz Shift ili okvirom.
+
+1. Dok Raziel gleda prema zidu, zaustavi osmatranje preko **F2 → Jedinice · Raziel → Ritam osmatranja** na nuli. U **Visoki zid** spusti visinu na **2,05 m**. Zatvori F2. Pomeri miš otprilike dva polja levo od sredine zida. Izmeni izbor tasterima 1, 2 i 3 dok miš ostaje na mestu.
+2. **Puna zona i neprekinuti lukovi** pokazuju gde su svi izabrani izloženi. **Tačkice i isprekidani lukovi** znače da je samo jedan izložen. Oznake pored kursora pokazuju kog bi Raziel tu mogao da primeti. Praznine između susednih lukova su deo šare. Ako nema selekcije, vidiš procenu za sve prisutne likove.
+3. Pritisni **Space** sa jednim likom pa izaberi obojicu. Pre potvrđenog otkrivanja lik u čučnju može da se sakrije u daljoj zoni. Proveri i kretanje grupe, sprint i zaustavljanje. Promena selekcije ne sakriva lik koji je već pred Razielom.
+4. Za nepravilne zaklone skloni zid na 0 m. Uključi **F2 → Stub i stena**. Probaj različite položaje i visine, prvo zasebno pa zajedno. Za povratak na početnu solo probu klikni **Vrati početne vrednosti**.
+5. U **Lukovi i izloženost** menjaj razmak i debljinu lukova, tačkice i stabilnost prikaza. U **Družina** podešavaš saputnika i razmak pri grupnoj komandi. Na početku je uključen prikaz po stabilnim visinama za stav. Uz isključen prekidač projekcija prati vertikalne pokrete animacije. Za stvarnu detekciju uvek važe trenutna poza i širina grudi.
+
+### Visina i litica
 
 1. Pre prvog pomeranja Kaina otvori **F2 → Jedinice · Raziel** i stavi **Ritam osmatranja** na nulu dok je Raziel okrenut prema zidu. Ako se već okrenuo, sačekaj da opet gleda prema zidu. U **Visina i pogled** uključi **Prikaži zrake do tela**.
 2. U **Visoki zid** postavi visinu na **1,60 m**. Pošalji Kaina na tlo otprilike jedno polje levo od sredine zida. Zelena linija do glave označava da je vidljiva. Crvene linije označavaju zaklonjene delove. Pri promeni stava tasterom **Space** prati trenutak u kojem glava zađe za zid. Probaj 0,05 m pa 2,80 m.
@@ -26,15 +36,16 @@ Klikni desnim tasterom na tlo, pa brzo dvaput na drugo mesto. Dva prstena potvr�
 
 ### Proba zaklona
 
-1. Desnim klikom pošalji Kaina na tamno tlo između dva šrafirana dela, nekoliko polja levo od zida.
-2. Na početnim vrednostima pomeri ga nagore u šrafure. Čim se pojavi **?**, vrati ga u zaklon. Oznaka nestaje, a narandžasta zona počinje da se povlači.
+1. Desnim klikom pošalji Kaina na tamno tlo između dva niza lukova, nekoliko polja levo od zida.
+2. Na početnim vrednostima pomeri ga nagore među lukove. Čim se pojavi **?**, vrati ga u zaklon. Oznaka nestaje, a narandžasta zona počinje da se povlači.
 3. Probaj isto s donje strane, ovaj put sačekaj crveni **!**. Čučanj na otvorenom posle potvrde ne prekida praćenje. Potpun zaklon prekida ga odmah.
 
 Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put preseče zid, zadaj novu tačku pored zida ili pritisni **S**.
 
 | Radnja | Kontrola |
 | --- | --- |
-| Izbor lika | Levi klik ili okvir levim tasterom |
+| Izbor lika | Levi klik, dodavanje uz Shift ili okvir levim tasterom |
+| Kain, saputnik, obojica | 1, 2, 3 ili klik na odgovarajuće polje |
 | Kretanje i dodavanje tačke | Desni klik i Shift + desni klik |
 | Sprint i dodavanje sprint deonice | Desni dvoklik i Shift + desni dvoklik |
 | Panel sa parametrima | F2 ili dugme Parametri, Esc za zatvaranje |
@@ -47,12 +58,13 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 
 ## Dokumentacija
 
+- [Lukovi, izloženost i rezultati](docs/Sight09.md) i [kontrolne vrednosti za Sight 09](docs/Sight09.sha256).
 - [Visina, pogled i rezultati](docs/Sight08.md) i [kontrolne vrednosti za Sight 08](docs/Sight08.sha256).
 
 - [Stanje projekta](ProjectState.md) beleži granice ove verzije, rezultate provera i predlog sledećeg koraka.
 - [Pregled arhitekture](docs/Architecture02.md) pokazuje koji delovi podržavaju nove likove i šta treba proveriti pre prvog zida.
 - [Pojmovnik](docs/Pojmovnik.md) objašnjava zone, uočavanje, komande i kretanje.
-- [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. Borba i družina još nisu deo ove scene.
+- [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. U sceni su dve jedinice za proveru vidljivosti. Borba i okupljanje družine tek su u planu.
 - Kontrolne vrednosti za [Camera 01](docs/Camera01.sha256), [Sprint 01](docs/Sprint01.sha256), [Sight 07](docs/Sight07.sha256), [Architecture 03](docs/Architecture03.sha256) i [prvobitni Sight 06](docs/Sight06.sha256) računaju se od korena repozitorijuma.
 
 ## Povratak na Sight 06
