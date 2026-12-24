@@ -1,12 +1,12 @@
-# Bliss · Camera 04
+# Bliss · Architecture 04
 
-Prototip za **Godot 4.8**. Grana `experiment/camera-04` nastavlja [Camera 03](docs/Camera03.md). [Camera 04](docs/Camera04.md) sklanja najavu odredišta i izloženosti dok pomeraš kameru. Pored srednjeg tastera, pogled možeš da prevlačiš i držeći G.
+Prototip za **Godot 4.8**. Grana `experiment/architecture-04` nastavlja [Camera 04](docs/Camera04.md). Zid počinje pod **+40°** u svetu. Kamera ostaje na rotaciji 0°, nagibu 56° i zumu 100%. [Pregled arhitekture i rezultati](docs/Architecture04.md) objašnjavaju šta je provereno i koje su granice ove scene.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/camera-04` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/architecture-04` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [navigation.tscn](game/navigation.tscn). Kain je već izabran. Za poređenje otvori [wall.tscn](game/wall.tscn) za prethodni raspored ili [watch.tscn](game/watch.tscn) za otvoreno polje i pritisni **F6**.
 
@@ -16,7 +16,7 @@ Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje n
 2. Drži **Alt** pre pritiska srednjeg tastera. Vuci levo i desno za okretanje, gore i dole za nagib. Isti pogled možeš da namestiš preko **F2 → Kamera · pogled**. Klikni **Vrati pogled** ili pritisni **Home** da vratiš početni pravac, nagib i zum oko Kaina. Ostali parametri ostaju kako si ih podesio.
 3. Pritisni **3** i pokaži na slobodno tlo. Uporedi krugove pod nogama i na odredištima **K** i **S**. U **F2 → Krugovi na tlu** promeni poluprečnik jednog lika i probaj nagibe 30° i 75°. Povećanje poluprečnika traži i više slobodnog prostora.
 4. Klikni desnim tasterom na zid, zatim na vidljivo tlo sa druge strane. Za sprint klikni dvaput. Probaj oba kraja, **S** za zaustavljanje i **Shift + desni klik** za sledeće odredište. Stražar može da vidi lika tokom obilaska iako je cilj u zaklonu.
-5. U **F2 → Visoki zid** možeš da menjaš ugao zida nezavisno od kamere. U **Navigaciji** možeš da uključiš **Raspored prati ugao zida**. Promena veličine prozora zadržava izabrani ugao kamere.
+5. U **F2 → Navigacija** uključi **Raspored prati ugao zida**. Sa oba lika izabrana pokaži slobodno tlo. Položaji K i S prate početnih +40°. U **Visoki zid** promeni ugao, pa klikni na broj da vratiš +40°. Pritisak na Home vraća samo kameru. Promena veličine prozora zadržava izabrani ugao kamere.
 
 **F3** uključuje brojače. U samostalnoj igri pod Windowsom pogledaj poslednji red ako kamera stane dok držiš srednji taster. „Dole“ znači pritisnut, „gore“ znači otpušten. Ponovni **F3** sklanja prikaz.
 
@@ -34,7 +34,7 @@ Zatvori F2. Tasterima **1**, **2** i **3** uporedi granice pune zone. Na otvoren
 
 **Pritisni 3** ili klikni **Obojica** u donjem levom uglu. Pojaviće se probni plavi saputnik, uvećan na 138% Kainove visine. Pritisni **1** za Kaina ili **2** za saputnika. Isti izbor možeš da napraviš klikom, dodavanjem uz Shift ili okvirom.
 
-1. Dok Raziel gleda prema zidu, zaustavi osmatranje preko **F2 → Jedinice · Raziel → Ritam osmatranja** na nuli. U **Visoki zid** spusti visinu na **2,05 m**. Zatvori F2. Pomeri miš otprilike dva polja levo od sredine zida. Izmeni izbor tasterima 1, 2 i 3 dok miš ostaje na mestu.
+1. Dok Raziel gleda prema zidu, zaustavi osmatranje preko **F2 → Jedinice · Raziel → Ritam osmatranja** na nuli. U **Visoki zid** vrati ugao na **0°** za ovu kontrolnu probu, pa spusti visinu na **2,05 m**. Zatvori F2. Pomeri miš otprilike dva polja levo od sredine zida. Izmeni izbor tasterima 1, 2 i 3 dok miš ostaje na mestu.
 2. **Puna zona** znači da posmatrač može da opazi bar jednog izabranog lika u čučnju. **Lukovi** označavaju daljinu ili zaklon dovoljan za čučanj pre potvrde. Razmaci među lukovima deo su šare. **Tačkice** pomažu pri razlikama u zaklonu i stavu. Za razliku između dve granice čučnja pogledaj oznaku uz miš.
 3. Pritisni **Space** sa jednim likom pa izaberi obojicu. Pre potvrđenog otkrivanja lik u čučnju može da se sakrije u daljoj zoni. Proveri i kretanje grupe, sprint i zaustavljanje. Promena selekcije ne sakriva lik koji je već pred Razielom.
 4. Za nepravilne zaklone skloni zid na 0 m. Uključi **F2 → Stub i stena**. Probaj različite položaje i visine, prvo zasebno pa zajedno. Za povratak na početnu solo probu klikni **Vrati početne vrednosti**.
@@ -84,6 +84,7 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 
 ## Dokumentacija
 
+- [Pregled aktivnih modula, rezultati i obnova](docs/Architecture04.md) i [kontrolne vrednosti za Architecture 04](docs/Architecture04.sha256).
 - [Prevlačenje bez najave na tlu](docs/Camera04.md) i [kontrolne vrednosti za Camera 04](docs/Camera04.sha256).
 - [Držanje srednjeg tastera i provere](docs/Camera03.md) i [kontrolne vrednosti za Camera 03](docs/Camera03.sha256).
 - [Kontrole kamere, otisci i provere](docs/Camera02.md) i [kontrolne vrednosti za Camera 02](docs/Camera02.sha256).

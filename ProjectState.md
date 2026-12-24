@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 24/25. decembar 2026. · Architecture 04 · ugao građevina i pregled
+
+**[Igriva proba za dizajnera](README.md#prvi-prolaz)** na Godotu 4.8, [navigation.tscn](game/navigation.tscn), grana `experiment/architecture-04` od Camera 04 `9352cf8f`, implementacija `6dfb4433`. [Pregled, merenja i obnova](docs/Architecture04.md), [81 ulaz](docs/Architecture04.sha256). Paket i dokazi u `../Arhiva Codex/Architecture-04_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea` do odluke dizajnera.
+
+Potvrđeno je da zid na +40° može da zadrži početni pogled 0° / 56° / 100% i nezavisan raspored grupe. Pravila zida i provera prostora rade i bez F2. Ispravljeni su aktiviranje saputnika preko zida, razmera koraka i oslonca, zadržavanje pogleda na nuli, završetak prelaza pri zaustavljenom osmatranju, deljenje svetla i prekid selekcije. Završili smo 431 proveru arhitekture, 5.130 proba putanje i 28 poređenja senke na kontrolnom zidu bez greške. Šest ponavljanja na otvorenom imaju iste zapise kretanja i senzora kao Camera 04.
+
+Na +40° sa jednim prikazanim konusom i 500 posmatrača, od kojih je deset u kadru, P95 je 10,75 ms. Sa svih 100 u kadru iznosi 14,64 ms. U glavnoj seriji 12 od 540 takvih kadrova prešlo je 16,67 ms. Broj zraka sam ne objašnjava trošak. Probe ne pokrivaju mase u borbi. Automatizovani ulazi ne potvrđuju stanje fizičkog miša.
+
+**Sledeći korak posle ocene dizajnera** je proba zatvaranja prolaza usred kretanja za dva poluprečnika, sa obilaskom i bez njega. Pre patroliranja proveriti geometriju zaklona sa posmatračem u pokretu. Do tada nema nove mehanike.
+
 ## 24. decembar 2026. · Camera 04 · prevlačenje bez najava
 
 **[Proba za dizajnera](README.md#prvi-prolaz).** Godot 4.8, [navigation.tscn](game/navigation.tscn), grana `experiment/camera-04`, osnova `f83195e5`, implementacija `8d0a9e17`. [79 ulaza](docs/Camera04.sha256), [nalazi, provere i obnova](docs/Camera04.md). Lokalni paket u `../Arhiva Codex/Camera-04_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
