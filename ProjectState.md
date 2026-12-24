@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Sight 11 · veličina i šunjanje
+
+**[Sight 11 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/sight-11` nastavlja Meni 01 na `666a8e55`. Pravilo `b5097f3a`, igrivi izvoz sa ispravljenim naslovom `33d8f97d`, Godot 4.8, [wall.tscn](game/wall.tscn), [70 izvora](docs/Sight11.sha256). [Rezultati i obnova](docs/Sight11.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sight-11_2026-12-24/play/`. Glavna grana ostaje na `ee35d6ea`.
+
+Granica uočavanja u čučnju prati stabilnu visinu mete, bez podele na klase. Na 9 m pre uzbune Kain može da prođe čučeći, a saputnik od 138% je izložen. Domet ostaje 15 m. Dodatna traka tačkica za razliku u veličini ometala je čitanje. Zadržana je jedna granica za grupu i pojedinačna procena uz miš. Po 573 provere na obe rezolucije uključuju visine od 60 do 160%. Uz osnovnu visinu svih 20 putanja uz zid se poklapa sa Meni 01. Sa jednom metom, deset bliskih i 490 udaljenih aktivnih posmatrača medijana iznosi 9,224 ms, sa stotinu bliskih 11,600 ms.
+
+**Sledeći korak** je ručno uporediti 1, 2 i 3, promenu visine i uticaj od 0 do 100% u F2, prvo bez zida pa iza niskog zaklona. Trenutna proba koristi dva lika i jednog posmatrača. Sledeći predlog je Navigation 01, obilaženje jednog zida po ravnom uz očuvanje sprinta i reda komandi. Biranje bezbednog puta kroz konus ostaje igraču. Prihvatanje na `main` i novi razvoj čekaju odluku dizajnera.
+
 ## 24. decembar 2026. · Meni 01 · izlaz iz igre
 
 **[Meni 01 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/menu-01` nastavlja Sight 10 na `d790eaab`. Implementacija `6d7210ad`, Godot 4.8, [wall.tscn](game/wall.tscn), [70 izvora](docs/Menu01.sha256). [Rezultati i obnova](docs/Menu01.md) upućuju na lokalnu arhivu `../Arhiva Codex/Menu-01_2026-12-24/release/`. Glavna grana ostaje na `ee35d6ea`.

@@ -1,16 +1,20 @@
-# Bliss · Meni 01
+# Bliss · Sight 11
 
-Prototip za **Godot 4.8**. Grana `experiment/menu-01` dodaje [Meni 01](docs/Menu01.md) na [Sight 10](docs/Sight10.md). Ostaju ista pravila pogleda, zaklona i čučnja.
+Prototip za **Godot 4.8**. Grana `experiment/sight-11` nastavlja [Meni 01](docs/Menu01.md). U [Sight 11](docs/Sight11.md) visina svake mete određuje do koje udaljenosti stražar može da je primeti u čučnju. Spoljni domet ostaje isti.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/menu-01` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/sight-11` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
 
 ## Prvi prolaz
+
+**Za poređenje visina** pritisni **3**, zatim **Space** da obojica čučnu. U **F2 → Visoki zid** spusti visinu na 0 m. U **Družina → Visina saputnika** pomeri klizač sa 138% na 100% pa nazad. U **Percepcija** pored klizača **Uticaj visine** videćeš granice u metrima po redosledu selekcije. Prebaci na 0% za poređenje sa prethodnom verzijom ili na 100% za srazmernu promenu.
+
+Zatvori F2. Tasterima **1**, **2** i **3** uporedi granice pune zone. Na otvorenom, oko devet metara od Raziela, pre uzbune je Kain u čučnju skriven, a saputnik na 138% izložen. Izaberi obojicu i proveri pokazivačem. Za sledeće probe vrati početne vrednosti u F2.
 
 **Meni** je gore levo na glavnoj sceni. Klikni ga ili pritisni **F1**. Možeš da otvoriš Parametre, vratiš kameru na Kaina, promeniš režim prozora ili oslobodiš kursor. Za izlazak izaberi **Izađi iz igre → Izađi**. U potvrdi je prvo izabrano **Otkaži**. Igra i prethodno izdate naredbe nastavljaju da teku dok je meni otvoren. **Esc** vraća iz potvrde na spisak, a sledeći **Esc** zatvara meni.
 
@@ -19,7 +23,7 @@ Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje n
 **Pritisni 3** ili klikni **Obojica** u donjem levom uglu. Pojaviće se probni plavi saputnik, uvećan na 138% Kainove visine. Pritisni **1** za Kaina ili **2** za saputnika. Isti izbor možeš da napraviš klikom, dodavanjem uz Shift ili okvirom.
 
 1. Dok Raziel gleda prema zidu, zaustavi osmatranje preko **F2 → Jedinice · Raziel → Ritam osmatranja** na nuli. U **Visoki zid** spusti visinu na **2,05 m**. Zatvori F2. Pomeri miš otprilike dva polja levo od sredine zida. Izmeni izbor tasterima 1, 2 i 3 dok miš ostaje na mestu.
-2. **Puna zona** znači da posmatrač može da opazi i lik u čučnju. **Lukovi** označavaju daljinu ili zaklon dovoljan za čučanj. Razmaci među lukovima deo su šare. **Tačkice** upozoravaju na razliku između likova u trenutnom stavu ili pri ustajanju. Ako su obojica sakrivena, ustajanje višeg lika ipak može biti rizično.
+2. **Puna zona** znači da posmatrač može da opazi bar jednog izabranog lika u čučnju. **Lukovi** označavaju daljinu ili zaklon dovoljan za čučanj pre potvrde. Razmaci među lukovima deo su šare. **Tačkice** pomažu pri razlikama u zaklonu i stavu. Za razliku između dve granice čučnja pogledaj oznaku uz miš.
 3. Pritisni **Space** sa jednim likom pa izaberi obojicu. Pre potvrđenog otkrivanja lik u čučnju može da se sakrije u daljoj zoni. Proveri i kretanje grupe, sprint i zaustavljanje. Promena selekcije ne sakriva lik koji je već pred Razielom.
 4. Za nepravilne zaklone skloni zid na 0 m. Uključi **F2 → Stub i stena**. Probaj različite položaje i visine, prvo zasebno pa zajedno. Za povratak na početnu solo probu klikni **Vrati početne vrednosti**.
 5. Levi klik na prazno skida selekciju. Ostaje Razielov pogled sa senkama prepreka, bez grupnih tačkica i podataka o likovima. Izaberi ponovo 1, 2 ili 3.
@@ -64,6 +68,7 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 
 ## Dokumentacija
 
+- [Granica čučnja prema visini](docs/Sight11.md) i [kontrolne vrednosti za Sight 11](docs/Sight11.sha256).
 - [Meni, prečice i provera izlaska](docs/Menu01.md) i [kontrolne vrednosti za Meni 01](docs/Menu01.sha256).
 - [Lukovi u čučnju i prikaz bez selekcije](docs/Sight10.md) i [kontrolne vrednosti za Sight 10](docs/Sight10.sha256).
 - [Lukovi, izloženost i rezultati](docs/Sight09.md) i [kontrolne vrednosti za Sight 09](docs/Sight09.sha256).

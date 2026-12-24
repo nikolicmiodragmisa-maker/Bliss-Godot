@@ -23,12 +23,13 @@ Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Ra
 | **Gubitak kontakta** | Loss of sight | Stražar više ne prati metu. Još oko pola sekunde gleda u poslednjem poznatom pravcu, vraća se u početni položaj i nastavlja osmatranje. |
 | **Ugao vida** | FOV angle | Ceo ugao između dve bočne ivice. Manji ugao sužava konus. |
 | **Domet vida** | Sight range | Najveće horizontalno rastojanje od vrha konusa. Veći domet produžava konus. |
-| **Puna zona** | Solid zone | Na otvorenom prvih 7,5 m od stražara. Može da primeti Kaina u oba stava. |
-| **Dalja zona** | Far zone | Sledećih 7,5 m označavaju koncentrični lukovi. Ostaju vidljivi i kada se lik čučnjem sakrije pre potvrde. |
+| **Puna zona** | Solid zone | Mesta na kojima posmatrač može da opazi bar jednog izabranog lika i u čučnju. Na otvorenom je to prvih 7,5 m za Kaina i 10,35 m za saputnika na 138%. |
+| **Dalja zona** | Far zone | Koncentrični lukovi od kraja pune zone do spoljnog dometa. Ostaju vidljivi i kada se lik čučnjem sakrije pre potvrde. |
 | **Lukovi iza prepreke** | Low cover | I unutar bliže zone lukovi pokazuju mesto gde se vidi uspravna meta, a čučanj pomaže da se sakrije. |
-| **Delimična izloženost grupe** | Mixed exposure | Tačkice na podlozi ili preko lukova označavaju razliku u izloženosti izabranih likova sada ili kada ustanu. |
+| **Delimična izloženost grupe** | Mixed exposure | Tačkice na podlozi ili preko lukova pomažu pri različitim zaklonima i stavovima. Različita daljina čučnja sama po sebi ne dodaje tačkice. |
 | **Provera tačke** | Position preview | Otvoreno oko uz pokazivač znači da je lik izložen, precrtano da je skriven. Svaki izabrani lik se procenjuje u trenutnom stavu na istoj tački. Bez selekcije nema kartica. |
-| **Granica zona** | Zone boundary | Granica na otvorenom je na 7,5 m. Pre potvrde šunjanje štiti Kaina tek kad je ceo njegov otisak izvan pune zone. |
+| **Granica zona** | Zone boundary | Na otvorenom zavisi od stabilne visine uspravne mete. Pre potvrde šunjanje štiti lika tek kad je ceo njegov otisak izvan njegove pune zone. |
+| **Referentna visina** | Reference height | Visina za koju važi osnovna granica pune zone. Početna vrednost je 1,734 m. Visina bez selekcije zasebno zadaje veličinu zamišljene mete za prikaz. |
 | **Konus otkrivanja** | Detection cone | Unutrašnja obojena površina koja raste i opada. |
 | **Front otkrivanja** | Detection front | Pokretni luk na ivici unutrašnjeg konusa. |
 | **Domet otkrivanja** | Detection radius | Trenutno rastojanje fronta od stražara. |
