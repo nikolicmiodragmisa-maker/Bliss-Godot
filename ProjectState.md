@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Camera 01 i Performance 01
+
+**[Kandidat za ručnu probu](README.md#prvi-prolaz)** na `experiment/performance-camera-01` nastavlja Sprint 01 (`4cf61a4f`). Implementacija `c42c3f7f` za Godot 4.8 otvara [wall.tscn](game/wall.tscn). [57 izvora](docs/Camera01.sha256) i paket SHA-256 `6cb0e6c4bcd4422025cd6033a16ffc31c7738ab5bd804d187ccd5af65b406084`. [Protokol i rezultati](docs/Camera01.md) upućuju na lokalne dokaze u `../Arhiva Codex/Performance-Camera-01_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Kamera se pomera uz ivice ekrana. F11 menja prikaz, F10 ograničenje kursora, F2 otvara 56 kontrola u devet grupa. Visina zida je 0–12 m. Pozitivna visina i dalje zaklanja pogled do tla. Na nuli nema zida. Prošlo je po 46 provera kamere i 159 provera panela na dve rezolucije, 25 provera visine i ranije provere sprinta i zaklona.
+
+Samo skrivanje udaljenih likova nije bilo dovoljno. Ređe uzorkovanje mirne poze uz proveru dometa svakog koraka smanjilo je medijanu sa 27,97 na 8,00 ms po kadru za 10 bliskih i 490 udaljenih posmatrača. U tri testa po 6.048 provera kontakt je počeo na istom koraku. Ovo važi za jednu metu bez borbe i navigacije. Pre više meta ili provere oznake na tlu rešiti upite za smer između uzoraka.
+
+**Sledeći korak** je ručna proba krajeva ekrana, F10, F11, Alt+Tab i visine zida. Zatim predložiti Sight 08 sa niskim zaklonom uz odvojene uslove za stajanje i čučanj. Za kasniju navigaciju ponoviti merenje sa pokretnim telima i sudarima. Prihvatanje za `main` i nove mehanike čekaju odluku dizajnera.
+
 ## 24. decembar 2026. · Sprint 01 · dvoklik i panel sa parametrima
 
 **[Sprint 01](docs/Sprint01.md) je spreman za ručnu probu.** Dizajner je potvrdio da zaklanjanje u Sight 07 radi kako očekuje. Grana `experiment/sprint-01` polazi od `109279c8` na `experiment/sight-07`. Sprint i merenja su na `4b38d34d`, završna implementacija sa panelom na `b3b9167f`. Godot 4.8, [wall.tscn](game/wall.tscn), [55 izvora igre](docs/Sprint01.sha256). Paket ima SHA-256 `fec07ddf7215f73ee5903b46da0d09bdc965b1a0eab61c030b4beff561caef07`. [Protokol i rezultati](docs/Sprint01.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sprint-01_2026-12-24/final/`.
