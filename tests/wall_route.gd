@@ -60,7 +60,8 @@ func _run() -> void:
 	mode = args[1]
 	var edge := Vector3(5.4, 0, -3.8 if args[2] == "north" else 2.7)
 	var hide_at := 490 if args[3] == "early" else 625
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	# _covered and the reference CSV describe the north/south control wall.
+	var scene := "res://wall.tscn"
 	world = load("res://watch.tscn" if mode == "open" else scene).instantiate()
 	sentry = world.get_node("Sentry")
 	actor = world.get_node("Unit")

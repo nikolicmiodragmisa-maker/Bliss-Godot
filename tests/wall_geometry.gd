@@ -16,7 +16,10 @@ func _check(ok: bool, message: String) -> void:
 			printerr(message)
 
 func _run() -> void:
-	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	# Test the opening scene against physics before the fixed-coordinate
+	# grazing fixture. Its exact millimetre offsets require the original box.
+	await _rotated()
+	var world = load("res://wall.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	await physics_frame
@@ -82,6 +85,30 @@ func _run() -> void:
 	_check(world.actor.active_order == 0, "Cannot stop a blocked order")
 	print("Wall geometry checks=", checks, " failures=", failures)
 	quit(int(failures > 0))
+
+func _rotated() -> void:
+	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	root.add_child(world)
+	current_scene = world
+	await physics_frame
+	sentry = world.get_node("Sentry")
+	origin = sentry.global_position
+	var mesh: MeshInstance3D = world.get_node("Wall/Masonry")
+	_check(mesh.mesh.size == sentry.wall.shape.size and mesh.global_transform == sentry.wall.global_transform, "Rotated mesh")
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	var blocked := 0
+	for i in range(-43, 44):
+		var ray: Vector3 = (-sentry.sight_basis.z).rotated(Vector3.UP, deg_to_rad(i * 0.5))
+		for j in range(1, 150):
+			var p := origin + ray * (j * 0.1)
+			var query := PhysicsRayQueryParameters3D.create(origin + Vector3.UP, p + Vector3.UP, 4)
+			var hit := not space.intersect_ray(query).is_empty()
+			blocked += int(hit)
+			_check(sentry.contains(p) == (not hit), "Rotated ray disagrees at %s" % p)
+	_check(blocked > 1000 and blocked < 11963, "Insufficient rotated coverage")
+	print("Opening physics rays blocked=",blocked," clear=",12963-blocked," failures=",failures)
+	root.remove_child(world)
+	world.free()
 
 func _probe_edge(end: float) -> void:
 	var ray := (Vector3(10.28, 0, end) - origin).normalized()
