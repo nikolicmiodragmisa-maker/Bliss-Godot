@@ -4,10 +4,11 @@ extends Node3D
 const DURATION := 0.35
 var _pulse: Tween
 
-func show_at(point: Vector3) -> void:
+func show_at(point: Vector3, sprint := false) -> void:
 	if _pulse:
 		_pulse.kill()
 	global_position = point
+	$SprintPulse.visible = sprint
 	scale = Vector3.ONE
 	show()
 	_pulse = create_tween()

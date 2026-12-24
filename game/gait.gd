@@ -70,7 +70,9 @@ func _pose_delta(delta: float) -> float:
 	return (after - before) * STANCE_SECONDS + maxf(0.0, _rest_time - STANCE_SECONDS)
 
 func _physics_process(delta: float) -> void:
-	var speed := actor.global_position.distance_to(last) / delta
+	var distance := actor.global_position.distance_to(last)
+	# Tiny contact corrections against the wall do not count as steps.
+	var speed := 0.0 if actor.blocked and distance <= actor.safe_margin else distance / delta
 	var spin := angle_difference(heading, actor.global_rotation.y) / delta
 	last = actor.global_position
 	heading = actor.global_rotation.y

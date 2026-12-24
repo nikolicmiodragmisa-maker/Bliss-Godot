@@ -117,6 +117,13 @@ position = Vector3(0, 0.023, 0)
 mesh = SubResource("Order")
 cast_shadow = 0
 
+[node name="SprintPulse" type="MeshInstance3D" parent="Destination"]
+visible = false
+position = Vector3(0, 0.023, 0)
+scale = Vector3(0.62, 1, 0.62)
+mesh = SubResource("Order")
+cast_shadow = 0
+
 [node name="Pennants" type="Node2D" parent="."]
 script = ExtResource("pennants")
 

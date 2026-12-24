@@ -4,6 +4,8 @@ const Marquee = preload("res://marquee.gd")
 const Unit = preload("res://unit.gd")
 const Camera = preload("res://camera.gd")
 const FLOOR := 1
+const DOUBLE_CLICK_MS := 350
+const DOUBLE_CLICK_PIXELS := 18.0
 
 @onready var actor: Unit = $Unit
 @onready var view: Camera = $View
@@ -13,6 +15,10 @@ var _selected := false
 var _dragging := false
 var _start: Vector2
 var _requests: Array[Callable] = []
+var _last_move := 0
+var _last_time := 0
+var _last_pixel: Vector2
+var _last_append := false
 
 func _ready() -> void:
 	_pick.register(actor, $Unit/Kain.find_children("*", "MeshInstance3D", true, false))
@@ -20,13 +26,20 @@ func _ready() -> void:
 	get_window().focus_exited.connect(_cancel_drag)
 
 func _select(active: bool) -> void:
+	_last_move = 0
 	_selected = active
 	actor.set_selected(active)
 	$Pennants.visible = active
 
 func _cancel_drag() -> void:
+	# Clear the click pair in input order, including moves still waiting
+	# for the next physics tick when the window loses focus.
+	_requests.append(_break_pair)
 	_dragging = false
 	box.hide()
+
+func _break_pair() -> void:
+	_last_move = 0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _dragging:
@@ -50,7 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		var ray := view.ray_at(event.position, FLOOR)
 		if ray:
-			_requests.append(_move.bind(ray, event.shift_pressed))
+			# Timestamp at input, even when both clicks land before one physics step.
+			_requests.append(_move.bind(ray, event.shift_pressed, event.position, Time.get_ticks_msec()))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		# Dispatch in the same order as clicks, including on non-Latin layouts.
 		if event.keycode == KEY_S or event.physical_keycode == KEY_S:
@@ -69,20 +83,36 @@ func _physics_process(_delta: float) -> void:
 		request.call()
 	_requests.clear()
 
-func _move(ray: PhysicsRayQueryParameters3D, append: bool) -> void:
+func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: int) -> void:
+	var previous := _last_move
+	_last_move = 0
 	if not _selected:
 		return
 	var hit := view.surface_hit(ray)
-	if not hit.is_empty():
-		actor.move_to(hit.position, append)
-		$Pennants.track(append)
-		$Destination.show_at(hit.position)
+	if hit.is_empty():
+		return
+	var point: Vector3 = hit.position
+	if previous and append == _last_append and at - _last_time <= DOUBLE_CLICK_MS \
+			and pixel.distance_to(_last_pixel) <= DOUBLE_CLICK_PIXELS:
+		var goal := actor.waypoint_at(actor.pending_count())
+		# A camera pan can put unrelated ground under the same pixel.
+		if goal.distance_to(point) <= 0.75 and actor.sprint_last_order(previous):
+			$Destination.show_at(goal, true)
+			return
+	_last_move = actor.move_to(point, append)
+	_last_time = at
+	_last_pixel = pixel
+	_last_append = append
+	$Pennants.track(append)
+	$Destination.show_at(point)
 
 func _stop() -> void:
+	_last_move = 0
 	if _selected:
 		actor.stop()
 		$Destination.hide()
 
 func _toggle_sneak() -> void:
+	_last_move = 0
 	if _selected:
 		actor.sneaking = not actor.sneaking
