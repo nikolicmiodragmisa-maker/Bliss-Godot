@@ -1,16 +1,23 @@
-# Bliss · Sight 11
+# Bliss · Navigation 00
 
-Prototip za **Godot 4.8**. Grana `experiment/sight-11` nastavlja [Meni 01](docs/Menu01.md). U [Sight 11](docs/Sight11.md) visina svake mete određuje do koje udaljenosti stražar može da je primeti u čučnju. Spoljni domet ostaje isti.
+Prototip za **Godot 4.8**. Grana `experiment/navigation-00` nastavlja [Sight 11](docs/Sight11.md). [Navigation 00](docs/Navigation00.md) proverava podlogu i prostor za telo i prikazuje gde bi stao svaki član grupe. Kretanje još ide pravom linijom.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/sight-11` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/navigation-00` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
 
 ## Prvi prolaz
+
+1. Pritisni **3** i pomeraj miš po tlu ispod donjeg kraja zida. Zeleno **K** označava Kainovo odredište, a plavo **S** odredište saputnika. Na otvorenom stoje jedan iznad drugog na ekranu. Na oko dve trećine polja od kraja zida oznake se okreću jedna pored druge. Klikni desnim tasterom i uporedi gde su stali.
+2. U **F2 → Navigacija** isključi **Okreni raspored uz prepreku**. Na istom mestu jedan cilj sada može završiti u zidu. Oznaka **×** znači da za tog člana mesto nije dostupno. Vrati opciju i probaj sa isključenim **Saputnik može da hoda**.
+3. Uključi ponovo hodanje i pomeri pokazivač preko granice senke. Oči uz miš procenjuju pojedinačna odredišta prema trenutnom stavu i pogledu stražara. Tokom prilaska stražar može da se okrene ili da vidi lika koji prelazi preko otvorenog tla.
+4. Pritisni **1** i pošalji Kaina pravo kroz zid. Zaustaviće se na prepreci. Uklanjanje zida neće oživeti prekinuti nalog. Vrati početne vrednosti u F2.
+
+### Poređenje sa Sight 11
 
 **Za poređenje visina** pritisni **3**, zatim **Space** da obojica čučnu. U **F2 → Visoki zid** spusti visinu na 0 m. U **Družina → Visina saputnika** pomeri klizač sa 138% na 100% pa nazad. U **Percepcija** pored klizača **Uticaj visine** videćeš granice u metrima po redosledu selekcije. Prebaci na 0% za poređenje sa prethodnom verzijom ili na 100% za srazmernu promenu.
 
@@ -49,7 +56,7 @@ Klikni desnim tasterom na tlo, pa brzo dvaput na drugo mesto. Dva prstena potvr�
 2. Na početnim vrednostima pomeri ga nagore među lukove. Čim se pojavi **?**, vrati ga u zaklon. Oznaka nestaje, a narandžasta zona počinje da se povlači.
 3. Probaj isto s donje strane, ovaj put sačekaj crveni **!**. Čučanj na otvorenom posle potvrde ne prekida praćenje. Potpun zaklon prekida ga odmah.
 
-Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put preseče zid, zadaj novu tačku pored zida ili pritisni **S**.
+Zid fizički zaustavlja Kaina. Ako mu preseče put, za ovu probu prekinuće se i preostali Shift nalozi tog lika. Drugi član može da nastavi. Ručno zadaj tačku pored zida dok ne uvedemo automatski obilazak.
 
 | Radnja | Kontrola |
 | --- | --- |
@@ -67,6 +74,8 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 | Zadržavanje kursora u igri | F10 |
 
 ## Dokumentacija
+
+- [Odredišta i provera prostora](docs/Navigation00.md) i [kontrolne vrednosti za Navigation 00](docs/Navigation00.sha256).
 
 - [Ideje dizajnera i Codexa](docs/Ideje.md) za buduće probe, dogovoreni smer i otvorena pitanja.
 - [Granica čučnja prema visini](docs/Sight11.md) i [kontrolne vrednosti za Sight 11](docs/Sight11.sha256).

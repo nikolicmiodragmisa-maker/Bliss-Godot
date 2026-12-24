@@ -27,7 +27,7 @@ Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Ra
 | **Dalja zona** | Far zone | Koncentrični lukovi od kraja pune zone do spoljnog dometa. Ostaju vidljivi i kada se lik čučnjem sakrije pre potvrde. |
 | **Lukovi iza prepreke** | Low cover | I unutar bliže zone lukovi pokazuju mesto gde se vidi uspravna meta, a čučanj pomaže da se sakrije. |
 | **Delimična izloženost grupe** | Mixed exposure | Tačkice na podlozi ili preko lukova pomažu pri različitim zaklonima i stavovima. Različita daljina čučnja sama po sebi ne dodaje tačkice. |
-| **Provera tačke** | Position preview | Otvoreno oko uz pokazivač znači da je lik izložen, precrtano da je skriven. Svaki izabrani lik se procenjuje u trenutnom stavu na istoj tački. Bez selekcije nema kartica. |
+| **Provera tačke** | Position preview | Otvoreno oko uz pokazivač znači da je lik izložen, precrtano da je skriven. Za grupu se procenjuje svako najavljeno mesto u trenutnom stavu. Bez selekcije nema kartica. |
 | **Granica zona** | Zone boundary | Na otvorenom zavisi od stabilne visine uspravne mete. Pre potvrde šunjanje štiti lika tek kad je ceo njegov otisak izvan njegove pune zone. |
 | **Referentna visina** | Reference height | Visina za koju važi osnovna granica pune zone. Početna vrednost je 1,734 m. Visina bez selekcije zasebno zadaje veličinu zamišljene mete za prikaz. |
 | **Konus otkrivanja** | Detection cone | Unutrašnja obojena površina koja raste i opada. |
@@ -61,14 +61,16 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 | **Krug selekcije** | Selection ring | Zelen za Kaina, plav za saputnika. |
 | **Nalog za kretanje** | Move order | Desni klik zamenjuje postojeću putanju. |
 | **Oznaka klika** | Move ping | Jedan prsten za obično odredište, dva za sprint. |
-| **Sprint** | Sprint | Brz desni dvoklik ubrzava jednu deonicu. Na početnim podešavanjima Kain trči 3,84 m/s. Iz čučnja ustaje na početku sprinta. |
+| **Sprint** | Sprint | Brz desni dvoklik ubrzava jedan nalog. Na početnim podešavanjima Kain trči 3,84 m/s. Iz čučnja ustaje na početku prihvaćenog sprinta. |
 | **Parametri** | Live tuning | F2 otvara i zatvara grupe klizača i prekidača. Važe do izlaska iz igre. |
 | **Red komandi** | Command queue | Shift + desni klik dodaje sledeći nalog. S prekida kretanje i prazni red. |
 | **Putna tačka** | Waypoint | Odredište jednog naloga. |
 | **Zastavica** | Waypoint pennant | Mala numerisana oznaka putne tačke. Broj 1 je trenutno odredište. |
 | **Aktivna tačka** | Current destination | Bordo zastavica sa zlatnim rubom. Kad Kain stigne, sledeća dobija broj 1. |
 | **Tačke na čekanju** | Queued waypoints | Tamne zastavice sa svetlijim rubom. Broj označava mesto u preostalom redu. |
-| **Deonica** | Path segment | Put između dve uzastopne tačke. |
+| **Deonica** | Path segment | Deo puta do sledećeg skretanja ili odredišta. Više deonica jednog naloga deli sprint i jednu zastavicu. |
+| **Mesta članova grupe** | Group slots | K i S pokazuju pojedinačna odredišta. Znak × označava nedostupno mesto. Oznaka ne garantuje prohodnost celog puta. |
+| **Oslonac** | Support | Površina na kojoj lik stoji. Za njega mora da ima mesta i kada je centar otiska blizu ivice. |
 | **Zaustavljanje** | Stop | S odmah prekida kretanje i briše sve preostale zastavice izabranog lika. |
 | **Brzina kretanja** | Movement speed | Pređeni metri u sekundi. |
 | **Šunjanje** | Sneak | Jedan pritisak na Space uključuje šunjanje, sledeći vraća uspravan stav. Brzina je 1,28 m/s umesto 2,56 m/s. Red komandi ostaje isti. |

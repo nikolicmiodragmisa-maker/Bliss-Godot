@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Navigation 00 · podloga i mesta članova grupe
+
+**[Spremno za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/navigation-00` nastavlja Sight 11 na `f42285ab`. Implementacija `2202b995`, Godot 4.8, [wall.tscn](game/wall.tscn), [72 izvora](docs/Navigation00.sha256). [Rezultati i obnova](docs/Navigation00.md) upućuju na lokalni direktorijum `../Arhiva Codex/Navigation-00_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Pri grupnom kliku na 70 cm od kraja zida prvobitni raspored stavlja Kainov cilj u zid. Rotacija rasporeda omogućila je da oba lika stignu na najavljena mesta. Prošlo je po 54 provere sa prikazom i 48 bez prozora, 20 putanja uz zid i šest parova zapisa na otvorenom odgovaraju kontroli. Izdavanje grupnog naloga uz zid traje oko 0,067 ms po kliku u izolovanoj probi, bez traženja puta. Dosadašnja merenja velikog broja posmatrača ostaju ograničena na jednu metu.
+
+**Sledeće.** Ručno uporediti K i S uz oba kraja zida, okretanje rasporeda u F2 i prekid Shift reda kada cilj postane nedostupan. Probno se preostali nalozi tog lika otkazuju. Navigation 01 po odobrenju uvodi automatski obilazak jednog zida na ravnom. Uporediti oba smera, pogled kod ugla, sprint, Stop i zamenu cilja. Igrač bira kako će izbeći konus. Prihvatanje na `main` ostaje odluka dizajnera.
+
 ## 24. decembar 2026. · Ideje pre navigacije
 
 **Samo dokumentacija.** [Beležnica ideja](docs/Ideje.md) odvaja dogovoreni smer od predloga dizajnera i Codexa. Prohodnost se menja tokom igre. Za grupni klik predvideti mesta za pojedinačne likove i prikaz njihovih odredišta. [Sight 11](docs/Sight11.md) ostaje igriva osnova na grani `experiment/sight-11` od `669b4597`, izvoz `33d8f97d`. Nema novih merenja igre. Prethodni zapis čuva rezultate i ručnu probu.
