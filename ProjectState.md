@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Sprint 01 · dvoklik i panel sa parametrima
+
+**[Sprint 01](docs/Sprint01.md) je spreman za ručnu probu.** Dizajner je potvrdio da zaklanjanje u Sight 07 radi kako očekuje. Grana `experiment/sprint-01` polazi od `109279c8` na `experiment/sight-07`. Sprint i merenja su na `4b38d34d`, završna implementacija sa panelom na `b3b9167f`. Godot 4.8, [wall.tscn](game/wall.tscn), [55 izvora igre](docs/Sprint01.sha256). Paket ima SHA-256 `fec07ddf7215f73ee5903b46da0d09bdc965b1a0eab61c030b4beff561caef07`. [Protokol i rezultati](docs/Sprint01.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sprint-01_2026-12-24/final/`.
+
+Desni dvoklik ubrzava jednu deonicu za 50%. Izmereno je 2 s umesto 3 s na 7,68 m. F2 otvara 44 parametra u sedam grupa. Izmene traju do izlaska iz igre. Prošlo je po 126 provera panela na dve rezolucije, provere komandi i obe ivice zaklona. Za 500 izdvojenih provera vida sa zidom izmereno je 0,759 ms. Samo uklanjanje udaljenih jedinica iz kadra ne obezbeđuje 60 FPS. Medijana je 26,86 ms po kadru sa 500 aktivnih posmatrača od kojih je 10 u kadru. Potpuno mirovanje udaljenih u izolovanoj probi daje 2,01 ms uz gubitak njihove simulacije.
+
+**Sledeći korak** je [proba komandi i klizača](README.md#prvi-prolaz). Zatim predložiti merenje animacije i učestalosti ažuriranja udaljenih mirnih jedinica uz proveru uočavanja van kadra. Niski zaklon, navigacija i patrole ostaju otvoreni. Pre prelaska na `main` traži se izričita odluka dizajnera. Automatska provera odobrenja zaustavila je slanje Sight 07 na `main` sa oznakom. Predlog prihvatanja `6e423b22` na `local/sight-07-pending` i oznaka `sight-07` na `c5f557be` postoje samo lokalno. `main` je i dalje na `ee35d6ea`.
+
 ## 24. decembar 2026. · Sight 07 · jedan visok zid
 
 **[Sight 07](docs/Sight07.md) je spreman za probu dizajnera.** Grana `experiment/sight-07` polazi od `main` na `ee35d6ea` i prihvaćene igre `architecture-03` na `824d0493`. Implementacija `c5f557be` za Godot 4.8 pokreće [wall.tscn](game/wall.tscn). [watch.tscn](game/watch.tscn) ostaje kontrola bez zida. [Spisak izvora](docs/Sight07.sha256) obuhvata 51 fajl. Paket ima 10.279.824 bajta i SHA-256 `d8bc0d3c16f5225c6fe29a17b230651cc59dc44a2bfa7bfd4152edf1de64484f`.
