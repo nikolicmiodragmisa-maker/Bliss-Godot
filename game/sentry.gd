@@ -1,5 +1,5 @@
 extends Node3D
-## Flat-ground sight. Cone-local -Z follows the gaze. The radial front belongs to
+## Flat-ground sight. Sensor-local -Z follows the gaze. The radial front belongs to
 ## the observer, so a brief exit retains exactly the distance not yet lost.
 const Unit = preload("res://unit.gd")
 const MARGIN := Unit.ARRIVAL_EPSILON
@@ -38,9 +38,16 @@ var _previous_front := 0.0
 var _before_contact := 0.0
 var _was_detected := false
 var _edge: Vector2
+var _local_sight := Basis.IDENTITY
+var _previous_sight := Basis.IDENTITY
+## World-space bearing. The optional decal only receives a copy of this pose.
+var sight_basis: Basis:
+	get:
+		return global_basis * _local_sight
+
 var _displayed := -1
-@onready var _cone: MeshInstance3D = $Cone
-@onready var _material: ShaderMaterial = _cone.material_override
+@onready var _cone := get_node_or_null("Cone") as MeshInstance3D
+@onready var _material: ShaderMaterial = _cone.material_override if _cone else null
 @onready var _marker: MeshInstance3D = $Direction
 @onready var _marker_rest := _marker.transform
 @onready var _arrow: StandardMaterial3D = $Direction.material_override
@@ -49,6 +56,7 @@ var _displayed := -1
 func _ready() -> void:
 	process_physics_priority = 1  # After both locomotion and the guard's pose.
 	_aim()
+	_previous_sight = sight_basis
 	_sync_sector()
 	_show_state(State.IDLE)
 
@@ -59,13 +67,17 @@ func _aim() -> void:
 	if is_zero_approx(look.x) and is_zero_approx(look.z):
 		return
 	var yaw := atan2(-look.x, -look.z)
-	_cone.rotation.y = yaw
+	_local_sight = Basis.from_euler(Vector3(0.0, yaw, 0.0))
+	if is_instance_valid(_cone):
+		_cone.basis = _local_sight
 	_marker.transform = _marker_rest.rotated(Vector3.UP, yaw)
 
 func _sync_sector() -> void:
 	_edge = Vector2.from_angle(deg_to_rad(angle_degrees) * 0.5)
 	front = minf(front, reach)
 	_previous_front = minf(_previous_front, reach)
+	if not is_instance_valid(_cone):
+		return
 	_cone.mesh.size = Vector2.ONE * (2.0 * reach + 0.1)
 	_material.set_shader_parameter("reach", reach)
 	_material.set_shader_parameter("near_reach", near_reach)
@@ -75,7 +87,7 @@ func _sync_sector() -> void:
 ## Smallest sector radius that touches the circular footprint, in metres.
 ## Infinity means no amount of radial growth could reach it at this bearing.
 func first_touch(point: Vector3, radius: float) -> float:
-	return _touch(point, radius, _cone.global_basis)
+	return _touch(point, radius, sight_basis)
 
 func _touch(point: Vector3, radius: float, facing: Basis) -> float:
 	var p := facing.inverse() * (point - global_position)
@@ -111,11 +123,11 @@ func _bearing() -> Vector3:
 		return Vector3.ZERO
 	# Reject a lost target BEFORE steering, so someone behind the guard
 	# cannot pull the field of view around to reveal their own position.
-	if _visible_touch(target.global_position, _cone.global_basis, detected) > reach + MARGIN:
+	if _visible_touch(target.global_position, sight_basis, detected) > reach + MARGIN:
 		return Vector3.ZERO
 	var local := global_basis.inverse() * (target.global_position - global_position)
 	local.y = 0.0
-	return local if local.length_squared() > MARGIN * MARGIN else -_cone.basis.z
+	return local if local.length_squared() > MARGIN * MARGIN else -_local_sight.z
 
 func _classify(touch: float, extent: float) -> State:
 	if touch > reach + MARGIN:
@@ -124,11 +136,12 @@ func _classify(touch: float, extent: float) -> State:
 
 func _physics_process(delta: float) -> void:
 	_was_detected = detected
+	_previous_sight = sight_basis
 	$Guard.watch(delta, _bearing())
 	_aim()
 	var touch := INF
 	if is_instance_valid(target):
-		touch = _visible_touch(target.global_position, _cone.global_basis, _was_detected)
+		touch = _visible_touch(target.global_position, sight_basis, _was_detected)
 	var inside := touch <= reach + MARGIN
 	var limit := reach if inside else 0.0
 	var speed := expansion_speed if inside else decay_speed
@@ -143,23 +156,27 @@ func _physics_process(delta: float) -> void:
 		front = reach
 
 func _process(_delta: float) -> void:
-	# Sample the actor and sight direction at the same instant as the decal.
+	# Interpolate the signal even when the decal is absent.
 	var extent := front
 	var touch := INF
 	if is_instance_valid(target):
-		touch = _visible_touch(target.get_global_transform_interpolated().origin,
-			_cone.get_global_transform_interpolated().basis, _was_detected)
+		var alpha := Engine.get_physics_interpolation_fraction()
+		var facing := sight_basis
+		if is_physics_interpolated_and_enabled():
+			facing = _previous_sight.slerp(facing, alpha)
+		touch = _visible_touch(target.get_global_transform_interpolated().origin, facing, _was_detected)
 		if target.is_physics_interpolated_and_enabled():
 			# Hold the previous radius until the visible body crosses too.
 			# Otherwise the first hint of growth can appear before entry.
 			var inside := state == State.ACQUIRING or state == State.DETECTED
 			if inside == (touch <= reach + MARGIN):
 				# Interpolate the advancing edge, never the instant jump to full red.
-				extent = lerpf(_previous_front, _before_contact, Engine.get_physics_interpolation_fraction())
+				extent = lerpf(_previous_front, _before_contact, alpha)
 			else:
 				extent = _previous_front
 	var next := _classify(touch, extent)
-	_material.set_shader_parameter("front", reach if next == State.DETECTED else extent)
+	if _material:
+		_material.set_shader_parameter("front", reach if next == State.DETECTED else extent)
 	if next != _displayed:
 		_show_state(next)
 
@@ -170,10 +187,11 @@ func _show_state(next: State) -> void:
 	_alert.visible = seen or next == State.ACQUIRING
 	_alert.text = "!" if seen else "?"
 	_alert.modulate = RED if seen else GOLD
-	_material.set_shader_parameter("detected", seen)
+	if _material:
+		_material.set_shader_parameter("detected", seen)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
+	if is_instance_valid(_cone) and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_V or event.physical_keycode == KEY_V:
 			_cone.visible = not _cone.visible
 			get_viewport().set_input_as_handled()
