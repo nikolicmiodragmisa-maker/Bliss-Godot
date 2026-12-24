@@ -12,6 +12,9 @@ Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel pr
 | **Meta** | Target | Jedinica koju stražar može da primeti. U ovoj sceni to je Kain. |
 | **Vidni konus** | Field of view (FOV), view cone | Ceo kružni isečak na podu, uključujući šrafure. V uključuje ili skriva prikaz. Stražar u oba slučaja vidi isto. |
 | **Vrh konusa** | Apex | Tačka na podu ispod stražara iz koje konus polazi. |
+| **Visina očiju** | Eye height | Visina glave iz animacije, korigovana do nivoa očiju i uvećana za visinu tla ispod posmatrača. |
+| **Linija pogleda** | Line of sight | Duž od visine očiju do dela tela. Zelena znači da je izložen, crvena da je zaklonjen ili van dozvoljenog ugla. |
+| **Nizak zaklon** | Low cover | Prepreka koja može zakloniti različite delove tela zavisno od stava, visine i udaljenosti. |
 | **Smer pogleda** | Gaze direction | Srednja osa konusa prati smer lica po tlu. Pokazuje je strelica. |
 | **Osmatranje** | Scan | Stražar pogleda ulevo, udesno i opet pravo. Menja ugao i trajanje pogleda. |
 | **Praćenje** | Target tracking | Čim opazi metu, stražar prekida osmatranje i usmerava sredinu konusa na nju. Praćenje počinje još dok je prikazan upitnik. |
@@ -27,7 +30,7 @@ Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel pr
 | **Front otkrivanja** | Detection front | Pokretni luk na ivici unutrašnjeg konusa. |
 | **Domet otkrivanja** | Detection radius | Trenutno rastojanje fronta od stražara. |
 | **Otisak jedinice** | Footprint | Krug koji telo zauzima na podu. Veličinu određuje fizičko telo. Zeleni krug selekcije je širi. |
-| **Dodir** | Contact | Prvi presek konusa otkrivanja sa otiskom mete, uključujući dodir sa strane. |
+| **Dodir** | Contact | Prvi presek fronta sa vidljivim delom mete. Za grudi se računa i dodir sa strane unutar otiska. |
 | **Brzina širenja** | Expansion speed | Koliko metara u sekundi front napreduje dok je meta vidljiva stražaru. |
 | **Brzina opadanja** | Decay speed | Koliko metara u sekundi front gubi posle izlaska. |
 | **Preostali domet** | Residual radius | Koliko konusa otkrivanja je ostalo pri ponovnom ulasku. |
@@ -39,7 +42,7 @@ Zamisli da je Kain u **šrafiranoj zoni**. Dok je iznad Raziela **?**, Raziel pr
 |---|---|---|
 | **Mirno** (idle) | Zlatni vidni konus | Meta je skrivena ili van vidnog polja, a preostali domet je nula. |
 | **Uočavanje** (acquiring) | Upitnik | Meta je vidljiva i front joj se približava. |
-| **Potvrđeno otkrivanje** (detected) | Crveni uzvičnik i ceo crveni konus | Kad front dotakne metu, obe zone se odmah popune. Čučanj više ne skriva metu. Potvrda traje dok makar deo otiska dodiruje vidni konus. |
+| **Potvrđeno otkrivanje** (detected) | Crveni uzvičnik i ceo crveni konus | Kad front dotakne metu, obe zone se odmah popune. Sam čučanj u šrafurama više ne skriva metu. Stvaran zaklon koji prekine sve linije pogleda prekida i potvrdu. |
 | **Opadanje** (decaying) | Front se povlači | Meta se prikrila pre potvrde ili izašla iz vidnog polja. Ako opet postane vidljiva, front nastavlja od preostalog dometa. Povratak u čučnju samo kroz šrafure ne otkriva metu. |
 
 Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do granice zona stiže za **1,5 s**, a do kraja za **3 s**. Opada **1,5 m/s**, od punog dometa do nule za **10 s**. Kainov otisak ima poluprečnik **0,4 m**. Ako stoji na osi na 10,4 m od stražara, front iz mirovanja prelazi 10 m do njegovog otiska za 2 s. Ako ustane dok preostali konus već doseže njegov otisak, odmah je otkriven.

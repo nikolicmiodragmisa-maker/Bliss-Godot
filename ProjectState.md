@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Sight 08 · visina glave i zaklona
+
+**[Sight 08](docs/Sight08.md) je spreman za proveru dizajnera.** Posle potvrde ponašanja Camera 01 grana `experiment/sight-08` nastavlja `af0a8c61`. Implementacija `32ad5e7b`, Godot 4.8, [wall.tscn](game/wall.tscn), [63 izvora](docs/Sight08.sha256). Paket ima SHA-256 `d4c5329c106d2adcaf01934263cbae9f601a22a6b0ceae5f16eedf1485ea9a51`. Lokalni dokazi su u `../Arhiva Codex/Sight-08_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Prepreka pozitivne visine više ne zaklanja uvek celu metu. Na 1,60 m u kontrolnoj poziciji vidi se glava dok Kain stoji i ništa kad čučne. Potvrđen je pogled u oba smera preko ruba i prekid kontakta pri povlačenju. Svih 47.880 kontrolnih segmenata poklapa se sa fizikom. [Test kretanja po litici](tests/ledge_walk.gd) ima 1.893 provere. U scenariju sa 10 bliskih i 490 udaljenih medijana je porasla sa 8,19 na 8,65 ms po kadru. Za 500 istovremenih provera glave iznad zaklona samo senzor troši 8,06 ms. Ovo ostaje predmet optimizacije pre većih bliskih grupa.
+
+**Sledeći korak** je [ručna proba](README.md#prvi-prolaz) zida, čučnja i litice uz dijagnostičke zrake. Prikaz podržava jedan zid i jednu liticu. Za Sight 09 predložiti proveru dve prepreke koje zajedno zaklanjaju različite delove tela i troška više prepreka. Za navigaciju i penjanje još nema implementacije. Dalji razvoj i prihvatanje za `main` očekuju odluku dizajnera.
+
 ## 24. decembar 2026. · Camera 01 i Performance 01
 
 **[Kandidat za ručnu probu](README.md#prvi-prolaz)** na `experiment/performance-camera-01` nastavlja Sprint 01 (`4cf61a4f`). Implementacija `c42c3f7f` za Godot 4.8 otvara [wall.tscn](game/wall.tscn). [57 izvora](docs/Camera01.sha256) i paket SHA-256 `6cb0e6c4bcd4422025cd6033a16ffc31c7738ab5bd804d187ccd5af65b406084`. [Protokol i rezultati](docs/Camera01.md) upućuju na lokalne dokaze u `../Arhiva Codex/Performance-Camera-01_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
