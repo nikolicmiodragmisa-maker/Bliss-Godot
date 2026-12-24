@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Camera 03 · držanje srednjeg tastera
+
+**[Proba za dizajnera](README.md#prvi-prolaz).** Godot 4.8, [navigation.tscn](game/navigation.tscn), grana `experiment/camera-03`, osnova `256af9cd`, implementacija `f6bb189a`. [79 ulaza](docs/Camera03.sha256), [izvori, merenja i obnova](docs/Camera03.md). Lokalna verzija u `../Arhiva Codex/Camera-03_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Prijava je bila prekid prevlačenja i treperenje K/S. Na Camera 02 ponovljeno je gašenje obe najave pri zahvatu. Nema dokaza da ih prekida prelazak preko modela. Camera 03 čuva najavu na početnom pikselu, prekida nedovršenu selekciju i spaja kratka otpuštanja u režimu bez ivice. Početnih 100 ms je probna vrednost. F3 prikazuje događaje koje prima igra.
+
+[Proba](tests/drag_hold.gd) prošla je 411 provera bez prozora i četiri puta po 414 sa prikazom. Dodatna proba sa 12 simuliranih prekida od 12 do 79 ms prošla je svih 1.046 provera. Prošli su i slobodan pogled, panel, navigacija, vidljivost i poređenje sa Camera 02 na otvorenom polju.
+
+**Sledeća provera** je držanje fizičkog tastera preko Kaina uz 3 i F3 u punom ekranu i prozoru. Utvrditi da li tokom prijavljenog zastoja raste broj otpuštanja ili izostaju pokreti. Uzrok prekida na fizičkom mišu i prihvatanje verzije ostaju otvoreni.
+
 ## 24. decembar 2026. · Camera 02 · slobodan pogled i fizički otisci
 
 **[Proba za dizajnera](README.md#prvi-prolaz).** Grana `experiment/camera-02` polazi od Navigation 01 na `f9500cce`. Implementacija `1b256cfa`, Godot 4.8, [navigation.tscn](game/navigation.tscn), [79 fajlova](docs/Camera02.sha256). [Komande, rezultati i obnova](docs/Camera02.md) opisuju lokalni paket u `../Arhiva Codex/Camera-02_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
