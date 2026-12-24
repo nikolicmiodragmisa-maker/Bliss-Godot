@@ -108,6 +108,7 @@ func _layout() -> void:
 	drawer.position = Vector2(maxf(0.0, view.x - width - 10.0), 10)
 	drawer.size = Vector2(width, maxf(200, view.y - 20.0))
 	get_node("../View").right_inset = width + 16.0 if drawer.visible and view.x >= 640 else 0.0
+	get_node("../View/Screen").menu_open = menu.visible
 	get_node("../View/Screen").panel_open = drawer.visible or menu.visible
 
 func toggle_menu() -> void:

@@ -2,6 +2,10 @@ extends CharacterBody3D
 
 const SightBody = preload("res://sight_body.gd")
 const WalkSpace = preload("res://walk_space.gd")
+const Footprint = preload("res://footprint.gd")
+var ring_color := Footprint.MINT
+var ring_width := 1.8
+var show_footprint := false
 @onready var model: Node3D = $Kain
 @onready var profile := SightBody.new(self, $Kain.rig)
 
@@ -61,6 +65,13 @@ func resize_body(radius: float, height: float, ratio: float) -> void:
 	low_ratio = ratio
 	body.shape.radius = radius
 	_fit_body()
+	refresh_ring()
+
+func _ready() -> void:
+	refresh_ring()
+
+func refresh_ring() -> void:
+	$Selection.paint(footprint_radius, ring_color, ring_width, 0.22 if show_footprint else 0.0)
 
 func _fit_body() -> void:
 	var height := standing_height * (low_ratio if sneaking else 1.0)

@@ -80,11 +80,11 @@ func alignment() -> void:
 	var screen := root.get_visible_rect().size
 	var a: Vector2 = cam.unproject_position(at(0,-1))
 	var b: Vector2 = cam.unproject_position(at(0,1))
-	print("Viewport ", screen, " wall ", rad_to_deg((b-a).angle()), " expected ", rad_to_deg(screen.angle()))
-	check(absf((b-a).angle() - screen.angle()) < 0.0001, "Wall follows screen diagonal")
+	print("Viewport ", screen, " wall ", rad_to_deg((b-a).angle()))
+	check(absf((b-a).angle() - PI/2) < 0.0001, "Original wall orientation")
 	var plan: Dictionary = field.plan_at(on_floor(Vector3(4,0,-1)))
 	var span: Vector2 = cam.unproject_position(plan[field.partner].point) - cam.unproject_position(plan[actor].point)
-	check(absf(span.angle() - screen.angle()) < 0.0001, "Free slots on diagonal")
+	check(absf(span.angle() - PI/2) < 0.0001, "Original formation")
 	for unit in [actor, field.partner, panel.observer]:
 		check(root.get_visible_rect().has_point(cam.unproject_position(unit.position)), "Opening frame " + str(unit.name))
 	var start: Vector3 = cam.position
@@ -124,6 +124,8 @@ func run() -> void:
 	field.select_slot(3)
 	await ticks()
 	alignment()
+	# Hit the visible long side in a deliberately rotated view.
+	cam.yaw_deg = -52
 	var center := at(-0.28,0,1.5)
 	hud.pointer = cam.unproject_position(center)
 	await ticks()
@@ -141,13 +143,14 @@ func run() -> void:
 		var fixed: Transform3D = wall.global_transform
 		root.size = Vector2i(1000,800)
 		await ticks(8)
-		alignment()
+		check(absf(cam.yaw_deg + 52) < 0.001, "Resize retains manual angle")
 		check(fixed.is_equal_approx(wall.global_transform), "Window resize leaves wall still")
 		await photo("resized")
 		root.size = original
 		await ticks(8)
 	field.select_slot(1)
 	field.partner_on = false
+	cam.yaw_deg = -52
 	place(actor, at(-3,0))
 	hud.pointer = cam.unproject_position(center)
 	await ticks()
@@ -214,27 +217,28 @@ func run() -> void:
 
 func settings() -> void:
 	panel.toggle_panel()
-	for section in ["Navigacija", "Visoki zid", "Kamera i svetlo"]:
+	for section in ["Navigacija", "Visoki zid", "Kamera · pogled"]:
 		panel.sections[section].pressed.emit()
 	await ticks()
 	var controls := {}
 	for e in panel.entries:
 		controls[e.key] = e.control
-	check(panel.entries.size() == 107, "Controls " + str(panel.entries.size()))
+	check(panel.entries.size() == 118, "Controls " + str(panel.entries.size()))
 	var first: float = panel.wall_angle
 	place(actor, Vector3.ZERO)
 	controls.wall_angle.value = -35
 	controls.clearance.value = 6
-	for key in ["diagonal_group","snap","pick_solids","detour","align_diagonal"]:
+	controls.diagonal_group.button_pressed = true
+	for key in ["snap","pick_solids","detour"]:
 		controls[key].button_pressed = false
 	await ticks()
 	check(absf(panel.wall_angle + 35) < 0.001 and absf(nav.clearance - 0.06) < 0.001, "Live angle and clearance")
-	check(not nav.diagonal_group and not nav.snap and not field.pick_solids and not nav.detour and not cam.align_diagonal, "Toggles")
+	check(nav.diagonal_group and not nav.snap and not field.pick_solids and not nav.detour, "Toggles")
 	check(field.plan_at(on_floor(at(0,0)))[actor].problem == &"occupied", "Snap disabled")
 	panel.toggle_panel()
 	panel.restore_defaults()
 	await ticks()
-	check(absf(panel.wall_angle - first) < 0.001 and absf(nav.clearance - 0.015) < 0.001 and nav.diagonal_group and nav.snap and field.pick_solids and nav.detour and cam.align_diagonal, "Defaults")
+	check(absf(panel.wall_angle - first) < 0.001 and absf(nav.clearance - 0.015) < 0.001 and not nav.diagonal_group and nav.snap and field.pick_solids and nav.detour and absf(cam.yaw_deg) < 0.001, "Defaults")
 	place(actor, at(0.75,0))
 	panel.radius_m = 0.65
 	panel.wall_angle = first - 90

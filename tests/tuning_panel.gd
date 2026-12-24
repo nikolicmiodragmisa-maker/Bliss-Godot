@@ -67,7 +67,7 @@ func _run() -> void:
 	await _photo("movement")
 	_check(panel.drawer.visible and cam.size > original_size, "Open by mouse")
 	_check(cam.unproject_position(observer.position).x < panel.drawer.position.x, "Full field visible")
-	_check(panel.sections.size() == 14 and panel.entries.size() == 107, "All modules")
+	_check(panel.sections.size() == 18 and panel.entries.size() == 118, "All modules")
 	for row in panel.entries:
 		controls[row.key] = row.control
 	var bar: HSlider = controls.speed
@@ -173,7 +173,7 @@ func _run() -> void:
 		var actual: Variant = row.obj.get(row.key)
 		_check(actual == row.initial or (actual is float and is_equal_approx(actual, row.initial)), "Reset " + row.key)
 	_check(is_equal_approx(cam.zoom, 1.0) and observer._shadow != null, "Restore world")
-	panel.scroll.scroll_vertical = int(panel.sections["Kamera i svetlo"].position.y)
+	panel.scroll.scroll_vertical = int(panel.sections["Kamera · pogled"].position.y)
 	await _photo("display")
 	panel.scroll.scroll_vertical = int(panel.sections["Ekran i ivice"].position.y)
 	await _photo("edges")

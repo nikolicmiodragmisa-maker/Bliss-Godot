@@ -15,9 +15,6 @@ extends "res://tuning_ui.gd"
 @onready var _enabled := not solid.disabled
 
 func _ready() -> void:
-	if get_parent().routed:
-		camera.align_diagonal = true
-		wall_angle = rad_to_deg(camera.diagonal_angle(camera.frame_size))
 	build()
 	group("Kretanje", true)
 	slider(unit, "speed", "Osnovna brzina", 0.5, 6, 0.01, "%.2f m/s")
@@ -57,11 +54,19 @@ func _ready() -> void:
 	switch(get_parent(), "partner_low", "Saputnik u čučnju")
 	slider(get_parent(), "spacing", "Razmak u grupi", 1.3, 3, 0.05, "%.2f m")
 
-	group("Navigacija")
+	group("Krugovi na tlu")
 	switch(get_parent(), "show_slots", "Oznake odredišta")
+	switch(get_parent(), "show_initials", "Slova K i S")
+	slider(get_parent(), "ring_width", "Debljina linije", 1, 4, 0.1, "%.1f px")
+	slider(get_parent(), "preview_fill", "Ispuna odredišta", 0, 50, 1, "%.0f %%", 100.0)
+	switch(get_parent(), "show_footprint", "Ispuna selekcije")
+	slider(self, "radius_m", "Kain · poluprečnik", 0.2, 0.65, 0.01, "%.2f m")
+	slider(get_parent(), "partner_radius", "Saputnik · poluprečnik", 0.2, 0.65, 0.01, "%.2f m")
+
+	group("Navigacija")
 	if get_parent().routed:
 		var nav = get_parent().navigation
-		switch(nav, "diagonal_group", "Dijagonala grupe")
+		switch(nav, "diagonal_group", "Raspored prati ugao zida")
 		switch(nav, "snap", "Najbliže slobodno mesto")
 		switch(get_parent(), "pick_solids", "Klik na lice prepreke")
 		switch(nav, "detour", "Obilazak prepreka")
@@ -72,15 +77,11 @@ func _ready() -> void:
 	switch(unit, "can_walk", "Kain može da hoda")
 	switch(get_parent(), "partner_walk", "Saputnik može da hoda")
 	slider(self, "body_height", "Kain · visina tela", 1.3, 3.0, 0.01, "%.2f m")
-	slider(get_parent(), "partner_radius", "Saputnik · poluprečnik", 0.2, 0.65, 0.01, "%.2f m")
 	slider(get_parent(), "low_ratio", "Visina tela u čučnju", 40, 100, 1, "%.0f %%", 100.0)
 
 	group("Jedinice  ·  Kain")
 	switch(unit, "sneaking", "Čučanj   ·   Space")
-	slider(self, "radius_m", "Poluprečnik otiska", 0.2, 0.65, 0.01, "%.2f m")
 	slider(unit.get_node("Kain"), "stance_seconds", "Promena stava u mestu", 0.05, 1, 0.01, "%.2f s")
-	slider(self, "ring_size", "Krug selekcije", 60, 165, 1, "%.0f %%", 100.0)
-	switch(self, "show_footprint", "Prikaži fizički otisak")
 
 	group("Jedinice  ·  Raziel")
 	slider(guard, "scan_rate", "Ritam osmatranja", 0, 2.5, 0.05, "%.2f ×")
@@ -144,11 +145,25 @@ func _ready() -> void:
 	switch(screen, "scale_with_zoom", "Prilagodi brzinu zumu")
 	switch(camera, "limit_to_ground", "Zadrži centar na mapi")
 
-	group("Kamera i svetlo")
-	if get_parent().routed:
-		switch(camera, "align_diagonal", "Prilagodi dijagonalu prozoru")
+	group("Kamera · pogled")
+	_button(current, "Vrati pogled   ·   Home", MINT).pressed.connect(camera.return_home)
+	slider(camera, "yaw_deg", "Rotacija   ·   Q / E", -180, 180, 0.1, "%.1f°")
+	slider(camera, "tilt_deg", "Nagib   ·   PgUp / PgDn", camera.MIN_TILT, camera.MAX_TILT, 0.1, "%.1f°")
 	slider(camera, "zoom", "Zum", 50, 200, 1, "%.0f %%", 100.0)
+	group("Kamera · miš")
+	_label(current, "Srednji taster   ·   pomeranje", MUTED)
+	_label(current, "Alt + srednji   ·   rotacija i nagib", MUTED)
+	switch(screen, "capture_drag", "Prevlačenje bez ivice")
+	slider(screen, "drag_gain", "Brzina prevlačenja", 10, 250, 5, "%.0f %%", 100.0)
+	slider(screen, "orbit_gain", "Osetljivost okreta", 0.05, 1, 0.01, "%.2f °/px")
+	switch(screen, "invert_tilt", "Obrni smer nagiba")
 	slider(camera, "zoom_step", "Korak točkića", 1.02, 1.5, 0.01, "%.2f ×")
+	group("Kamera · tastatura")
+	slider(screen, "key_speed", "Strelice", 1, 40, 0.5, "%.1f m/s")
+	slider(screen, "yaw_speed", "Rotacija   ·   Q / E", 10, 300, 5, "%.0f °/s")
+	slider(screen, "tilt_speed", "Nagib   ·   PgUp / PgDn", 5, 150, 5, "%.0f °/s")
+	slider(screen, "zoom_speed", "Zum   ·   + / −", 0.1, 4, 0.1, "%.1f kor/s")
+	group("Svetlo")
 	slider($"../Sun", "light_energy", "Sunčeva svetlost", 0, 2, 0.01, "%.2f")
 	slider(camera.environment, "ambient_light_energy", "Ambijentalno svetlo", 0, 2, 0.01, "%.2f")
 	slider(camera.environment, "tonemap_exposure", "Ekspozicija", 0.2, 2, 0.01, "%.2f")
@@ -212,6 +227,7 @@ func restore_defaults() -> void:
 		if e.key != "wall_on":
 			e.obj.set(e.key, e.initial)
 	wall_on = true
+	camera.return_home()
 	_refresh()
 
 var body_height: float:
@@ -236,34 +252,6 @@ var radius_m: float:
 		if not radius_fits(unit, value):
 			return
 		unit.resize_body(value, body_height, get_parent().low_ratio)
-		_resize_disk()
-
-var ring_size: float:
-	get: return unit.get_node("Selection").scale.x
-	set(value): unit.get_node("Selection").scale = Vector3(value, 1, value)
-
-var _disk: MeshInstance3D
-var show_footprint: bool:
-	get: return is_instance_valid(_disk) and _disk.visible
-	set(value):
-		if value and not is_instance_valid(_disk):
-			_disk = MeshInstance3D.new()
-			_disk.mesh = TorusMesh.new()
-			var ink := StandardMaterial3D.new()
-			ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			ink.albedo_color = GOLD
-			_disk.material_override = ink
-			_disk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_disk.position.y = 0.025
-			unit.add_child(_disk)
-			_resize_disk()
-		if is_instance_valid(_disk):
-			_disk.visible = value
-
-func _resize_disk() -> void:
-	if is_instance_valid(_disk):
-		_disk.mesh.inner_radius = radius_m - 0.015
-		_disk.mesh.outer_radius = radius_m + 0.015
 
 var wall_on: bool:
 	get: return _enabled

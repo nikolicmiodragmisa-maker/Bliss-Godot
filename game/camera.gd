@@ -15,29 +15,35 @@ extends Camera3D
 const MIN_ZOOM := 0.5
 const MAX_ZOOM := 2.0
 
-@onready var _home := global_position
-var align_diagonal := false:
-	set(value):
-		align_diagonal = value
-		if is_node_ready():
-			_fit_view()
+@onready var _home := global_transform
+@onready var _eye_level := global_position.y
+const MIN_TILT := 15.0
+const MAX_TILT := 89.0
+var yaw_deg: float:
+	get: return rotation_degrees.y
+	set(value): orbit(value, tilt_deg)
+var tilt_deg: float:
+	get: return -rotation_degrees.x
+	set(value): orbit(yaw_deg, value)
 
-## Orthographic ground Z is shortened by the pitch. Measure the diagonal
-## from +Z so the projected line runs from top left to bottom right.
-func diagonal_angle(span: Vector2) -> float:
-	return atan2(span.x * absf(sin(rotation.x)), span.y)
+## Rotate about the playable centre, before the drawer's optical offset.
+## Keep the eye high enough for the tallest trial wall at shallow pitches.
+func orbit(yaw: float, pitch: float) -> void:
+	var centre := global_position - global_basis.z * (global_position.y / global_basis.z.y)
+	var angles := Vector3(-deg_to_rad(clampf(pitch, MIN_TILT, MAX_TILT)), deg_to_rad(wrapf(yaw, -180, 180)), 0)
+	var facing := Basis.from_euler(angles)
+	global_transform = Transform3D(facing, centre + facing.z * (_height_for(facing) / facing.z.y))
 
-func _frame_angle(pixels: Vector2) -> void:
-	var yaw := diagonal_angle(frame_size) - diagonal_angle(pixels) if align_diagonal else 0.0
-	var change := yaw - rotation.y
-	if absf(change) < 0.000001:
-		return
-	# Orbit the floor focus. Resizing must never move a solid or a waypoint.
-	var arm := global_basis.z * (global_position.y / global_basis.z.y)
-	var shift := arm.rotated(Vector3.UP, change) - arm
-	global_position += shift
-	_home += shift
-	rotation.y = yaw
+func _height_for(facing: Basis) -> float:
+	# At maximum zoom-out in a narrow window the bottom rays can otherwise
+	# start below the terrain. Back up along the optical axis, without zoom.
+	return maxf(_eye_level, 12.0 + near + size * 0.5 * absf(facing.y.y))
+
+func drag_floor(pixels: Vector2) -> void:
+	# Ground-plane inverse of the current orthographic projection.
+	var metres := size / maxf(1, get_viewport().get_visible_rect().size.y)
+	var shift := Vector3(-pixels.x, 0, -pixels.y / global_basis.z.y)
+	pan(shift.rotated(Vector3.UP, rotation.y) * metres)
 
 var zoom := 1.0:
 	set(value):
@@ -56,15 +62,17 @@ func _ready() -> void:
 func _fit_view() -> void:
 	var pixels := get_viewport().get_visible_rect().size
 	if pixels.x > 0.0 and pixels.y > 0.0:
-		_frame_angle(pixels)
 		# KEEP_HEIGHT uses the vertical span. Expand it for narrow windows.
 		var width := maxf(1.0, pixels.x - right_inset)
 		size = maxf(frame_size.y, frame_size.x * pixels.y / width) / zoom
 		h_offset = size * right_inset * 0.5 / pixels.y
+		var lift := _height_for(global_basis) - global_position.y
+		if absf(lift) > 0.00001:
+			global_position += global_basis.z * (lift / global_basis.z.y)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-		pan(_anchor(event.position - event.relative) - _anchor(event.position))
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_MIDDLE:
+		$Screen.begin_drag(event)
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var anchor := _anchor(event.position)
 		var steps: float = event.factor if event.button_index == MOUSE_BUTTON_WHEEL_UP else -event.factor
@@ -77,7 +85,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func return_home() -> void:
-	global_position = _home + (focus.global_position if focus else Vector3.ZERO)
+	$Screen.cancel_controls()
+	global_transform = _home
+	if focus:
+		global_position += focus.global_position
+	_eye_level = global_position.y
 	zoom = 1.0
 	pan(Vector3.ZERO)
 

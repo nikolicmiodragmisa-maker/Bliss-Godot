@@ -3,22 +3,12 @@
 [ext_resource type="Script" path="res://unit.gd" id="motion"]
 [ext_resource type="Script" path="res://gait.gd" id="gait"]
 [ext_resource type="PackedScene" path="res://Kain.glb" id="kain"]
+[ext_resource type="Script" path="res://footprint.gd" id="ring"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.4
 height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="Mint"]
-shading_mode = 0
-albedo_color = Color(0.46, 1, 0.71, 1)
-
-[sub_resource type="TorusMesh" id="Ring"]
-material = SubResource("Mint")
-inner_radius = 0.595
-outer_radius = 0.625
-rings = 96
-ring_segments = 8
 
 [node name="Unit" type="CharacterBody3D"]
 rotation = Vector3(0, -2.67, 0)
@@ -30,8 +20,8 @@ position = Vector3(0, 0.9, 0)
 shape = SubResource("Body")
 
 [node name="Selection" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.02, 0)
-mesh = SubResource("Ring")
+position = Vector3(0, 0.023, 0)
+script = ExtResource("ring")
 cast_shadow = 0
 
 [node name="Kain" parent="." instance=ExtResource("kain")]

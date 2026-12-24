@@ -28,7 +28,7 @@ var _query := PhysicsShapeQueryParameters3D.new()
 var _solids: Array = []
 var _routes := {}
 var formation_axis := Vector3.BACK
-var diagonal_group := true
+var diagonal_group := false
 var snap := true
 var detour := true:
 	set(value):

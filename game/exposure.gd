@@ -8,6 +8,7 @@ const BLUE := Color("91cfff")
 const PALE := Color("ecedef")
 const DIM := Color("a1b0bb")
 const WalkSpace = preload("res://walk_space.gd")
+const Footprint = preload("res://footprint.gd")
 const REJECTED := Color("ffac8c")
 @onready var field = get_parent()
 @onready var sentry = $"../Sentry"
@@ -20,6 +21,7 @@ var _pressed := -1
 var _paint := []
 var targets: Array[Vector3] = []
 var _markers := []
+var _rings := {}
 var _issues: Array[String] = []
 var _notifications := {}
 var _lines: Array[String] = []
@@ -31,6 +33,11 @@ func _ready() -> void:
 
 func watch(unit) -> void:
 	unit.order_ended.connect(_report.bind(unit))
+	var ring := Footprint.new()
+	ring.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	ring.hide()
+	add_child(ring)
+	_rings[unit] = ring
 
 func _report(_id: int, code: StringName, unit) -> void:
 	var reason := WalkSpace.reason(code)
@@ -74,14 +81,16 @@ func _physics_process(_dt: float) -> void:
 		else:
 			_lines.append(("Kain" if unit == field.actor else "Saputnik") + "  ·  " + note[0])
 	_inspect()
-	var paint := [field.show_party, field.actor in field.selected, field.partner in field.selected,
+	for member in _rings:
+		_rings[member].visible = not _markers.is_empty() and member in field.selected
+	var paint := [field.show_party, field.show_initials, field.actor in field.selected, field.partner in field.selected,
 		get_viewport_rect().size, field.view.right_inset, _pixel, result.duplicate(), _markers, _issues, _lines, field.selected.duplicate()]
 	if paint != _paint:
 		_paint = paint
 		queue_redraw()
 
 func _inspect() -> void:
-	if field.selected.is_empty() or field._dragging:
+	if field.selected.is_empty() or field._dragging or field.view.get_node("Screen").dragging:
 		return
 	if pointer.x < 0 or get_viewport().gui_get_hovered_control():
 		return
@@ -104,7 +113,12 @@ func _inspect() -> void:
 		targets.append(goal.point)
 		_issues.append(WalkSpace.reason(goal.problem))
 		if slots and (field.selected.size() > 1 or goal.point.distance_to(hit.position) > 0.001 or goal.problem != &""):
-			_markers.append([view.unproject_position(goal.point), member == field.actor, goal.problem != &""])
+			var ring: Footprint = _rings[member]
+			var rejected := goal.problem != &""
+			ring.global_position = goal.point + Vector3.UP * Footprint.LIFT
+			ring.paint(member.footprint_radius, REJECTED if rejected else member.ring_color, field.ring_width, field.preview_fill)
+			var extent: float = member.footprint_radius * get_viewport_rect().size.y / view.size
+			_markers.append([view.unproject_position(ring.global_position), member == field.actor, rejected, extent])
 		var delta: Vector3 = sentry.sight_basis.inverse() * (goal.point - sentry.global_position)
 		if Vector2(delta.x, delta.z).length() <= sentry.reach and absf(delta.x) * sentry._edge.x + delta.z * sentry._edge.y <= 0:
 			inside = true
@@ -162,12 +176,14 @@ func _draw() -> void:
 		_plate(Rect2(pos, Vector2(w, 28)), INK, Color("775342"))
 		_text(pos + Vector2(12,19), _lines[i], REJECTED)
 	for marker in _markers:
+		if not field.show_initials and not marker[2]:
+			continue
 		var p: Vector2 = marker[0]
 		var ink := REJECTED if marker[2] else (JADE if marker[1] else BLUE)
-		draw_circle(p, 11, INK)
-		draw_circle(p, 10, ink, false, 1.5, true)
 		var glyph := "×" if marker[2] else ("K" if marker[1] else "S")
-		_text(p + Vector2(-4.5,4.5), glyph, ink, 12)
+		var origin := p + Vector2(-4.5, 4.5)
+		draw_string_outline(font, origin, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, INK)
+		_text(origin, glyph, ink, 13)
 	if field.show_party and bounds.x >= 362:
 		var y := bounds.y - 50
 		var x := 14.0
@@ -186,7 +202,7 @@ func _draw() -> void:
 	var size_px := Vector2(236, 10 + 29 * result.size())
 	var margin := 19.0
 	for marker in _markers:
-		margin = maxf(margin, absf(marker[0].x - _pixel.x) + 16.0)
+		margin = maxf(margin, absf(marker[0].x - _pixel.x) + marker[3] + 6.0)
 	var p := _pixel + Vector2(margin,19)
 	if p.x + size_px.x > bounds.x - 4:
 		p.x = _pixel.x - size_px.x - margin

@@ -10,6 +10,20 @@ var navigation := WalkSpace.new()
 var pick_solids := true
 var _last_marker: Vector3
 var show_slots := true
+var show_initials := true
+var preview_fill := 0.14
+var ring_width := 1.8:
+	set(value):
+		ring_width = value
+		for member in members:
+			member.ring_width = value
+			member.refresh_ring()
+var show_footprint := false:
+	set(value):
+		show_footprint = value
+		for member in members:
+			member.show_footprint = value
+			member.refresh_ring()
 var show_failures := true
 var failure_seconds := 1.6
 var low_ratio := 0.65:
@@ -22,7 +36,7 @@ var partner_walk := true:
 		partner_walk = value
 		if partner:
 			partner.can_walk = value
-var partner_radius := 0.4:
+@export var partner_radius := 0.4:
 	set(value):
 		if partner_on and has_node("Parameters") and not $Parameters.radius_fits(partner, value):
 			return
@@ -111,10 +125,7 @@ func _add_partner() -> void:
 		partner.collision_mask = actor.collision_mask
 		partner.position = Vector3(0, 0, 2.1)
 		add_child(partner)
-		var ring := StandardMaterial3D.new()
-		ring.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ring.albedo_color = Color("7ccfff")
-		partner.get_node("Selection").material_override = ring
+		partner.ring_color = Unit.Footprint.SKY
 		var pieces := partner.get_node("Kain").find_children("*", "MeshInstance3D", true, false)
 		var tint := StandardMaterial3D.new()
 		tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -131,6 +142,8 @@ func _add_partner() -> void:
 		partner.position.y = $Ledge.height
 	partner.get_node("Kain").last = partner.global_position
 	partner.sneaking = false
+	partner.ring_width = ring_width
+	partner.show_footprint = show_footprint
 	partner.can_walk = partner_walk
 	partner_size = partner_size
 	partner.process_mode = Node.PROCESS_MODE_INHERIT

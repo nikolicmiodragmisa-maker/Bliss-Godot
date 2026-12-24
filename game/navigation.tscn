@@ -4,3 +4,4 @@
 
 [node name="Navigation" instance=ExtResource("wall")]
 routed = true
+partner_radius = 0.55
