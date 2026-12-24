@@ -15,6 +15,9 @@ extends "res://tuning_ui.gd"
 @onready var _enabled := not solid.disabled
 
 func _ready() -> void:
+	if get_parent().routed:
+		camera.align_diagonal = true
+		wall_angle = rad_to_deg(camera.diagonal_angle(camera.frame_size))
 	build()
 	group("Kretanje", true)
 	slider(unit, "speed", "Osnovna brzina", 0.5, 6, 0.01, "%.2f m/s")
@@ -55,7 +58,14 @@ func _ready() -> void:
 	slider(get_parent(), "spacing", "Razmak u grupi", 1.3, 3, 0.05, "%.2f m")
 
 	group("Navigacija")
-	switch(get_parent(), "show_slots", "Mesta članova grupe")
+	switch(get_parent(), "show_slots", "Oznake odredišta")
+	if get_parent().routed:
+		var nav = get_parent().navigation
+		switch(nav, "diagonal_group", "Dijagonala grupe")
+		switch(nav, "snap", "Najbliže slobodno mesto")
+		switch(get_parent(), "pick_solids", "Klik na lice prepreke")
+		switch(nav, "detour", "Obilazak prepreka")
+		slider(nav, "clearance", "Rezerva uz prepreku", 0.5, 10, 0.5, "%.1f cm", 100.0)
 	switch(get_parent().navigation, "rotate_group", "Okreni raspored uz prepreku")
 	switch(get_parent(), "show_failures", "Prikaži razlog prekida")
 	slider(get_parent(), "failure_seconds", "Trajanje poruke", 0.5, 5, 0.1, "%.1f s")
@@ -91,6 +101,8 @@ func _ready() -> void:
 
 	group("Visoki zid")
 	switch(self, "wall_on", "Zid i zaklon")
+	if get_parent().routed:
+		slider(self, "wall_angle", "Ugao zida", -90, 90, 0.1, "%.1f°")
 	slider(self, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
 	slider(self, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
 	slider(self, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
@@ -133,6 +145,8 @@ func _ready() -> void:
 	switch(camera, "limit_to_ground", "Zadrži centar na mapi")
 
 	group("Kamera i svetlo")
+	if get_parent().routed:
+		switch(camera, "align_diagonal", "Prilagodi dijagonalu prozoru")
 	slider(camera, "zoom", "Zum", 50, 200, 1, "%.0f %%", 100.0)
 	slider(camera, "zoom_step", "Korak točkića", 1.02, 1.5, 0.01, "%.2f ×")
 	slider($"../Sun", "light_energy", "Sunčeva svetlost", 0, 2, 0.01, "%.2f")
@@ -211,8 +225,7 @@ func radius_fits(member, value: float) -> bool:
 	if ledge.height > 0.0 and absf(member.position.x - ledge.edge) < value + 0.02:
 		notice("Pomeri lika dalje od ivice.")
 		return false
-	var distance: Vector3 = (wall.position - member.position).abs() - solid.shape.size * 0.5
-	if cover.overlaps(member.position, value) or (not solid.disabled and Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < value - 0.001):
+	if cover.overlaps(member.position, value) or (not solid.disabled and _inside_wall(wall.to_local(member.global_position), solid.shape.size, value)):
 		notice("Pomeri lika dalje od prepreke.")
 		return false
 	return true
@@ -288,13 +301,29 @@ var wall_z: float:
 	get: return wall.position.z
 	set(value): _resize_wall(Vector3(width_m, height_m, length_m), Vector3(wall_x, 0, value))
 
-func _overlaps(center: Vector3, size: Vector3, radius: float) -> bool:
+var wall_angle: float:
+	get: return wall.rotation_degrees.y
+	set(value):
+		var yaw := deg_to_rad(value)
+		if wall_on and _height > 0 and _overlaps(wall.position, solid.shape.size, radius_m, yaw):
+			notice("Zid ne može preko lika.")
+			return
+		wall.rotation.y = yaw
+		get_parent().navigation.formation_axis = wall.global_basis.z.normalized()
+		wall.reset_physics_interpolation()
+		_apply_wall()
+
+func _overlaps(center: Vector3, size: Vector3, radius: float, yaw := wall.rotation.y) -> bool:
+	var local := Transform3D(Basis(Vector3.UP, yaw), center).inverse()
 	for member in get_parent().members:
-		var distance: Vector3 = (center - member.position).abs() - size * 0.5
 		var r: float = radius if member == unit else member.footprint_radius
-		if Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < r - 0.001:
+		if _inside_wall(local * member.position, size, r):
 			return true
-	return false
+	return _inside_wall(local * observer.position, size, 0.4)
+
+func _inside_wall(point: Vector3, size: Vector3, radius: float) -> bool:
+	var distance := point.abs() - size * 0.5
+	return Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < radius - 0.001
 
 func _resize_wall(size: Vector3, center: Vector3) -> void:
 	if wall_on and size.y > 0 and _overlaps(center, size, radius_m):

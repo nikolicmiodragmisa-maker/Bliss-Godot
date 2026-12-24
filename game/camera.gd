@@ -16,6 +16,29 @@ const MIN_ZOOM := 0.5
 const MAX_ZOOM := 2.0
 
 @onready var _home := global_position
+var align_diagonal := false:
+	set(value):
+		align_diagonal = value
+		if is_node_ready():
+			_fit_view()
+
+## Orthographic ground Z is shortened by the pitch. Measure the diagonal
+## from +Z so the projected line runs from top left to bottom right.
+func diagonal_angle(span: Vector2) -> float:
+	return atan2(span.x * absf(sin(rotation.x)), span.y)
+
+func _frame_angle(pixels: Vector2) -> void:
+	var yaw := diagonal_angle(frame_size) - diagonal_angle(pixels) if align_diagonal else 0.0
+	var change := yaw - rotation.y
+	if absf(change) < 0.000001:
+		return
+	# Orbit the floor focus. Resizing must never move a solid or a waypoint.
+	var arm := global_basis.z * (global_position.y / global_basis.z.y)
+	var shift := arm.rotated(Vector3.UP, change) - arm
+	global_position += shift
+	_home += shift
+	rotation.y = yaw
+
 var zoom := 1.0:
 	set(value):
 		zoom = clampf(value, MIN_ZOOM, MAX_ZOOM)
@@ -33,6 +56,7 @@ func _ready() -> void:
 func _fit_view() -> void:
 	var pixels := get_viewport().get_visible_rect().size
 	if pixels.x > 0.0 and pixels.y > 0.0:
+		_frame_angle(pixels)
 		# KEEP_HEIGHT uses the vertical span. Expand it for narrow windows.
 		var width := maxf(1.0, pixels.x - right_inset)
 		size = maxf(frame_size.y, frame_size.x * pixels.y / width) / zoom

@@ -1,11 +1,14 @@
 extends Node3D
-## Left click and drag hit the posed model. Right click targets only the floor.
+## Left click and drag hit the posed model. Move orders keep a floor support.
 const Marquee = preload("res://marquee.gd")
 const Unit = preload("res://unit.gd")
 const Camera = preload("res://camera.gd")
 const WalkSpace = preload("res://walk_space.gd")
 const FLOOR := WalkSpace.FLOOR
 var navigation := WalkSpace.new()
+@export var routed := false
+var pick_solids := true
+var _last_marker: Vector3
 var show_slots := true
 var show_failures := true
 var failure_seconds := 1.6
@@ -89,6 +92,8 @@ var _last_append := false
 
 func _ready() -> void:
 	actor.navigation = navigation
+	if routed:
+		navigation.configure([$Wall/Collision, $Cover/Column/Solid, $Cover/Boulder/Solid, $Ledge/Lip/Collision])
 	if has_node("Exposure"):
 		$Exposure.watch(actor)
 	members.append(actor)
@@ -236,12 +241,29 @@ func plan_at(hit: Dictionary) -> Dictionary:
 			party.append(unit)
 	return navigation.arrange(hit, party, spacing)
 
+func walk_hit(ray: PhysicsRayQueryParameters3D) -> Dictionary:
+	if not routed or not pick_solids or not ray:
+		return view.surface_hit(ray)
+	# A click on masonry refers to the foot of the visible face, even
+	# when the camera ray would continue far behind it. Keep the input ray.
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(ray.from, ray.to, FLOOR | WalkSpace.SOLID))
+	if hit.is_empty():
+		return {}
+	if hit.collider.collision_layer & FLOOR:
+		return hit if hit.normal.y > 0 else {}
+	var p: Vector3 = hit.position
+	var base := view.surface_hit(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.01, p + Vector3.DOWN * view.far, FLOOR))
+	if not base.is_empty():
+		base["face"] = true
+	return base
+
 func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: int) -> void:
 	var previous := _last_move
 	_last_move = 0
 	if selected.is_empty():
 		return
-	var hit := view.surface_hit(ray)
+	var hit := walk_hit(ray)
 	if hit.is_empty():
 		return
 	var point: Vector3 = hit.position
@@ -253,7 +275,7 @@ func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: i
 				if unit.sprint_last_order(_moves.get(unit, 0)):
 					upgraded = true
 			if upgraded:
-				$Destination.show_at(_last_point, true)
+				$Destination.show_at(_last_marker, true)
 				return
 	_moves.clear()
 	var plan := plan_at(hit)
@@ -265,10 +287,20 @@ func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: i
 		else:
 			_partner_flags.track(append)
 	_last_point = point
+	_last_marker = point
+	if routed:
+		var total := Vector3.ZERO
+		var count := 0
+		for unit in plan:
+			if plan[unit].problem == &"":
+				total += plan[unit].point
+				count += 1
+		if count:
+			_last_marker = total / count
 	_last_time = at
 	_last_pixel = pixel
 	_last_append = append
-	$Destination.show_at(point)
+	$Destination.show_at(_last_marker)
 
 func _stop() -> void:
 	_last_move = 0

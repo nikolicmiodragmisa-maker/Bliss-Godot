@@ -1,5 +1,5 @@
 extends SceneTree
-## Same input rays and replacement orders on Sight 11 and Navigation 00.
+## Same input rays and replacement orders on each package's starting scene.
 ## Times dispatch only. No movement ticks, drawing or route search in a batch.
 const BATCH := 100
 const SAMPLES := 120
@@ -17,7 +17,7 @@ func run() -> void:
 		quit(2)
 		return
 	out.store_line("case,batch,sample,usec")
-	var world = load("res://wall.tscn").instantiate()
+	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(world)
 	current_scene = world
 	await physics_frame

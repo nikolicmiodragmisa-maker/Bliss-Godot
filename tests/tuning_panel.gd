@@ -51,7 +51,7 @@ func _run() -> void:
 	folder = args[0]
 	if args.size() > 1:
 		_check("%dx%d" % [root.size.x, root.size.y] == args[1], "Requested resolution")
-	world = load("res://wall.tscn").instantiate()
+	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(world)
 	current_scene = world
 	panel = world.get_node("Parameters")
@@ -67,7 +67,7 @@ func _run() -> void:
 	await _photo("movement")
 	_check(panel.drawer.visible and cam.size > original_size, "Open by mouse")
 	_check(cam.unproject_position(observer.position).x < panel.drawer.position.x, "Full field visible")
-	_check(panel.sections.size() == 14 and panel.entries.size() == 100, "All modules")
+	_check(panel.sections.size() == 14 and panel.entries.size() == 107, "All modules")
 	for row in panel.entries:
 		controls[row.key] = row.control
 	var bar: HSlider = controls.speed

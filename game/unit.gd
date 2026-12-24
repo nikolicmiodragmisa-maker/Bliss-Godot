@@ -36,6 +36,7 @@ var can_walk := true:
 		_checked = -1
 var _checked := -1
 var _corners := PackedVector3Array()
+var _auto_path := false
 var _corner := 0
 var _leg_end: Vector3
 ## Sprint belongs to one order. Crouching cancels the active sprint.
@@ -134,6 +135,7 @@ func replace_path(id: int, corners: PackedVector3Array) -> bool:
 		if not p.is_finite() or absf(p.y - global_position.y) > WalkSpace.LEVEL_EPS:
 			return false
 	_corners = corners.duplicate()
+	_auto_path = false
 	_corner = 0
 	_start_leg()
 	return true
@@ -234,6 +236,15 @@ func _physics_process(delta: float) -> void:
 			var problem := navigation.check(self, goal)
 			if problem == &"" and not support.same_surface(goal):
 				problem = &"surface"
+			if problem == &"" and navigation.routes_enabled():
+				var route = navigation.path(self, goal)
+				if route == null:
+					problem = &"blocked"
+				else:
+					replace_path(active_order, route)
+					_auto_path = true
+			elif _auto_path:
+				replace_path(active_order, PackedVector3Array())
 			if problem != &"":
 				if rising:
 					sneaking = true

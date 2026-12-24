@@ -5,6 +5,7 @@ const FLOOR := 1
 const SOLID := 4
 const WALK_BARRIER := 16
 const LEVEL_EPS := 0.002
+const Route = preload("res://walk_route.gd")
 
 class Goal:
 	var point: Vector3
@@ -24,8 +25,38 @@ var revision := 0
 var _edited_frame := -1
 var rotate_group := true
 var _query := PhysicsShapeQueryParameters3D.new()
+var _solids: Array = []
+var _routes := {}
+var formation_axis := Vector3.BACK
+var diagonal_group := true
+var snap := true
+var detour := true:
+	set(value):
+		detour = value
+		changed()
+var clearance := 0.015:
+	set(value):
+		clearance = value
+		changed()
+
+func configure(solids: Array) -> void:
+	_solids = solids
+	changed()
+
+func _route(unit) -> Route:
+	var radius: float = unit.footprint_radius
+	if not _routes.has(radius):
+		_routes[radius] = Route.new(_solids, radius + clearance)
+	return _routes[radius]
+
+func routes_enabled() -> bool:
+	return detour and not _solids.is_empty()
+
+func path(unit, goal: Goal) -> Variant:
+	return _route(unit).path(unit, goal, self)
 
 func changed() -> void:
+	_routes.clear()
 	revision += 1
 	_edited_frame = Engine.get_physics_frames()
 
@@ -83,35 +114,105 @@ func check(unit, goal: Goal) -> StringName:
 		return &"occupied"
 	return &""
 
+func _available(unit, goal: Goal, plan: Dictionary) -> StringName:
+	var problem := check(unit, goal)
+	if problem != &"":
+		return problem
+	for other in plan:
+		if plan[other].problem == &"" and goal.point.distance_to(plan[other].point) + 0.00001 < unit.footprint_radius + other.footprint_radius:
+			return &"occupied"
+	return &""
+
+func _floor_limit(unit, hit: Dictionary, wanted: Vector3) -> Vector3:
+	var floor_body: CollisionObject3D = hit.collider
+	var owner := floor_body.shape_find_owner(hit.shape)
+	var box := floor_body.shape_owner_get_owner(owner) as CollisionShape3D
+	if box and box.shape is BoxShape3D:
+		var half: Vector3 = box.shape.size * 0.5
+		var pad: float = unit.footprint_radius + clearance
+		var edge := half - Vector3(pad, 0, pad) / box.global_basis.get_scale().abs()
+		var p := box.to_global(box.to_local(wanted).clamp(-edge, edge))
+		return Vector3(p.x, wanted.y, p.z)
+	return wanted
+
+func _nearest(unit, goal: Goal, hit: Dictionary, plan: Dictionary) -> void:
+	var wanted := goal.point
+	var points := _route(unit).nearby(wanted)
+	points.append(Route.flat(_floor_limit(unit, hit, wanted)))
+	var best := INF
+	var travel := INF
+	var chosen := wanted
+	for point in points:
+		var candidate := Vector3(point.x, wanted.y, point.y)
+		var distance := candidate.distance_squared_to(wanted)
+		var from_unit := candidate.distance_squared_to(unit.global_position)
+		if distance > best + 0.00001 or (absf(distance - best) <= 0.00001 and from_unit >= travel):
+			continue
+		goal.point = candidate
+		if _available(unit, goal, plan) == &"":
+			best = distance
+			travel = from_unit
+			chosen = candidate
+	goal.point = chosen
+	if best < INF:
+		goal.problem = &""
+
+func _layout(hit: Dictionary, party: Array, step: Vector3, correct: bool) -> Dictionary:
+	# Move the whole formation inward at the boundary before resolving
+	# individual contacts. A far-away obstacle is never an edge fallback.
+	var centre: Vector3 = hit.position
+	if correct and party.size() > 1:
+		for i in party.size():
+			var p := centre + step * (i - (party.size() - 1) * 0.5)
+			centre += _floor_limit(party[i], hit, p) - p
+	var plan := {}
+	for i in party.size():
+		var unit = party[i]
+		var goal := Goal.new(centre + step * (i - (party.size() - 1) * 0.5), hit)
+		goal.problem = _available(unit, goal, plan)
+		if correct and goal.problem in [&"occupied", &"edge", &"surface"]:
+			_nearest(unit, goal, hit, plan)
+		plan[unit] = goal
+	return plan
+
 ## A stable party order keeps the same slots when selection order changes.
 ## Equal scores prefer the original layout. Never score by observer visibility.
 func arrange(hit: Dictionary, party: Array, spacing: float) -> Dictionary:
 	var best := {}
 	var most := -1
-	var axes := [Vector3.BACK]
+	var routed := not _solids.is_empty()
+	var first := formation_axis if routed and diagonal_group else Vector3.BACK
+	var axes := [first]
 	if rotate_group and party.size() > 1:
-		axes.append_array([Vector3.RIGHT, Vector3(1,0,1).normalized(), Vector3(-1,0,1).normalized()])
-	for axis: Vector3 in axes:
-		var plan := {}
-		var valid := 0
-		for i in party.size():
-			var unit = party[i]
-			var offset := axis * ((i - (party.size() - 1) * 0.5) * spacing)
-			var goal := Goal.new(hit.position + offset, hit)
-			goal.problem = check(unit, goal)
-			if goal.problem == &"":
-				for other in plan:
-					if plan[other].problem == &"" and goal.point.distance_to(plan[other].point) + 0.00001 < unit.footprint_radius + other.footprint_radius:
-						goal.problem = &"occupied"
-						break
-			if goal.problem == &"":
-				valid += 1
-			plan[unit] = goal
-		if valid > most:
-			best = plan
-			most = valid
-		if valid == party.size():
-			break
+		if routed:
+			for angle in [PI / 2, PI / 4, -PI / 4]:
+				axes.append(first.rotated(Vector3.UP, angle))
+		else:
+			axes.append_array([Vector3.RIGHT, Vector3(1,0,1).normalized(), Vector3(-1,0,1).normalized()])
+	if routed and snap and (party.size() == 1 or hit.has("face")):
+		# Keep both slots along the clicked face instead of deliberately
+		# putting one member behind the wall to obtain a centred pair.
+		best = _layout(hit, party, first * spacing, true)
+		if party.size() == 1 or best.values().all(func(g): return g.problem == &""):
+			return best
+	var cost := INF
+	for attempt in (2 if routed and snap else 1):
+		for axis: Vector3 in axes:
+			var plan := _layout(hit, party, axis * spacing, attempt == 1)
+			var valid := 0
+			var shift := 0.0
+			for i in party.size():
+				var goal: Goal = plan[party[i]]
+				if goal.problem == &"":
+					valid += 1
+					var offset := axis * ((i - (party.size() - 1) * 0.5) * spacing)
+					shift += goal.point.distance_squared_to(hit.position + offset)
+			if valid > most or (valid == most and shift < cost - 0.00001):
+				best = plan
+				most = valid
+				cost = shift
+			if valid == party.size() and attempt == 0:
+				return plan
 	return best
 
 static func reason(code: StringName) -> String:

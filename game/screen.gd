@@ -108,4 +108,4 @@ func _process(delta: float) -> void:
 		return
 	var speed: float = pan_speed / _view.zoom if scale_with_zoom else pan_speed
 	var travel := (_velocity if seconds <= 0.0 else (_velocity + previous) * 0.5) * speed * delta
-	_view.pan(Vector3(travel.x, 0, travel.y))
+	_view.pan(Vector3(travel.x, 0, travel.y).rotated(Vector3.UP, _view.rotation.y))

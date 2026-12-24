@@ -88,12 +88,12 @@ func _inspect() -> void:
 	for slot in _slots:
 		if slot.has_point(pointer):
 			return
-	var slots: bool = field.selected.size() > 1 and field.show_slots
+	var slots: bool = field.show_slots and (field.routed or field.selected.size() > 1)
 	var risk: bool = field.show_pointer and sentry.cone_visible and sentry.cone_opacity > 0
 	if not slots and not risk:
 		return
 	var view: Camera3D = field.view
-	var hit: Dictionary = view.surface_hit(view.ray_at(pointer, WalkSpace.FLOOR))
+	var hit: Dictionary = field.walk_hit(view.ray_at(pointer, WalkSpace.FLOOR))
 	if hit.is_empty():
 		return
 	var plan: Dictionary = field.plan_at(hit)
@@ -103,7 +103,7 @@ func _inspect() -> void:
 		var goal: WalkSpace.Goal = plan[member]
 		targets.append(goal.point)
 		_issues.append(WalkSpace.reason(goal.problem))
-		if slots:
+		if slots and (field.selected.size() > 1 or goal.point.distance_to(hit.position) > 0.001 or goal.problem != &""):
 			_markers.append([view.unproject_position(goal.point), member == field.actor, goal.problem != &""])
 		var delta: Vector3 = sentry.sight_basis.inverse() * (goal.point - sentry.global_position)
 		if Vector2(delta.x, delta.z).length() <= sentry.reach and absf(delta.x) * sentry._edge.x + delta.z * sentry._edge.y <= 0:
