@@ -3,7 +3,7 @@ extends Node3D
 ## The imported mesh looks along +Z, so the scene turns it around once.
 
 const Unit = preload("res://unit.gd")
-const STANCE_SECONDS := 0.35
+@export var stance_seconds := 0.35
 const REFERENCE_SPEED := {&"Walk": 1.4, &"Run": 2.56, &"SneakWalk": 1.28}
 const SNEAK := {&"Idle": &"SneakIdle", &"Walk": &"SneakWalk",
 	&"TurnL": &"SneakTurnL", &"TurnR": &"SneakTurnR"}
@@ -14,7 +14,7 @@ const SNEAK := {&"Idle": &"SneakIdle", &"Walk": &"SneakWalk",
 @onready var heading := actor.global_rotation.y
 var _feet: Dictionary[int, PackedVector3Array] = {}
 var _blend_left := 0.0
-var _rest_time := STANCE_SECONDS
+var _rest_time := INF
 
 func _ready() -> void:
 	_cache_feet()
@@ -62,12 +62,12 @@ func _ground_blend() -> float:
 ## Ease in and out of a stationary posture change. During travel, elapsed
 ## stride time must instead stay proportional to actual displacement.
 func _pose_delta(delta: float) -> float:
-	if _rest_time >= STANCE_SECONDS:
+	if _rest_time >= stance_seconds:
 		return delta
-	var before := smoothstep(0.0, STANCE_SECONDS, _rest_time)
+	var before := smoothstep(0.0, stance_seconds, _rest_time)
 	_rest_time += delta
-	var after := smoothstep(0.0, STANCE_SECONDS, _rest_time)
-	return (after - before) * STANCE_SECONDS + maxf(0.0, _rest_time - STANCE_SECONDS)
+	var after := smoothstep(0.0, stance_seconds, _rest_time)
+	return (after - before) * stance_seconds + maxf(0.0, _rest_time - stance_seconds)
 
 func _physics_process(delta: float) -> void:
 	var distance := actor.global_position.distance_to(last)
@@ -96,11 +96,11 @@ func _physics_process(delta: float) -> void:
 		# All stride loops start at right heel contact. Keep the planted side.
 		var phase := player.current_animation_position / player.current_animation_length
 		var blend := 0.11 if next in [&"Idle", &"SneakIdle"] else 0.095
-		_rest_time = STANCE_SECONDS
+		_rest_time = INF
 		if old.begins_with("Sneak") != actor.sneaking:
 			blend = 0.24
 			if old in [&"Idle", &"SneakIdle"] and next in [&"Idle", &"SneakIdle"]:
-				blend = STANCE_SECONDS
+				blend = stance_seconds
 				_rest_time = 0.0
 		elif old == &"Idle":
 			# Let the raised hand settle while the order starts. Use clip

@@ -4,8 +4,10 @@ const Marquee = preload("res://marquee.gd")
 const Unit = preload("res://unit.gd")
 const Camera = preload("res://camera.gd")
 const FLOOR := 1
-const DOUBLE_CLICK_MS := 350
-const DOUBLE_CLICK_PIXELS := 18.0
+@export var double_click_ms := 350
+@export var double_click_pixels := 18.0
+@export var double_click_metres := 0.75
+@export var allow_sprint := true
 
 @onready var actor: Unit = $Unit
 @onready var view: Camera = $View
@@ -92,11 +94,11 @@ func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: i
 	if hit.is_empty():
 		return
 	var point: Vector3 = hit.position
-	if previous and append == _last_append and at - _last_time <= DOUBLE_CLICK_MS \
-			and pixel.distance_to(_last_pixel) <= DOUBLE_CLICK_PIXELS:
+	if allow_sprint and previous and append == _last_append and at - _last_time <= double_click_ms \
+			and pixel.distance_to(_last_pixel) <= double_click_pixels:
 		var goal := actor.waypoint_at(actor.pending_count())
 		# A camera pan can put unrelated ground under the same pixel.
-		if goal.distance_to(point) <= 0.75 and actor.sprint_last_order(previous):
+		if goal.distance_to(point) <= double_click_metres and actor.sprint_last_order(previous):
 			$Destination.show_at(goal, true)
 			return
 	_last_move = actor.move_to(point, append)

@@ -2,16 +2,16 @@ extends RefCounted
 ## A turn in place is a pair of steps. The trailing foot stays planted
 ## until the leading foot lands. Angles are relative to the post's home
 ## direction. Only the visual turns, so the observation point never drifts.
-const STRIDE := PI / 4.0
-const PAIR_SECONDS := 0.44
-const FAST_RATE := deg_to_rad(175.)
-const TURN_THRESHOLD := PI / 7.0
+var stride_deg := 45.0
+var pair_seconds := 0.44
+var fast_rate_deg := 175.0
+var turn_threshold_deg := 180.0 / 7.0
 
 var yaw := 0.0
 var _start := 0.0
 var _turn := 0.0
 var _phase := 1.0
-var _seconds := PAIR_SECONDS
+var _seconds := pair_seconds
 var _rig: Skeleton3D
 var _hips: int
 var _left: Vector3i
@@ -31,17 +31,18 @@ func stepping() -> bool:
 	return _phase < 1.0
 
 func advance(goal: float, delta: float, returning: bool) -> void:
+	var stride := deg_to_rad(stride_deg)
 	if not stepping():
 		var gap := angle_difference(yaw, goal)
-		if absf(gap) < (0.0001 if returning else TURN_THRESHOLD):
+		if absf(gap) < (0.0001 if returning else deg_to_rad(turn_threshold_deg)):
 			return
 		_start = yaw
-		_turn = clampf(gap, -STRIDE, STRIDE)
+		_turn = clampf(gap, -stride, stride)
 		# When the gaze gets more than one stride ahead, catch up with
 		# quicker steps. Commit to that tempo until both soles are down.
-		_seconds = PAIR_SECONDS
-		if not returning and absf(gap)>STRIDE:
-			_seconds = maxf(STRIDE/FAST_RATE, PAIR_SECONDS*STRIDE/absf(gap))
+		_seconds = pair_seconds
+		if not returning and absf(gap)>stride:
+			_seconds = maxf(stride/deg_to_rad(fast_rate_deg), pair_seconds*stride/absf(gap))
 		_phase = 0.0
 	_phase = minf(_phase + delta / _seconds, 1.0)
 	yaw = wrapf(_start + _turn * smoothstep(0.0,1.0,_phase), -PI, PI)
@@ -51,7 +52,7 @@ func advance(goal: float, delta: float, returning: bool) -> void:
 	var second := _right if _turn>0.0 else _left
 	# Small weight shift onto whichever leg currently bears the load.
 	var weight := sin(TAU*_phase)
-	var amount := sqrt(absf(_turn)/STRIDE)
+	var amount := sqrt(absf(_turn)/stride)
 	var shift := Vector3(-signf(_turn)*weight*.018, -weight*weight*.025, 0) * amount
 	var root := _rig.get_bone_parent(_hips)
 	var local := _rig.get_bone_global_pose(root).basis.inverse() * shift

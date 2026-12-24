@@ -24,10 +24,33 @@ enum State { IDLE, ACQUIRING, DETECTED, DECAYING }
 @export_range(0.1, 20.0, 0.1, "suffix:s") var expansion_time := 3.0
 @export_range(0.1, 20.0, 0.1, "suffix:m/s") var decay_speed := 1.5
 
-## Equal-depth zones. Both shader and sensor use this exact boundary.
+@export_range(0.05, 0.95, 0.01) var near_ratio := 0.5:
+	set(value):
+		near_ratio = value
+		if is_node_ready():
+			_sync_sector()
+@export var sensing := true
+var cone_visible: bool:
+	get: return is_instance_valid(_cone) and _cone.visible
+	set(value):
+		if is_instance_valid(_cone):
+			_cone.visible = value
+var cone_opacity := 1.0:
+	set(value):
+		cone_opacity = value
+		if _material:
+			_material.set_shader_parameter("strength", value)
+@export var track_target := true
+@export var show_alert := true:
+	set(value):
+		show_alert = value
+		if is_node_ready():
+			_show_state(_displayed)
+
+## Both shader and sensor use this exact boundary.
 var near_reach: float:
 	get:
-		return reach * 0.5
+		return reach * near_ratio
 var expansion_speed: float:
 	get:
 		return reach / expansion_time
@@ -58,15 +81,18 @@ var _displayed := -1
 
 func _ready() -> void:
 	process_physics_priority = 1  # After both locomotion and the guard's pose.
-	if wall:
-		_shadow = WallShadow.new(global_position, wall)
-		if _material:
-			_material.set_shader_parameter("wall_planes", _shadow.planes)
-			_material.set_shader_parameter("has_wall", true)
+	refresh_wall()
 	_aim()
 	_previous_sight = sight_basis
 	_sync_sector()
 	_show_state(State.IDLE)
+
+func refresh_wall() -> void:
+	_shadow = WallShadow.new(global_position, wall) if wall and not wall.disabled else null
+	if _material:
+		if _shadow:
+			_material.set_shader_parameter("wall_planes", _shadow.planes)
+		_material.set_shader_parameter("has_wall", _shadow != null)
 
 ## Project the face onto the ground without swinging the body or moving
 ## the apex. At a vertical gaze keep the last defined horizontal bearing.
@@ -133,11 +159,13 @@ func contains(point: Vector3) -> bool:
 ## Crouching in the stripes breaks suspicion, but cannot hide a confirmed
 ## target. Leaving the finite sector always ends this exception.
 func _visible_touch(point: Vector3, facing: Basis, confirmed: bool) -> float:
+	if not sensing:
+		return INF
 	var touch := _touch(point, target.footprint_radius, facing)
 	return INF if not confirmed and target.sneaking and touch > near_reach + MARGIN else touch
 
 func _bearing() -> Vector3:
-	if not is_instance_valid(target) or state not in [State.ACQUIRING, State.DETECTED]:
+	if not track_target or not is_instance_valid(target) or state not in [State.ACQUIRING, State.DETECTED]:
 		return Vector3.ZERO
 	# Reject a lost target BEFORE steering, so someone behind the guard
 	# cannot pull the field of view around to reveal their own position.
@@ -202,7 +230,7 @@ func _show_state(next: State) -> void:
 	_displayed = next
 	var seen := next == State.DETECTED
 	_arrow.albedo_color = RED if seen else (EMBER if next == State.ACQUIRING else GOLD)
-	_alert.visible = seen or next == State.ACQUIRING
+	_alert.visible = show_alert and (seen or next == State.ACQUIRING)
 	_alert.text = "!" if seen else "?"
 	_alert.modulate = RED if seen else GOLD
 	if _material:
@@ -211,5 +239,5 @@ func _show_state(next: State) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(_cone) and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_V or event.physical_keycode == KEY_V:
-			_cone.visible = not _cone.visible
+			cone_visible = not cone_visible
 			get_viewport().set_input_as_handled()

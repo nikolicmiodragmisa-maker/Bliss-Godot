@@ -5,12 +5,20 @@ extends Camera3D
 ## Home restores the opening framing around the actor wherever he stopped.
 @export var focus: Node3D
 
-const ZOOM_STEP := 1.2
+@export var zoom_step := 1.2
 const MIN_ZOOM := 0.5
 const MAX_ZOOM := 2.0
 
 @onready var _home := global_position
-var _zoom := 1.0
+var zoom := 1.0:
+	set(value):
+		zoom = clampf(value, MIN_ZOOM, MAX_ZOOM)
+		if is_node_ready():
+			_fit_view()
+var right_inset := 0.0:
+	set(value):
+		right_inset = value
+		_fit_view()
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_view)
@@ -20,7 +28,9 @@ func _fit_view() -> void:
 	var pixels := get_viewport().get_visible_rect().size
 	if pixels.x > 0.0 and pixels.y > 0.0:
 		# KEEP_HEIGHT uses the vertical span. Expand it for narrow windows.
-		size = maxf(frame_size.y, frame_size.x * pixels.y / pixels.x) / _zoom
+		var width := maxf(1.0, pixels.x - right_inset)
+		size = maxf(frame_size.y, frame_size.x * pixels.y / width) / zoom
+		h_offset = size * right_inset * 0.5 / pixels.y
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
@@ -28,13 +38,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var anchor := _anchor(event.position)
 		var steps: float = event.factor if event.button_index == MOUSE_BUTTON_WHEEL_UP else -event.factor
-		_zoom = clampf(_zoom * pow(ZOOM_STEP, steps), MIN_ZOOM, MAX_ZOOM)
-		_fit_view()
+		zoom *= pow(zoom_step, steps)
 		global_position += anchor - _anchor(event.position)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_HOME:
 		global_position = _home + (focus.global_position if focus else Vector3.ZERO)
-		_zoom = 1.0
-		_fit_view()
+		zoom = 1.0
 	else:
 		return
 	get_viewport().set_input_as_handled()

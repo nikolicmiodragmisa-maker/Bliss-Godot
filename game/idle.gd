@@ -2,9 +2,10 @@ extends Node3D
 ## The watch owns aiming and steps. The sensor supplies a visible bearing
 ## or ZERO. Invisible targets never steer the pose, even while it relaxes.
 const Pivot = preload("res://pivot.gd")
-const HEAD_LIMIT := deg_to_rad(84.)
-const AIM_SPEED := deg_to_rad(165.)
-const LAST_LOOK := .48
+@export var head_limit_deg := 84.0
+@export var aim_deg_per_sec := 165.0
+@export var last_look := 0.48
+@export var scan_rate := 1.0
 const WEIGHTS := [.12, .22, .26, .40]
 
 @onready var _rig: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
@@ -13,7 +14,7 @@ const WEIGHTS := [.12, .22, .26, .40]
 @onready var _forward := _rig.get_bone_global_rest(_head).basis.inverse() * Vector3.BACK
 @onready var _chain := [_rig.find_bone("Spine"), _rig.find_bone("Chest"), _rig.find_bone("Neck"), _head]
 @onready var _player: AnimationPlayer = $AnimationPlayer
-@onready var _pivot := Pivot.new(_rig)
+@onready var pivot := Pivot.new(_rig)
 @onready var _home := rotation.y
 
 var _heading := 0.0
@@ -45,28 +46,29 @@ func watch(delta: float, bearing: Vector3) -> void:
 		return
 	var tracking := bearing != Vector3.ZERO
 	if tracking:
-		_linger = LAST_LOOK
+		_linger = last_look
 		if _player.current_animation == &"Idle":
 			_player.play(&"Focus", .30)
 	else:
 		_linger = maxf(0.,_linger-delta)
-	_player.advance(delta)
+	_player.advance(delta * scan_rate if _player.current_animation == &"Idle" else delta)
 	if _player.current_animation == &"Idle":
 		var face := _rig.get_bone_global_pose(_head).basis * _forward
 		_heading = atan2(face.x,face.z)
 	else:
 		var returning := _linger == 0.
 		var aim := atan2(-bearing.x,-bearing.z) if tracking else (0.0 if returning else _heading)
-		_pivot.advance(aim if tracking or returning else _pivot.yaw, delta, returning)
-		rotation.y = _home + _pivot.yaw
+		pivot.advance(aim if tracking or returning else pivot.yaw, delta, returning)
+		rotation.y = _home + pivot.yaw
 		# Solve in the torso's frame. At the angle wrap, keep the face on
 		# the same side as the stepping body rather than twisting through it.
-		var relative := angle_difference(_pivot.yaw, _heading)
-		var goal := angle_difference(_pivot.yaw, aim)
-		var turn := clampf(move_toward(relative,goal,AIM_SPEED*delta),-HEAD_LIMIT,HEAD_LIMIT)
-		_heading = _pivot.yaw + turn
+		var relative := angle_difference(pivot.yaw, _heading)
+		var goal := angle_difference(pivot.yaw, aim)
+		var limit := deg_to_rad(head_limit_deg)
+		var turn := clampf(move_toward(relative,goal,deg_to_rad(aim_deg_per_sec)*delta),-limit,limit)
+		_heading = pivot.yaw + turn
 		_look(turn)
-		if returning and not _pivot.stepping() and absf(_pivot.yaw)<.0001 and absf(turn)<.0001:
+		if returning and not pivot.stepping() and absf(pivot.yaw)<.0001 and absf(turn)<.0001:
 			_player.play(&"Idle", .30)
 	var spare := _previous
 	_previous = _current

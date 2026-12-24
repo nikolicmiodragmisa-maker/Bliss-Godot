@@ -28,6 +28,7 @@ size = Vector3(64, 0.5, 64)
 size = Vector3(64, 0.5, 64)
 
 [sub_resource type="CapsuleShape3D" id="Body"]
+resource_local_to_scene = true
 radius = 0.4
 height = 1.8
 

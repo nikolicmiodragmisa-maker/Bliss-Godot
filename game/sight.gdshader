@@ -7,6 +7,7 @@ uniform float front;
 uniform vec2 edge;
 uniform float margin;
 uniform bool detected;
+uniform float strength = 1.0;
 uniform bool has_wall = false;
 uniform vec3 wall_planes[4];
 uniform vec3 gold : source_color = vec3(1.0, 0.77, 0.40);
@@ -63,5 +64,5 @@ void fragment() {
 	if (detected) {
 		opacity = mix(0.45, 0.34 + 0.28 * hatch, far_zone);
 	}
-	ALPHA = coverage * mix(opacity, 0.97, max(edge_ink, lip));
+	ALPHA = strength * coverage * mix(opacity, 0.97, max(edge_ink, lip));
 }
