@@ -25,6 +25,9 @@ func run() -> void:
 	guard = panel.observer
 	panel.guard.scan_rate = 0
 	guard.track_target = false
+	# Isolate the projection silhouette for this solid-pixel comparison.
+	# planning_cone.gd checks the separate low-cover pattern with it on.
+	guard.show_low_cover = false
 	guard.near_ratio = 0.95
 	panel.height_m = 0
 	var shapes = panel.cover
@@ -44,6 +47,7 @@ func run() -> void:
 	shapes.rock_on = true
 	world.select_slot(3)
 	panel.height_m = 2.05
+	guard.show_low_cover = true
 	guard.near_ratio = 0.5
 	world.get_node("Exposure").pointer = camera.unproject_position(Vector3(6.2,0,-1.0))
 	await wait(60)

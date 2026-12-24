@@ -17,7 +17,11 @@ uniform vec2 slopes;
 uniform vec3 levels;
 uniform vec3 other_levels;
 uniform bool paired;
+uniform vec3 low_levels;
+uniform vec3 other_low_levels;
+uniform bool show_low_cover;
 uniform vec2 low;
+uniform vec2 limited;
 uniform float arc_spacing = 0.4;
 uniform float arc_width = 0.095;
 uniform float dot_pitch = 0.22;
@@ -91,12 +95,11 @@ float clearance(float target_y, float radius, float sides) {
 	return gap;
 }
 
-float exposure(vec3 body, float floor_y, float radius, float sides, float crouched) {
+float exposure(vec3 body, float floor_y, float radius, float sides) {
 	float head = clearance(floor_y + body.x, radius, sides);
 	float chest = clearance(floor_y + body.y, radius, sides);
 	float legs = clearance(floor_y + body.z, radius, sides);
-	float gap = max(head, max(chest, legs));
-	return min(gap, mix(reach, near_reach, crouched) - radius + margin);
+	return max(head, max(chest, legs));
 }
 
 void fragment() {
@@ -106,10 +109,20 @@ void fragment() {
 	float inset = min(reach - radius, side) + margin;
 	float floor_y = max(apex.y - 0.001, 0.0);
 	float sides = max(dot(wall_planes[0].xy, from_apex), dot(wall_planes[1].xy, from_apex));
-	float a = exposure(levels, floor_y, radius, sides, low.x);
-	float b = paired ? exposure(other_levels, floor_y, radius, sides, low.y) : a;
-	bool partial = partial_dots && min(a, b) < 0.0 && max(a, b) >= 0.0;
-	inset = min(inset, max(a, b));
+	// A sightline is a planning aid. Posture never shortens the painted
+	// reach. A real wall, crest, pillar or rock can still interrupt it.
+	float a = exposure(levels, floor_y, radius, sides);
+	float b = paired ? exposure(other_levels, floor_y, radius, sides) : a;
+	float standing = max(a, b);
+	bool near_field = radius <= near_reach + margin;
+	bool sample_low = (show_low_cover && near_field) || (paired && partial_dots && (low.x + low.y > 0.0));
+	float ca = sample_low ? exposure(low_levels, floor_y, radius, sides) : a;
+	float cb = (sample_low && paired) ? exposure(other_low_levels, floor_y, radius, sides) : ca;
+	bool risk_a = low.x > 0.5 ? (ca >= 0.0 && (near_field || limited.x < 0.5)) : a >= 0.0;
+	bool risk_b = low.y > 0.5 ? (cb >= 0.0 && (near_field || limited.y < 0.5)) : b >= 0.0;
+	bool partial = paired && partial_dots && (((a >= 0.0) != (b >= 0.0)) || (risk_a != risk_b));
+	bool cover_arcs = show_low_cover && near_field && max(ca, cb) < 0.0;
+	inset = min(inset, standing);
 	if (shelf.x > 0.0) {
 		float across = (apex.x + from_apex.x - shelf.y) * shelf.z;
 		inset = min(inset, floor_y > 0.01 ? across : -across);
@@ -123,7 +136,7 @@ void fragment() {
 	// Each complete pitch ends in a gap, even at a non-default range.
 	float radial_pixel = max(fwidth(radius), 0.00001);
 	float split = (radius - near_reach) / radial_pixel;
-	float far_zone = smoothstep(-0.5, 0.5, split);
+	float far_zone = cover_arcs ? 1.0 : smoothstep(-0.5, 0.5, split);
 	float span = reach - near_reach;
 	float count = max(1.0, floor(span / arc_spacing + 0.5));
 	float pitch = span / count;
@@ -150,9 +163,12 @@ void fragment() {
 	float point = length(fract(from_apex / dot_pitch + 0.5) - 0.5) * dot_pitch;
 	float soft = min(0.12 * dot_pitch, radial_pixel * 0.55);
 	float dots = 1.0 - smoothstep(0.22 * dot_pitch - soft, 0.22 * dot_pitch + soft, point);
-	float dotted_band = 1.0 - smoothstep(0.22 * dot_pitch - soft, 0.22 * dot_pitch + soft, abs(u) * dot_pitch);
+	float dotted_band = 1.0 - smoothstep(0.22 * dot_pitch - soft, 0.22 * dot_pitch + soft, length(vec2(u * dot_pitch, arc)));
 	if (partial) {
-		opacity = mix(0.07 + dots * 0.76, band * dotted_band * 0.95, far_zone);
+		// Bright beads identify mixed risk without cutting gaps into
+		// the underlying arcs or suppressing the acquisition front.
+		float marked = max(far_opacity, smoothstep(0.15, 0.90, band) * dotted_band * 0.99);
+		opacity = mix(max(0.07 + dots * 0.76, lip * 0.8), marked, far_zone);
 	}
 	vec3 ink = mix(fill, gold, rim * (1.0 - far_zone));
 	ALBEDO = detected ? red : mix(ink, highlight, lip);

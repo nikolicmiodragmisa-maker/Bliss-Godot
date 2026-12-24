@@ -51,7 +51,7 @@ func _physics_process(_dt: float) -> void:
 		queue_redraw()
 
 func _inspect() -> void:
-	if not field.show_pointer or not sentry.cone_visible or sentry.cone_opacity <= 0 or field._dragging:
+	if field.selected.is_empty() or not field.show_pointer or not sentry.cone_visible or sentry.cone_opacity <= 0 or field._dragging:
 		return
 	if pointer.x < 0 or get_viewport().gui_get_hovered_control():
 		return

@@ -40,7 +40,9 @@ func _ready() -> void:
 	slider(observer, "arc_width", "Debljina luka", 0.03, 0.25, 0.005, "%.3f m")
 	switch(observer, "partial_dots", "Tačke za deo grupe")
 	slider(observer, "dot_pitch", "Razmak tačaka", 0.1, 0.5, 0.01, "%.2f m")
-	switch(observer, "stable_preview", "Stabilne visine za prikaz")
+	switch(observer, "show_low_cover", "Lukovi iza niskog zaklona")
+	slider(observer, "neutral_height", "Visina bez selekcije", 0.8, 3.0, 0.001, "%.3f m")
+	switch(observer, "stable_preview", "Stabilne visine uz kursor")
 	switch(get_parent(), "show_pointer", "Izloženost uz kursor")
 
 	group("Družina")

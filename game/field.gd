@@ -131,7 +131,7 @@ func select_slot(slot: int) -> void:
 		_choose([partner] if slot == 2 else members)
 
 func preview_units() -> Array[Unit]:
-	return members if selected.is_empty() else selected
+	return selected
 
 func request_slot(slot: int) -> void:
 	_requests.append(select_slot.bind(slot))

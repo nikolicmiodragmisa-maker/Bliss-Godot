@@ -22,6 +22,11 @@ var arc_spacing := 0.40
 var arc_width := 0.095
 var partial_dots := true
 var stable_preview := true
+var show_low_cover := true
+var neutral_height := 1.734
+const HIGH_POSE := Vector3(1.614, 1.24, 0.48)
+const LOW_POSE := Vector3(1.335, 0.97, 0.36)
+const CROWN := 0.12
 var dot_pitch := 0.22
 @export var wall: CollisionShape3D
 @export_range(0.1, 32.0, 0.1, "suffix:m") var reach := 15.0:
@@ -164,12 +169,20 @@ func _update_height() -> void:
 	if _material and cone_visible and is_instance_valid(target):
 		_material.set_shader_parameter("eye_y", eye.y)
 		var selection := _field.preview_units()
-		var first := target if selection.is_empty() else selection[0]
-		var other := selection[1] if selection.size() > 1 else first
-		_material.set_shader_parameter("levels", preview_levels(first))
-		_material.set_shader_parameter("other_levels", preview_levels(other))
-		_material.set_shader_parameter("paired", other != first)
-		_material.set_shader_parameter("low", Vector2(float(_limited(first)), float(_limited(other))))
+		# A neutral observer view never borrows a team member's pose.
+		# The projection asks where standing up is risky, even while
+		# everyone is crouched. Only the dots need current posture.
+		var first: Unit = null if selection.is_empty() else selection[0]
+		var other: Unit = selection[1] if selection.size() > 1 else null
+		_material.set_shader_parameter("levels", reference_levels(first, false))
+		_material.set_shader_parameter("low_levels", reference_levels(first, true))
+		_material.set_shader_parameter("paired", other != null)
+		_material.set_shader_parameter("show_low_cover", show_low_cover)
+		if other:
+			_material.set_shader_parameter("other_levels", reference_levels(other, false))
+			_material.set_shader_parameter("other_low_levels", reference_levels(other, true))
+			_material.set_shader_parameter("low", Vector2(float(first.sneaking), float(other.sneaking)))
+			_material.set_shader_parameter("limited", Vector2(float(_limited(first)), float(_limited(other))))
 		_material.set_shader_parameter("arc_spacing", arc_spacing)
 		_material.set_shader_parameter("arc_width", arc_width)
 		_material.set_shader_parameter("dot_pitch", dot_pitch)
@@ -333,19 +346,22 @@ func _draw_segment(start: Vector3, end: Vector3, clear: bool) -> void:
 func _limited(member: Unit) -> bool:
 	return member.sneaking and not _confirmed.has(member)
 
+func reference_levels(member: Unit, crouched: bool) -> Vector3:
+	var pose := LOW_POSE if crouched else HIGH_POSE
+	if member == null:
+		pose.x += CROWN
+		return pose * (neutral_height / (HIGH_POSE.x + CROWN))
+	pose *= member.get_node("Kain").scale.y
+	pose.x += member.profile.crown_offset
+	return pose * member.profile.scale_y
+
 func preview_levels(member: Unit) -> Vector3:
 	if not stable_preview:
 		return member.profile.levels()
-	# Reference joint heights in the two resting clips. The actual check
-	# continues to sample the animated rig, including a leaning head.
-	var body := member.profile
-	var pose := Vector3(1.335, 0.97, 0.36) if member.sneaking else Vector3(1.614, 1.24, 0.48)
-	pose *= member.get_node("Kain").scale.y
-	pose.x += body.crown_offset
-	return pose * body.scale_y
+	return reference_levels(member, member.sneaking)
 
-## Position preview matches the projection, using upright samples at one
-## floor point. Never mutate the contact cache or fire detection signals.
+## The cursor estimates risk at the current stance. It may legitimately
+## say "Skriven" on a painted arc where standing would expose the unit.
 func preview_at(point: Vector3, member: Unit) -> bool:
 	var offset := sight_basis.inverse() * (point - global_position)
 	var distance := Vector2(offset.x, offset.z).length()
