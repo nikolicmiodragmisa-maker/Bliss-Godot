@@ -48,10 +48,14 @@ func _rebuild() -> void:
 		lip.position = Vector3(edge, height * 0.5, 0)
 		$Lip/Collision.shape.size.y = height + 3
 		stone.material_override.set_shader_parameter("edge_x", edge)
+	collider.force_update_transform()
+	lip.force_update_transform()
+	get_parent().navigation.changed()
 	for member in get_parent().members:
 		var y := height if side * (member.position.x - edge) > 0 else 0.0
 		if not is_equal_approx(member.position.y, y):
-			member.stop()
+			if member.active_order:
+				member._fail(&"surface")
 			$"../Destination".hide()
 			member.position.y = y
 			member.get_node("Kain").last = member.global_position

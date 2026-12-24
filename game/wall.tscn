@@ -26,6 +26,10 @@ shader = ExtResource("rock")
 resource_local_to_scene = true
 size = Vector3(0.56, 2.8, 2.5)
 
+[sub_resource type="BoxShape3D" id="WalkBase"]
+resource_local_to_scene = true
+size = Vector3(0.56, 0.65, 2.5)
+
 [sub_resource type="ShaderMaterial" id="Stone"]
 shader = ExtResource("stone")
 
@@ -37,7 +41,7 @@ size = Vector3(0.56, 2.8, 2.5)
 [node name="WallTrial" instance=ExtResource("open")]
 
 [node name="Unit" parent="." index="3"]
-collision_mask = 5
+collision_mask = 21
 
 [node name="Sentry" parent="." index="7" node_paths=PackedStringArray("wall")]
 wall = NodePath("../Wall/Collision")
@@ -52,6 +56,14 @@ shape = SubResource("Solid")
 
 [node name="Masonry" type="MeshInstance3D" parent="Wall"]
 mesh = SubResource("Wall")
+
+[node name="WalkBase" type="StaticBody3D" parent="Wall"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Wall/WalkBase"]
+shape = SubResource("WalkBase")
+disabled = true
 
 [node name="Ledge" type="StaticBody3D" parent="."]
 collision_layer = 9
@@ -68,7 +80,7 @@ material_override = SubResource("Rim")
 mesh = SubResource("Plateau")
 
 [node name="Lip" type="StaticBody3D" parent="Ledge"]
-collision_layer = 4
+collision_layer = 16
 collision_mask = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Ledge/Lip"]

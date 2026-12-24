@@ -1,5 +1,5 @@
 extends Node2D
-## The cursor asks a hypothetical question on the actual clicked floor.
+## Use the same floor, slot order and clearance checks as right-click.
 ## Neither hovering nor changing selection gives an order to the sentry.
 const INK := Color("0d171eec")
 const GOLD := Color("f5ca86")
@@ -7,6 +7,8 @@ const JADE := Color("85efbe")
 const BLUE := Color("91cfff")
 const PALE := Color("ecedef")
 const DIM := Color("a1b0bb")
+const WalkSpace = preload("res://walk_space.gd")
+const REJECTED := Color("ffac8c")
 @onready var field = get_parent()
 @onready var sentry = $"../Sentry"
 @onready var font := ThemeDB.fallback_font
@@ -16,11 +18,24 @@ var _pixel := Vector2(-1, -1)
 var _slots: Array[Rect2] = []
 var _pressed := -1
 var _paint := []
+var targets: Array[Vector3] = []
+var _markers := []
+var _issues: Array[String] = []
+var _notifications := {}
+var _lines: Array[String] = []
 
 func _ready() -> void:
 	process_physics_priority = 2
 	get_window().mouse_exited.connect(_leave)
 	get_window().focus_exited.connect(_leave)
+
+func watch(unit) -> void:
+	unit.order_ended.connect(_report.bind(unit))
+
+func _report(_id: int, code: StringName, unit) -> void:
+	var reason := WalkSpace.reason(code)
+	if field.show_failures and not reason.is_empty():
+		_notifications[unit] = [reason, Time.get_ticks_msec() + 1000 * field.failure_seconds]
 
 func _leave() -> void:
 	pointer = Vector2(-1, -1)
@@ -48,31 +63,54 @@ func _input(event: InputEvent) -> void:
 
 func _physics_process(_dt: float) -> void:
 	result.clear()
+	targets.clear()
+	_markers = []
+	_issues = []
+	_lines = []
+	for unit in _notifications.keys():
+		var note: Array = _notifications[unit]
+		if not field.show_failures or not unit.blocked or unit not in field.members or Time.get_ticks_msec() > note[1]:
+			_notifications.erase(unit)
+		else:
+			_lines.append(("Kain" if unit == field.actor else "Saputnik") + "  ·  " + note[0])
 	_inspect()
 	var paint := [field.show_party, field.actor in field.selected, field.partner in field.selected,
-		get_viewport_rect().size, field.view.right_inset, _pixel, result.duplicate()]
+		get_viewport_rect().size, field.view.right_inset, _pixel, result.duplicate(), _markers, _issues, _lines, field.selected.duplicate()]
 	if paint != _paint:
 		_paint = paint
 		queue_redraw()
 
 func _inspect() -> void:
-	if field.selected.is_empty() or not field.show_pointer or not sentry.cone_visible or sentry.cone_opacity <= 0 or field._dragging:
+	if field.selected.is_empty() or field._dragging:
 		return
 	if pointer.x < 0 or get_viewport().gui_get_hovered_control():
 		return
 	for slot in _slots:
 		if slot.has_point(pointer):
 			return
+	var slots: bool = field.selected.size() > 1 and field.show_slots
+	var risk: bool = field.show_pointer and sentry.cone_visible and sentry.cone_opacity > 0
+	if not slots and not risk:
+		return
 	var view: Camera3D = field.view
-	var hit: Dictionary = view.surface_hit(view.ray_at(pointer, 1 | 4 | 8))
-	if hit.is_empty() or (hit.collider.collision_layer & 1) == 0:
+	var hit: Dictionary = view.surface_hit(view.ray_at(pointer, WalkSpace.FLOOR))
+	if hit.is_empty():
 		return
-	var delta: Vector3 = sentry.sight_basis.inverse() * (hit.position - sentry.global_position)
-	if Vector2(delta.x, delta.z).length() > sentry.reach or absf(delta.x) * sentry._edge.x + delta.z * sentry._edge.y > 0:
-		return
+	var plan: Dictionary = field.plan_at(hit)
+	var inside := false
 	_pixel = pointer
 	for member in field.preview_units():
-		result.append(sentry.preview_at(hit.position, member))
+		var goal: WalkSpace.Goal = plan[member]
+		targets.append(goal.point)
+		_issues.append(WalkSpace.reason(goal.problem))
+		if slots:
+			_markers.append([view.unproject_position(goal.point), member == field.actor, goal.problem != &""])
+		var delta: Vector3 = sentry.sight_basis.inverse() * (goal.point - sentry.global_position)
+		if Vector2(delta.x, delta.z).length() <= sentry.reach and absf(delta.x) * sentry._edge.x + delta.z * sentry._edge.y <= 0:
+			inside = true
+	if risk and inside:
+		for member in field.preview_units():
+			result.append(plan[member].problem == &"" and sentry.preview_at(plan[member].point, member))
 
 func _plate(rect: Rect2, colour: Color, border := Color.TRANSPARENT) -> void:
 	var style := StyleBoxFlat.new()
@@ -118,6 +156,18 @@ func _draw() -> void:
 	var bounds := get_viewport_rect().size
 	bounds.x -= field.view.right_inset
 	_slots.clear()
+	for i in _lines.size():
+		var w := minf(208, bounds.x - 12)
+		var pos := Vector2(0.5 * (bounds.x - w), 56 + i * 32)
+		_plate(Rect2(pos, Vector2(w, 28)), INK, Color("775342"))
+		_text(pos + Vector2(12,19), _lines[i], REJECTED)
+	for marker in _markers:
+		var p: Vector2 = marker[0]
+		var ink := REJECTED if marker[2] else (JADE if marker[1] else BLUE)
+		draw_circle(p, 11, INK)
+		draw_circle(p, 10, ink, false, 1.5, true)
+		var glyph := "×" if marker[2] else ("K" if marker[1] else "S")
+		_text(p + Vector2(-4.5,4.5), glyph, ink, 12)
 	if field.show_party and bounds.x >= 362:
 		var y := bounds.y - 50
 		var x := 14.0
@@ -133,10 +183,13 @@ func _draw() -> void:
 			x += extent + 5
 	if result.is_empty() or result.size() != field.preview_units().size():
 		return
-	var size_px := Vector2(207, 10 + 29 * result.size())
-	var p := _pixel + Vector2(19,19)
+	var size_px := Vector2(236, 10 + 29 * result.size())
+	var margin := 19.0
+	for marker in _markers:
+		margin = maxf(margin, absf(marker[0].x - _pixel.x) + 16.0)
+	var p := _pixel + Vector2(margin,19)
 	if p.x + size_px.x > bounds.x - 4:
-		p.x = _pixel.x - size_px.x - 9
+		p.x = _pixel.x - size_px.x - margin
 	if p.y + size_px.y > bounds.y - 58:
 		p.y = _pixel.y - size_px.y - 10
 	p = p.clamp(Vector2(4,4), (bounds - size_px - Vector2(4,4)).max(Vector2(4,4)))
@@ -148,5 +201,8 @@ func _draw() -> void:
 		var pos := p + Vector2(18, 19 + i * 29)
 		_bust(pos, tall)
 		_text(pos + Vector2(18,5), "Saputnik" if tall else "Kain", PALE)
-		_eye(pos + Vector2(98,0), result[i])
-		_text(pos + Vector2(115,5), "Izložen" if result[i] else "Skriven", GOLD if result[i] else JADE)
+		if _issues[i].is_empty():
+			_eye(pos + Vector2(98,0), result[i])
+			_text(pos + Vector2(115,5), "Izložen" if result[i] else "Skriven", GOLD if result[i] else JADE)
+		else:
+			_text(pos + Vector2(96,5), "×  " + _issues[i], REJECTED)

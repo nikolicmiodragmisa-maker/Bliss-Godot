@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const SightBody = preload("res://sight_body.gd")
+const WalkSpace = preload("res://walk_space.gd")
 @onready var model: Node3D = $Kain
 @onready var profile := SightBody.new(self, $Kain.rig)
 
@@ -10,11 +11,11 @@ signal order_ended(id: int, reason: StringName)
 const ARRIVAL_EPSILON := 0.00001
 
 class Waypoint:
-	var point: Vector3
+	var goal: WalkSpace.Goal
 	var sprint := false
 
-	func _init(goal: Vector3) -> void:
-		point = goal
+	func _init(target: WalkSpace.Goal) -> void:
+		goal = target
 
 ## Metres per second. This is a control value for the flat-ground trials.
 @export var speed := 2.56
@@ -25,6 +26,18 @@ class Waypoint:
 
 var active_order := 0
 var blocked := false
+var navigation := WalkSpace.new()
+var support: WalkSpace.Goal
+var goal: WalkSpace.Goal
+var failure: StringName
+var can_walk := true:
+	set(value):
+		can_walk = value
+		_checked = -1
+var _checked := -1
+var _corners := PackedVector3Array()
+var _corner := 0
+var _leg_end: Vector3
 ## Sprint belongs to one order. Crouching cancels the active sprint.
 var sprinting := false
 var sneaking := false:
@@ -32,9 +45,28 @@ var sneaking := false:
 		sneaking = value
 		if value:
 			sprinting = false
+		if is_node_ready():
+			_fit_body()
 var destination := Vector3.ZERO
 ## Physical footprint, independent of selection art and animation.
-@onready var footprint_radius: float = $Collision.shape.radius
+@onready var body: CollisionShape3D = $Collision
+@onready var standing_height: float = body.shape.height
+var low_ratio := 0.65
+var footprint_radius: float:
+	get: return body.shape.radius
+
+func resize_body(radius: float, height: float, ratio: float) -> void:
+	standing_height = height
+	low_ratio = ratio
+	body.shape.radius = radius
+	_fit_body()
+
+func _fit_body() -> void:
+	var height := standing_height * (low_ratio if sneaking else 1.0)
+	body.shape.height = maxf(height, 2.0 * footprint_radius)
+	body.position.y = body.shape.height * 0.5
+	_checked = -1
+
 var _sequence := 0
 var _queue: Array[Waypoint] = []
 var _head := 0
@@ -49,18 +81,26 @@ func set_selected(active: bool) -> void:
 func pending_count() -> int:
 	return _queue.size() - _head
 
-## Read-only view of the current leg followed by pending legs.
+## Read-only view of the current order followed by pending orders.
 func waypoint_at(index: int) -> Vector3:
-	return destination if index == 0 else _queue[_head + index - 1].point
+	return destination if index == 0 else _queue[_head + index - 1].goal.point
 
 func move_to(point: Vector3, append := false) -> int:
+	# Compatibility for scripted orders on the current walking surface.
+	var origin := navigation.support(self)
+	var target := WalkSpace.Goal.new(point, {})
+	target.surface_id = origin.surface_id
+	target.shape = origin.shape
+	return move_on(target, append)
+
+func move_on(target: WalkSpace.Goal, append := false) -> int:
 	_sequence += 1
 	var id := _sequence
 	if append and active_order:
-		_queue.append(Waypoint.new(point))
+		_queue.append(Waypoint.new(target))
 		return id
 	var previous := active_order
-	_begin(id, point, false)
+	_begin(id, target, false)
 	_cancel(previous, &"replaced")
 	return id
 
@@ -72,30 +112,59 @@ func sprint_last_order(id: int) -> bool:
 	if pending_count():
 		_queue.back().sprint = true
 	else:
-		sneaking = false
 		sprinting = true
+		_checked = -1
 	return true
 
-func _begin(id: int, point: Vector3, sprint: bool) -> void:
+func _begin(id: int, target: WalkSpace.Goal, sprint: bool) -> void:
 	active_order = id
+	goal = target
+	blocked = false
+	failure = &""
+	_checked = -1
 	sprinting = sprint
-	if sprint:
-		sneaking = false
-	destination = point
+	destination = goal.point
+	replace_path(id, PackedVector3Array())
+
+## Only internal corners, never Shift orders or a second destination.
+func replace_path(id: int, corners: PackedVector3Array) -> bool:
+	if not id or active_order != id:
+		return false
+	for p in corners:
+		if not p.is_finite() or absf(p.y - global_position.y) > WalkSpace.LEVEL_EPS:
+			return false
+	_corners = corners.duplicate()
+	_corner = 0
+	_start_leg()
+	return true
+
+func _start_leg() -> void:
+	_leg_end = _corners[_corner] if _corner < _corners.size() else destination
 	_origin = global_position
 	_travelled = 0.0
-	var direction := destination - _origin
+	var direction := _leg_end - _origin
 	direction.y = 0
 	_turning = direction.length() > ARRIVAL_EPSILON
 	if _turning:
 		_heading = atan2(-direction.x, -direction.z)
 
 func stop() -> void:
+	blocked = false
+	failure = &""
+	_end(&"stopped")
+
+func _fail(reason: StringName) -> void:
+	blocked = true
+	failure = reason
+	_end(reason)
+
+func _end(reason: StringName) -> void:
 	var previous := active_order
 	active_order = 0
 	sprinting = false
 	_turning = false
-	_cancel(previous, &"stopped")
+	_corners.clear()
+	_cancel(previous, reason)
 
 func _cancel(previous: int, reason: StringName) -> void:
 	if not previous:
@@ -105,11 +174,16 @@ func _cancel(previous: int, reason: StringName) -> void:
 	_queue.clear()
 	_head = 0
 	for id in range(previous, last + 1):
-		order_ended.emit(id, reason)
+		order_ended.emit(id, reason if id == previous or reason in [&"stopped", &"replaced"] else &"cancelled")
 
 func _arrive(id: int) -> void:
 	if not id or id != active_order:
 		return
+	if _corner < _corners.size():
+		_corner += 1
+		_start_leg()
+		return
+	support = goal
 	active_order = 0
 	sprinting = false
 	if pending_count():
@@ -119,7 +193,7 @@ func _arrive(id: int) -> void:
 		if _head >= pending_count():
 			_queue = _queue.slice(_head)
 			_head = 0
-		_begin(id + 1, next.point, next.sprint)
+		_begin(id + 1, next.goal, next.sprint)
 	order_ended.emit(id, &"arrived")
 
 func _turn(delta: float) -> float:
@@ -134,8 +208,12 @@ func _turn(delta: float) -> float:
 	return maxf(0.0, cos(error))
 
 func _physics_process(delta: float) -> void:
-	blocked = false
+	if _checked != navigation.revision and navigation.settling():
+		return
 	if not active_order:
+		if _checked != navigation.revision:
+			support = navigation.support(self)
+			_checked = navigation.revision
 		if _turning:
 			_turn(delta)
 		return
@@ -146,7 +224,24 @@ func _physics_process(delta: float) -> void:
 	var time_left := delta
 	var turn_time := delta
 	while active_order and active_order <= last_order:
-		var target := Vector3(destination.x, _origin.y, destination.z)
+		if _checked != navigation.revision:
+			support = navigation.support(self)
+			# Validate a sprint with the standing capsule. A refused order
+			# must not reveal a crouched unit, even on a queued double click.
+			var rising := sprinting and sneaking
+			if rising:
+				sneaking = false
+			var problem := navigation.check(self, goal)
+			if problem == &"" and not support.same_surface(goal):
+				problem = &"surface"
+			if problem != &"":
+				if rising:
+					sneaking = true
+				_fail(problem)
+				return
+			_checked = navigation.revision
+		# Only after confirming the same level, remove ray rounding noise.
+		var target := Vector3(_leg_end.x, _origin.y, _leg_end.z)
 		var length := _origin.distance_to(target)
 		if length <= ARRIVAL_EPSILON:
 			_arrive(active_order)
@@ -167,10 +262,7 @@ func _physics_process(delta: float) -> void:
 		_travelled += pace * time_left
 		var proposed := _origin.move_toward(target, _travelled)
 		if move_and_collide(proposed - global_position):
-			blocked = true
-			# Never bank time spent pushing against an obstacle.
-			_origin = global_position
-			_travelled = 0.0
+			_fail(&"blocked")
 			return
 		if global_position.distance_to(target) > ARRIVAL_EPSILON:
 			return

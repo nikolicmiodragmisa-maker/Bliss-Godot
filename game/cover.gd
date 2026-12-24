@@ -159,6 +159,8 @@ func _edit(k: int, enabled: bool, centre: Vector3, height: float, width: float) 
 		node.get_node("Stone").mesh = st.commit()
 		node.get_node("Solid").shape.points = points
 		node.set_meta("planes", planes)
+	node.force_update_transform()
+	field.navigation.changed()
 	_upload()
 
 func _upload() -> void:

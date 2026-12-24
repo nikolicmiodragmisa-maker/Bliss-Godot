@@ -1,7 +1,6 @@
 extends "res://tuning_ui.gd"
 ## Tuning for the single-observer wall trial. All changes are scene-local.
 @onready var unit = $"../Unit"
-@onready var body: CollisionShape3D = $"../Unit/Collision"
 @onready var observer = $"../Sentry"
 @onready var guard = $"../Sentry/Guard"
 @onready var camera = $"../View"
@@ -10,6 +9,7 @@ extends "res://tuning_ui.gd"
 @onready var cover = $"../Cover"
 @onready var ledge = $"../Ledge"
 @onready var solid: CollisionShape3D = $"../Wall/Collision"
+@onready var walk_base: CollisionShape3D = $"../Wall/WalkBase/Collision"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
 @onready var _height: float = masonry.mesh.size.y
 @onready var _enabled := not solid.disabled
@@ -53,6 +53,17 @@ func _ready() -> void:
 	slider(get_parent(), "partner_size", "Visina saputnika", 80, 160, 1, "%.0f %%", 100.0)
 	switch(get_parent(), "partner_low", "Saputnik u čučnju")
 	slider(get_parent(), "spacing", "Razmak u grupi", 1.3, 3, 0.05, "%.2f m")
+
+	group("Navigacija")
+	switch(get_parent(), "show_slots", "Mesta članova grupe")
+	switch(get_parent().navigation, "rotate_group", "Okreni raspored uz prepreku")
+	switch(get_parent(), "show_failures", "Prikaži razlog prekida")
+	slider(get_parent(), "failure_seconds", "Trajanje poruke", 0.5, 5, 0.1, "%.1f s")
+	switch(unit, "can_walk", "Kain može da hoda")
+	switch(get_parent(), "partner_walk", "Saputnik može da hoda")
+	slider(self, "body_height", "Kain · visina tela", 1.3, 3.0, 0.01, "%.2f m")
+	slider(get_parent(), "partner_radius", "Saputnik · poluprečnik", 0.2, 0.65, 0.01, "%.2f m")
+	slider(get_parent(), "low_ratio", "Visina tela u čučnju", 40, 100, 1, "%.0f %%", 100.0)
 
 	group("Jedinice  ·  Kain")
 	switch(unit, "sneaking", "Čučanj   ·   Space")
@@ -189,16 +200,29 @@ func restore_defaults() -> void:
 	wall_on = true
 	_refresh()
 
+var body_height: float:
+	get: return unit.standing_height
+	set(value): unit.resize_body(radius_m, value, get_parent().low_ratio)
+
+func radius_fits(member, value: float) -> bool:
+	if not get_parent().navigation.fits_box($"../Ground/Collision", member.global_position, value):
+		notice("Pomeri lika dalje od kraja mape.")
+		return false
+	if ledge.height > 0.0 and absf(member.position.x - ledge.edge) < value + 0.02:
+		notice("Pomeri lika dalje od ivice.")
+		return false
+	var distance: Vector3 = (wall.position - member.position).abs() - solid.shape.size * 0.5
+	if cover.overlaps(member.position, value) or (not solid.disabled and Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < value - 0.001):
+		notice("Pomeri lika dalje od prepreke.")
+		return false
+	return true
+
 var radius_m: float:
 	get: return unit.footprint_radius
 	set(value):
-		if ledge.height > 0.0 and not ledge.safe_edge(ledge.edge, value):
+		if not radius_fits(unit, value):
 			return
-		if cover.overlaps(unit.position, value) or (not solid.disabled and _overlaps(wall.position, solid.shape.size, value)):
-			notice("Pomeri lika dalje od prepreke.")
-			return
-		body.shape.radius = value
-		unit.footprint_radius = body.shape.radius
+		unit.resize_body(value, body_height, get_parent().low_ratio)
 		_resize_disk()
 
 var ring_size: float:
@@ -239,6 +263,12 @@ var wall_on: bool:
 
 func _apply_wall() -> void:
 	solid.disabled = not _enabled or _height == 0.0
+	walk_base.disabled = solid.disabled or _height >= 0.65
+	# A physics-frame edit can be followed by a query in this same tick.
+	wall.force_update_transform()
+	walk_base.get_parent().force_update_transform()
+	walk_base.force_update_transform()
+	get_parent().navigation.changed()
 	wall.visible = not solid.disabled
 	observer.refresh_wall(_height)
 
@@ -272,14 +302,14 @@ func _resize_wall(size: Vector3, center: Vector3) -> void:
 		return
 	_height = size.y
 	# At zero disable the wall entirely, never create a degenerate box.
-	# Nonzero walls still block on the floor plane. Keep the collision
-	# face tall enough for the widest capsule's rounded base.
+	# Keep the actual solid at its visible height. Layer 16 only prevents
+	# walking through a low wall under the capsule's rounded base.
 	size.y = maxf(_height, 0.05)
 	center.y = size.y * 0.5
 	wall.position = center
 	masonry.mesh.size = size
-	size.y = maxf(size.y, 0.65)
 	solid.shape.size = size
-	solid.position.y = size.y * 0.5 - center.y
+	walk_base.shape.size = Vector3(size.x, 0.65, size.z)
+	walk_base.position.y = 0.325 - center.y
 	wall.reset_physics_interpolation()
 	_apply_wall()

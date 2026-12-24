@@ -3,7 +3,29 @@ extends Node3D
 const Marquee = preload("res://marquee.gd")
 const Unit = preload("res://unit.gd")
 const Camera = preload("res://camera.gd")
-const FLOOR := 1
+const WalkSpace = preload("res://walk_space.gd")
+const FLOOR := WalkSpace.FLOOR
+var navigation := WalkSpace.new()
+var show_slots := true
+var show_failures := true
+var failure_seconds := 1.6
+var low_ratio := 0.65:
+	set(value):
+		low_ratio = value
+		for member in members:
+			member.resize_body(member.footprint_radius, member.standing_height, value)
+var partner_walk := true:
+	set(value):
+		partner_walk = value
+		if partner:
+			partner.can_walk = value
+var partner_radius := 0.4:
+	set(value):
+		if partner_on and has_node("Parameters") and not $Parameters.radius_fits(partner, value):
+			return
+		partner_radius = value
+		if partner:
+			partner.resize_body(value, 1.8 * partner_size, low_ratio)
 @export var double_click_ms := 350
 @export var double_click_pixels := 18.0
 @export var double_click_metres := 0.75
@@ -32,8 +54,7 @@ var partner_size := 1.38:
 		if partner:
 			partner.model.scale = Vector3.ONE * value
 			partner.profile.crown_offset = 0.12 * value
-			partner.get_node("Collision").shape.height = 1.8 * value
-			partner.get_node("Collision").position.y = 0.9 * value
+			partner.resize_body(partner_radius, 1.8 * value, low_ratio)
 var partner_on := false:
 	set(value):
 		if value == partner_on:
@@ -67,6 +88,9 @@ var _last_pixel: Vector2
 var _last_append := false
 
 func _ready() -> void:
+	actor.navigation = navigation
+	if has_node("Exposure"):
+		$Exposure.watch(actor)
 	members.append(actor)
 	_pick.register(actor, $Unit/Kain.find_children("*", "MeshInstance3D", true, false))
 	_select(true)
@@ -76,10 +100,12 @@ func _add_partner() -> void:
 	if not partner:
 		partner = HERO.instantiate()
 		partner.name = "Companion"
+		partner.navigation = navigation
+		if has_node("Exposure"):
+			$Exposure.watch(partner)
 		partner.collision_mask = actor.collision_mask
 		partner.position = Vector3(0, 0, 2.1)
 		add_child(partner)
-		partner_size = partner_size
 		var ring := StandardMaterial3D.new()
 		ring.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		ring.albedo_color = Color("7ccfff")
@@ -100,6 +126,8 @@ func _add_partner() -> void:
 		partner.position.y = $Ledge.height
 	partner.get_node("Kain").last = partner.global_position
 	partner.sneaking = false
+	partner.can_walk = partner_walk
+	partner_size = partner_size
 	partner.process_mode = Node.PROCESS_MODE_INHERIT
 	partner.get_node("Collision").disabled = false
 	partner.show()
@@ -201,6 +229,13 @@ func _physics_process(_delta: float) -> void:
 		partner.sprint_speed_ratio = actor.sprint_speed_ratio
 		partner.turn_half_life = actor.turn_half_life
 
+func plan_at(hit: Dictionary) -> Dictionary:
+	var party := []
+	for unit in members:
+		if unit in selected:
+			party.append(unit)
+	return navigation.arrange(hit, party, spacing)
+
 func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: int) -> void:
 	var previous := _last_move
 	_last_move = 0
@@ -221,11 +256,9 @@ func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: i
 				$Destination.show_at(_last_point, true)
 				return
 	_moves.clear()
+	var plan := plan_at(hit)
 	for unit in selected:
-		var offset := Vector3.ZERO
-		if selected.size() > 1:
-			offset.z = spacing * (-0.5 if unit == actor else 0.5)
-		_last_move = unit.move_to(point + offset, append)
+		_last_move = unit.move_on(plan[unit], append)
 		_moves[unit] = _last_move
 		if unit == actor:
 			$Pennants.track(append)
