@@ -9,7 +9,7 @@ const VELLUM := Color("fff0cb")
 const WINE := Color("6f2033f2")
 const ASH := Color("361f2eee")
 
-@onready var actor: Unit = $"../Unit"
+var actor: Unit
 @onready var view: Camera3D = $"../View"
 var _type := SystemFont.new()
 var _route := false
@@ -18,6 +18,8 @@ var _zoom := 0.0
 var _inset := 0.0
 
 func _ready() -> void:
+	if not actor:
+		actor = $"../Unit"
 	_type.font_names = PackedStringArray(["Georgia", "Liberation Serif", "DejaVu Serif"])
 	_type.font_weight = 600
 	actor.order_ended.connect(_ended)

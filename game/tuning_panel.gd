@@ -7,6 +7,7 @@ extends "res://tuning_ui.gd"
 @onready var camera = $"../View"
 @onready var screen = $"../View/Screen"
 @onready var wall: StaticBody3D = $"../Wall"
+@onready var cover = $"../Cover"
 @onready var ledge = $"../Ledge"
 @onready var solid: CollisionShape3D = $"../Wall/Collision"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
@@ -33,6 +34,21 @@ func _ready() -> void:
 	switch(observer, "cone_visible", "Prikaz konusa   ·   V")
 	slider(observer, "cone_opacity", "Jačina prikaza", 0, 100, 1, "%.0f %%", 100.0)
 	switch(observer, "show_alert", "Oznake  ?  i  !")
+
+	group("Lukovi i izloženost")
+	slider(observer, "arc_spacing", "Razmak lukova", 0.2, 1.2, 0.01, "%.2f m")
+	slider(observer, "arc_width", "Debljina luka", 0.03, 0.25, 0.005, "%.3f m")
+	switch(observer, "partial_dots", "Tačke za deo grupe")
+	slider(observer, "dot_pitch", "Razmak tačaka", 0.1, 0.5, 0.01, "%.2f m")
+	switch(observer, "stable_preview", "Stabilne visine za prikaz")
+	switch(get_parent(), "show_pointer", "Izloženost uz kursor")
+
+	group("Družina")
+	switch(get_parent(), "show_party", "Prikaži izbor   ·   1 / 2 / 3")
+	switch(get_parent(), "partner_on", "Visoki saputnik")
+	slider(get_parent(), "partner_size", "Visina saputnika", 80, 160, 1, "%.0f %%", 100.0)
+	switch(get_parent(), "partner_low", "Saputnik u čučnju")
+	slider(get_parent(), "spacing", "Razmak u grupi", 1.3, 3, 0.05, "%.2f m")
 
 	group("Jedinice  ·  Kain")
 	switch(unit, "sneaking", "Čučanj   ·   Space")
@@ -63,8 +79,20 @@ func _ready() -> void:
 	slider(self, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
 	slider(self, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
 	slider(self, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
-	slider(self, "wall_x", "Položaj X", 3, 13, 0.05, "%.2f m")
+	slider(self, "wall_x", "Položaj X", 3, 14.5, 0.05, "%.2f m")
 	slider(self, "wall_z", "Položaj Z", -5, 5, 0.05, "%.2f m")
+
+	group("Stub i stena")
+	switch(cover, "column_on", "Stub")
+	slider(cover, "column_x", "Stub · X", 3, 14, 0.05, "%.2f m")
+	slider(cover, "column_z", "Stub · Z", -6, 6, 0.05, "%.2f m")
+	slider(cover, "column_height", "Visina stuba", 0.3, 6, 0.05, "%.2f m")
+	slider(cover, "column_radius", "Poluprečnik stuba", 0.2, 1.2, 0.01, "%.2f m")
+	switch(cover, "rock_on", "Stena")
+	slider(cover, "rock_x", "Stena · X", 3, 13, 0.05, "%.2f m")
+	slider(cover, "rock_z", "Stena · Z", -6, 6, 0.05, "%.2f m")
+	slider(cover, "rock_height", "Visina stene", 0.3, 6, 0.05, "%.2f m")
+	slider(cover, "rock_radius", "Veličina osnove", 0.4, 2, 0.01, "%.2f m")
 
 	group("Visina i pogled")
 	switch(observer, "draw_rays", "Prikaži zrake do tela")
@@ -139,6 +167,9 @@ func restore_defaults() -> void:
 	# Restore the whole box before checking whether it can be enabled.
 	# Never move the actor to resolve an overlap.
 	wall_on = false
+	cover.column_on = false
+	cover.rock_on = false
+	get_parent().partner_on = false
 	ledge.height = 0.0
 	for e in entries:
 		if e.key != "wall_on":
@@ -151,8 +182,8 @@ var radius_m: float:
 	set(value):
 		if ledge.height > 0.0 and not ledge.safe_edge(ledge.edge, value):
 			return
-		if not solid.disabled and _overlaps(wall.position, solid.shape.size, value):
-			notice("Pomeri Kaina dalje od zida.")
+		if cover.overlaps(unit.position, value) or (not solid.disabled and _overlaps(wall.position, solid.shape.size, value)):
+			notice("Pomeri lika dalje od prepreke.")
 			return
 		body.shape.radius = value
 		unit.footprint_radius = body.shape.radius
@@ -189,7 +220,7 @@ var wall_on: bool:
 	get: return _enabled
 	set(value):
 		if value and height_m > 0 and _overlaps(wall.position, solid.shape.size, radius_m):
-			notice("Pomeri Kaina van mesta za zid.")
+			notice("Pomeri lika van mesta za zid.")
 			return
 		_enabled = value
 		_apply_wall()
@@ -216,12 +247,16 @@ var wall_z: float:
 	set(value): _resize_wall(Vector3(width_m, height_m, length_m), Vector3(wall_x, 0, value))
 
 func _overlaps(center: Vector3, size: Vector3, radius: float) -> bool:
-	var distance: Vector3 = (center - unit.position).abs() - size * 0.5
-	return Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < radius - 0.001
+	for member in get_parent().members:
+		var distance: Vector3 = (center - member.position).abs() - size * 0.5
+		var r: float = radius if member == unit else member.footprint_radius
+		if Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < r - 0.001:
+			return true
+	return false
 
 func _resize_wall(size: Vector3, center: Vector3) -> void:
 	if wall_on and size.y > 0 and _overlaps(center, size, radius_m):
-		notice("Zid ne može preko Kaina.")
+		notice("Zid ne može preko lika.")
 		return
 	_height = size.y
 	# At zero disable the wall entirely, never create a degenerate box.

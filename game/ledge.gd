@@ -26,9 +26,11 @@ var edge := 7.0:
 			_rebuild()
 
 func safe_edge(x: float, radius: float) -> bool:
-	if absf(actor.position.x - x) < radius + 0.02:
-		get_node("../Parameters").notice("Pomeri Kaina dalje od ivice.")
-		return false
+	for member in get_parent().members:
+		var r: float = radius if member == actor else member.footprint_radius
+		if absf(member.position.x - x) < r + 0.02:
+			get_node("../Parameters").notice("Pomeri lika dalje od ivice.")
+			return false
 	return true
 
 func _rebuild() -> void:
@@ -46,13 +48,14 @@ func _rebuild() -> void:
 		lip.position = Vector3(edge, height * 0.5, 0)
 		$Lip/Collision.shape.size.y = height + 3
 		stone.material_override.set_shader_parameter("edge_x", edge)
-	var y := height if side * (actor.position.x - edge) > 0 else 0.0
-	if not is_equal_approx(actor.position.y, y):
-		actor.stop()
-		$"../Destination".hide()
-		actor.position.y = y
-		actor.get_node("Kain").last = actor.global_position
-		actor.reset_physics_interpolation()
+	for member in get_parent().members:
+		var y := height if side * (member.position.x - edge) > 0 else 0.0
+		if not is_equal_approx(member.position.y, y):
+			member.stop()
+			$"../Destination".hide()
+			member.position.y = y
+			member.get_node("Kain").last = member.global_position
+			member.reset_physics_interpolation()
 	observer.position.y = height if right_high else 0.0
 	observer.set_shelf(height, edge, side)
 	observer.reset_physics_interpolation()

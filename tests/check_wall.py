@@ -32,10 +32,24 @@ def screen():
     shadow = (x < 9.68) & (z > high + 0.04) & (z < low - 0.04)
     north = (x > 6.4) & (x < 6.8) & (z > -3.8) & (z < -3.5)
     south = (x > 6.4) & (x < 6.8) & (z > 2.36) & (z < 2.66)
-    return shadow, north, south
+    return shadow, north, south, x, z
 
 
 def measure(root, side, timing, masks):
+    # A solid fill has no gaps in the old builds. Sight 09 must leave
+    # transparent gaps while colouring the concentric bands.
+    arcs = (root / "exposure" / "arcs.png").is_file()
+
+    def lit(region):
+        coverage = diff[region].mean()
+        if not arcs:
+            return coverage > 0.95
+        radius = np.hypot(15.65 - x, -2.65 - z)
+        phase = np.abs(np.mod((radius - 7.5) / (7.5 / 19), 1.0) - 0.5)
+        band = region & (phase < 0.065)
+        gap = region & (phase > 0.24)
+        return (0.1 < coverage < 0.55 and band.any() and gap.any()
+                and diff[band].mean() > 0.95 and not diff[gap].any())
     case = f"{side}-{timing}"
 
     def folder(mode, prefix="b", fps=60):
@@ -68,7 +82,7 @@ def measure(root, side, timing, masks):
     separation = abs(float(a[769]["z"]) - float(b[769]["z"]))
     require(separation > 1.6, (case, "insufficient separation"))
 
-    shadow, north, south = masks
+    shadow, north, south, x, z = masks
     marks = [9, 460, 485, 620, loss + 2, 735, 930]
     changed = {}
     for tick in marks:
@@ -83,10 +97,10 @@ def measure(root, side, timing, masks):
         changed[tick] = int(diff.sum())
         require(leaks == 0 and changed[tick] > 1000, (case, name, leaks, changed[tick]))
         if tick == 9:
-            require(diff[north].mean() > 0.95 and diff[south].mean() > 0.95, (case, "initial openings"))
+            require(lit(north) and lit(south), (case, "initial openings"))
         if tick == 620 and timing == "late":
             region = north if side == "north" else south
-            require(diff[region].mean() > 0.95, (case, "missing red cone"))
+            require(lit(region), (case, "missing red cone"))
     return dict(case=case, loss=loss, paired_ticks=771 - loss, separation_m=round(separation, 6),
                 matching_runs=1 + len(variants), clear_changes=changed, shadow_pixels=int(shadow.sum()),
                 pairs=len(marks), leaks=0)

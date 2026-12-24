@@ -14,6 +14,15 @@ const RED := Color("ff5047")
 enum State { IDLE, ACQUIRING, DETECTED, DECAYING }
 
 @export var target: Unit
+## Only the observer owns contact. Field selection is read by the preview.
+var tracked: Unit
+var contact_parts := {}
+var _confirmed := {}
+var arc_spacing := 0.40
+var arc_width := 0.095
+var partial_dots := true
+var stable_preview := true
+var dot_pitch := 0.22
 @export var wall: CollisionShape3D
 @export_range(0.1, 32.0, 0.1, "suffix:m") var reach := 15.0:
 	set(value):
@@ -114,6 +123,7 @@ func _ready() -> void:
 	_aim()
 	_previous_sight = sight_basis
 	_sync_sector()
+	_update_angles()
 	_update_height()
 	_show_state(State.IDLE)
 
@@ -147,11 +157,23 @@ func set_shelf(height: float, edge_x: float, side: float) -> void:
 	_material.set_shader_parameter("shelf", _shelf)
 	_cone.reset_physics_interpolation()
 
-func _update_height() -> void:
+func _update_angles() -> void:
 	_slopes = Vector2(tan(deg_to_rad(upward_deg)), tan(deg_to_rad(downward_deg)))
+
+func _update_height() -> void:
 	if _material and cone_visible and is_instance_valid(target):
 		_material.set_shader_parameter("eye_y", eye.y)
-		_material.set_shader_parameter("levels", target.profile.levels())
+		var selection := _field.preview_units()
+		var first := target if selection.is_empty() else selection[0]
+		var other := selection[1] if selection.size() > 1 else first
+		_material.set_shader_parameter("levels", preview_levels(first))
+		_material.set_shader_parameter("other_levels", preview_levels(other))
+		_material.set_shader_parameter("paired", other != first)
+		_material.set_shader_parameter("low", Vector2(float(_limited(first)), float(_limited(other))))
+		_material.set_shader_parameter("arc_spacing", arc_spacing)
+		_material.set_shader_parameter("arc_width", arc_width)
+		_material.set_shader_parameter("dot_pitch", dot_pitch)
+		_material.set_shader_parameter("partial_dots", partial_dots)
 		_material.set_shader_parameter("slopes", _slopes)
 
 ## Project the face onto the ground without swinging the body or moving
@@ -221,23 +243,25 @@ func contains(point: Vector3) -> bool:
 
 ## Crouching in the stripes breaks suspicion, but cannot hide a confirmed
 ## target. Leaving the finite sector always ends this exception.
-func _visible_touch(point: Vector3, facing: Basis, confirmed: bool, physics := true, show := false) -> float:
-	if not sensing or not is_instance_valid(target):
+func _visible_touch(point: Vector3, facing: Basis, confirmed: bool, physics := true, show := false, subject: Unit = null) -> float:
+	if not subject:
+		subject = target
+	if not sensing or not is_instance_valid(subject):
 		return INF
-	var radius := target.footprint_radius
-	var limit := near_reach if target.sneaking and not confirmed else reach
+	var radius := subject.footprint_radius
+	var limit := near_reach if subject.sneaking and not confirmed else reach
 	var gap := point - global_position
 	if gap.x * gap.x + gap.z * gap.z > pow(limit + radius + MARGIN, 2):
 		return INF
 	var first := _touch(point, radius, facing, false)
 	if first > limit + MARGIN:
 		return INF
-	var levels := target.profile.levels()
+	var levels := subject.profile.levels()
 	var torso := point + Vector3.UP * levels.y
 	var best := _part(torso, radius, facing, limit, physics, show, 2)
 	# The chest disk fills the footprint. When its nearest point is visible,
 	# no smaller sample can reach the front earlier.
-	var head := point + Vector3.UP * levels.x + target.profile.head_shift(radius)
+	var head := point + Vector3.UP * levels.x + subject.profile.head_shift(radius)
 	var legs := point + Vector3.UP * levels.z
 	if best <= first + MARGIN:
 		if show and draw_rays:
@@ -306,14 +330,52 @@ func _draw_segment(start: Vector3, end: Vector3, clear: bool) -> void:
 	lines.surface_add_vertex(to_local(end))
 	lines.surface_end()
 
+func _limited(member: Unit) -> bool:
+	return member.sneaking and not _confirmed.has(member)
+
+func preview_levels(member: Unit) -> Vector3:
+	if not stable_preview:
+		return member.profile.levels()
+	# Reference joint heights in the two resting clips. The actual check
+	# continues to sample the animated rig, including a leaning head.
+	var body := member.profile
+	var pose := Vector3(1.335, 0.97, 0.36) if member.sneaking else Vector3(1.614, 1.24, 0.48)
+	pose *= member.get_node("Kain").scale.y
+	pose.x += body.crown_offset
+	return pose * body.scale_y
+
+## Position preview matches the projection, using upright samples at one
+## floor point. Never mutate the contact cache or fire detection signals.
+func preview_at(point: Vector3, member: Unit) -> bool:
+	var offset := sight_basis.inverse() * (point - global_position)
+	var distance := Vector2(offset.x, offset.z).length()
+	if distance > (near_reach if _limited(member) else reach) + MARGIN or absf(offset.x) * _edge.x + offset.z * _edge.y > MARGIN:
+		return false
+	var start := eye
+	var direction := Vector2(point.x - start.x, point.z - start.z)
+	var levels := preview_levels(member)
+	for i in 3:
+		var end := point + Vector3.UP * levels[i]
+		var dy := end.y - start.y
+		if dy > _slopes.x * distance or -dy > _slopes.y * distance:
+			continue
+		if _shadow and _shadow.slice(start.y, end.y) and _shadow.covers(direction, MARGIN):
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(start, end, TERRAIN)
+		ray.hit_from_inside = true
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return true
+	return false
+
 func _bearing() -> Vector3:
 	if not track_target or not is_instance_valid(target) or state not in [State.ACQUIRING, State.DETECTED]:
 		return Vector3.ZERO
 	# Reject a lost target BEFORE steering, so someone behind the guard
 	# cannot pull the field of view around to reveal their own position.
-	if _visible_touch(target.global_position, sight_basis, detected) > reach + MARGIN:
+	var subject := tracked if _field.partner_on and tracked in _field.members else target
+	if _visible_touch(subject.global_position, sight_basis, _confirmed.has(subject), true, false, subject) > reach + MARGIN:
 		return Vector3.ZERO
-	var local := global_basis.inverse() * (target.global_position - global_position)
+	var local := global_basis.inverse() * (subject.global_position - global_position)
 	local.y = 0.0
 	return local if local.length_squared() > MARGIN * MARGIN else -_local_sight.z
 
@@ -329,6 +391,12 @@ func _distant_idle() -> bool:
 		return false
 	if state != State.IDLE or _displayed != State.IDLE or not is_instance_valid(target):
 		return false
+	if _field.partner_on:
+		var extra := _field.partner
+		var other := extra.global_position - global_position
+		var radius2 := reach + extra.footprint_radius + MARGIN + _field.wake_margin
+		if other.x * other.x + other.z * other.z <= radius2 * radius2:
+			return false
 	var diff := target.global_position - global_position
 	var wake := reach + target.footprint_radius + MARGIN + _field.wake_margin
 	if diff.x * diff.x + diff.z * diff.z <= wake * wake:
@@ -358,12 +426,12 @@ func _physics_process(delta: float) -> void:
 	if reduced and (Engine.get_physics_frames() + get_index()) % _field.idle_interval != 0:
 		_guard.defer_scan(delta)
 		return
-	_was_detected = detected
+	_update_angles()
+	_was_detected = detected and _confirmed.has(target)
 	_previous_sight = sight_basis
 	_guard.watch(delta, _bearing())
 	_aim()
 	profile.sample()
-	_update_height()
 	if was_reduced and not reduced:
 		_previous_sight = sight_basis
 		_guard.match_previous_pose()
@@ -372,8 +440,21 @@ func _physics_process(delta: float) -> void:
 		return
 	var touch := INF
 	_terrain_blocked = false
-	if is_instance_valid(target):
+	contact_parts.clear()
+	tracked = null
+	if _field.partner_on:
+		for member in _field.members:
+			visible_parts = 0
+			var hit := _visible_touch(member.global_position, sight_basis, _confirmed.has(member), true, true, member)
+			contact_parts[member] = visible_parts
+			if hit < touch:
+				tracked = member
+				touch = hit
+		visible_parts = contact_parts.get(tracked, 0)
+	elif is_instance_valid(target):
 		touch = _visible_touch(target.global_position, sight_basis, _was_detected, true, true)
+		if is_finite(touch):
+			tracked = target
 	_last_touch = touch
 	var inside := touch <= reach + MARGIN
 	var limit := reach if inside else 0.0
@@ -385,8 +466,14 @@ func _physics_process(delta: float) -> void:
 		front = limit
 	_before_contact = front
 	state = _classify(touch, front)
+	_confirmed.clear()
 	if detected:
 		front = reach
+		_confirmed[tracked] = true
+		for member in contact_parts:
+			if contact_parts[member]:
+				_confirmed[member] = true
+	_update_height()
 
 func _process(_delta: float) -> void:
 	# Interpolate the signal even when the decal is absent.
@@ -397,7 +484,7 @@ func _process(_delta: float) -> void:
 		var facing := sight_basis
 		if is_physics_interpolated_and_enabled():
 			facing = _previous_sight.slerp(facing, alpha)
-		touch = _last_touch if _terrain_blocked else _visible_touch(target.get_global_transform_interpolated().origin, facing, _was_detected, false)
+		touch = _last_touch if _terrain_blocked or _field.partner_on else _visible_touch(target.get_global_transform_interpolated().origin, facing, _was_detected, false)
 		if target.is_physics_interpolated_and_enabled():
 			# Hold the previous radius until the visible body crosses too.
 			# Otherwise the first hint of growth can appear before entry.

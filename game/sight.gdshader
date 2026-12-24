@@ -15,18 +15,49 @@ uniform float wall_top;
 uniform float eye_y;
 uniform vec2 slopes;
 uniform vec3 levels;
+uniform vec3 other_levels;
+uniform bool paired;
+uniform vec2 low;
+uniform float arc_spacing = 0.4;
+uniform float arc_width = 0.095;
+uniform float dot_pitch = 0.22;
+uniform bool partial_dots = true;
+// World-space convex faces. The same vertices supply the visible and
+// physical solids. Two independent intervals, one per test obstacle.
+uniform vec4 faces[48];
+uniform int column_faces;
+uniform int rock_faces;
 uniform vec3 shelf;
 uniform vec3 gold : source_color = vec3(1.0, 0.77, 0.40);
 uniform vec3 ember : source_color = vec3(1.0, 0.43, 0.20);
 uniform vec3 red : source_color = vec3(1.0, 0.25, 0.22);
 varying vec2 ground;
 varying vec2 from_apex;
-varying vec2 origin_xy;
+varying vec3 apex;
 
 void vertex() {
 	ground = VERTEX.xz;
 	from_apex = (MODEL_MATRIX * vec4(VERTEX, 0.0)).xz;
-	origin_xy = MODEL_MATRIX[3].xy;
+	apex = MODEL_MATRIX[3].xyz;
+}
+
+bool obstructed(vec3 start, vec3 delta, int first, int count) {
+	float lo = 0.0;
+	float hi = 1.0;
+	for (int i = 0; i < count; i++) {
+		vec4 plane = faces[first + i];
+		float a = dot(plane.xyz, start) - plane.w;
+		float b = dot(plane.xyz, delta);
+		if (abs(b) < 0.000001) {
+			if (a > 0.0) { return false; }
+		} else {
+			float t = -a / b;
+			if (b < 0.0) { lo = max(lo, t); }
+			else { hi = min(hi, t); }
+			if (lo > hi) { return false; }
+		}
+	}
+	return true;
 }
 
 // Positive when a ray to this part of a standing or crouching unit
@@ -35,7 +66,7 @@ float clearance(float target_y, float radius, float sides) {
 	float height = target_y - eye_y;
 	float gap = min(slopes.x * radius - height, slopes.y * radius + height);
 	if (shelf.x > 0.0 && abs(from_apex.x) > 0.00001) {
-		float t = (shelf.y - origin_xy.x) / from_apex.x;
+		float t = (shelf.y - apex.x) / from_apex.x;
 		if (t > 0.0 && t < 1.0) {
 			gap = min(gap, mix(eye_y, target_y, t) - shelf.x - margin);
 		}
@@ -51,7 +82,21 @@ float clearance(float target_y, float radius, float sides) {
 		}
 		gap = min(gap, bound - margin);
 	}
+	if (gap > 0.0 && (column_faces + rock_faces) > 0) {
+		vec3 start = vec3(apex.x, eye_y, apex.z);
+		vec3 delta = vec3(from_apex.x, height, from_apex.y);
+		if (column_faces > 0 && obstructed(start, delta, 0, column_faces)) { return -1.0; }
+		if (rock_faces > 0 && obstructed(start, delta, column_faces, rock_faces)) { return -1.0; }
+	}
 	return gap;
+}
+
+float exposure(vec3 body, float floor_y, float radius, float sides, float crouched) {
+	float head = clearance(floor_y + body.x, radius, sides);
+	float chest = clearance(floor_y + body.y, radius, sides);
+	float legs = clearance(floor_y + body.z, radius, sides);
+	float gap = max(head, max(chest, legs));
+	return min(gap, mix(reach, near_reach, crouched) - radius + margin);
 }
 
 void fragment() {
@@ -59,14 +104,14 @@ void fragment() {
 	float radius = length(ground);
 	float side = -ground.y * edge.y - abs(ground.x) * edge.x;
 	float inset = min(reach - radius, side) + margin;
-	float floor_y = max(origin_xy.y - 0.001, 0.0);
+	float floor_y = max(apex.y - 0.001, 0.0);
 	float sides = max(dot(wall_planes[0].xy, from_apex), dot(wall_planes[1].xy, from_apex));
-	float head = clearance(floor_y + levels.x, radius, sides);
-	float chest = clearance(floor_y + levels.y, radius, sides);
-	float knees = clearance(floor_y + levels.z, radius, sides);
-	inset = min(inset, max(head, max(chest, knees)));
+	float a = exposure(levels, floor_y, radius, sides, low.x);
+	float b = paired ? exposure(other_levels, floor_y, radius, sides, low.y) : a;
+	bool partial = partial_dots && min(a, b) < 0.0 && max(a, b) >= 0.0;
+	inset = min(inset, max(a, b));
 	if (shelf.x > 0.0) {
-		float across = (origin_xy.x + from_apex.x - shelf.y) * shelf.z;
+		float across = (apex.x + from_apex.x - shelf.y) * shelf.z;
 		inset = min(inset, floor_y > 0.01 ? across : -across);
 	}
 	float pixels = inset / max(fwidth(inset), 0.00001);
@@ -74,30 +119,42 @@ void fragment() {
 	float rim = 1.0 - smoothstep(0.8, 1.8, pixels);
 	float depth = clamp(radius / reach, 0.0, 1.0);
 
-	// Ground-space hatching stays fixed during camera moves. Smooth both
-	// stripe edges in screen pixels and keep the outer outline continuous.
+	// No far-zone underpaint, divider, side rim or enclosing terminal arc.
+	// Each complete pitch ends in a gap, even at a non-default range.
 	float radial_pixel = max(fwidth(radius), 0.00001);
 	float split = (radius - near_reach) / radial_pixel;
 	float far_zone = smoothstep(-0.5, 0.5, split);
-	float divider = 1.0 - smoothstep(0.4, 1.35, abs(split));
-	float stripe = dot(ground, vec2(0.707107, 0.707107)) / 0.34;
-	float aa = 0.5 * fwidth(stripe);
-	float hatch = 1.0 - smoothstep(0.12 - aa, 0.12 + aa, abs(fract(stripe) - 0.5));
+	float span = reach - near_reach;
+	float count = max(1.0, floor(span / arc_spacing + 0.5));
+	float pitch = span / count;
+	float arc = abs(fract((radius - near_reach) / pitch) - 0.5) * pitch;
+	float half_line = min(0.34 * pitch, arc_width * 0.5);
+	float aa = radial_pixel * 0.55;
+	float band = 1.0 - smoothstep(half_line - aa, half_line + aa, arc);
 
 	float advance = (front - radius) / radial_pixel;
 	float active = smoothstep(-0.5, 0.5, advance);
 	float lip = (1.0 - smoothstep(0.6, 1.6, abs(advance))) * step(0.00001, front);
 	vec3 inner = detected ? red : ember;
 	vec3 fill = mix(gold, inner, active);
-	float opacity = mix(mix(0.23, 0.11, depth), 0.38, active);
-	float edge_ink = max(rim, divider);
-	float striped = mix(0.05, 0.29, hatch) + active * 0.21;
-	opacity = mix(opacity, striped, far_zone);
-	// A confirmed target turns both zones and every outline red. Keep
-	// the hatching legible so the player can still read the two ranges.
-	ALBEDO = detected ? red : mix(mix(fill, gold, edge_ink), mix(inner, vec3(1.0, 0.83, 0.54), 0.40), lip);
-	if (detected) {
-		opacity = mix(0.45, 0.34 + 0.28 * hatch, far_zone);
+	vec3 highlight = mix(inner, vec3(1.0, 0.83, 0.54), 0.40);
+	float near_opacity = detected ? 0.45 : mix(mix(0.23, 0.11, depth), 0.38, active);
+	near_opacity = mix(near_opacity, 0.97, max(rim, lip));
+	float far_opacity = band * (detected ? 0.80 : mix(0.48, 0.78, active));
+	if (!detected) { far_opacity = max(far_opacity, lip * (1.0 - smoothstep(-2.0, 0.0, (front - reach) / radial_pixel))); }
+	float opacity = mix(near_opacity, far_opacity, far_zone);
+	// Dot rows follow the arcs. The near pattern is fixed to the floor.
+	float ang = atan(ground.x, max(-ground.y, 0.00001));
+	float row = (floor((radius - near_reach) / pitch) + 0.5) * pitch + near_reach;
+	float u = fract(ang * row / dot_pitch + 0.5) - 0.5;
+	float point = length(fract(from_apex / dot_pitch + 0.5) - 0.5) * dot_pitch;
+	float soft = min(0.12 * dot_pitch, radial_pixel * 0.55);
+	float dots = 1.0 - smoothstep(0.22 * dot_pitch - soft, 0.22 * dot_pitch + soft, point);
+	float dotted_band = 1.0 - smoothstep(0.22 * dot_pitch - soft, 0.22 * dot_pitch + soft, abs(u) * dot_pitch);
+	if (partial) {
+		opacity = mix(0.07 + dots * 0.76, band * dotted_band * 0.95, far_zone);
 	}
-	ALPHA = strength * coverage * mix(opacity, 0.97, max(edge_ink, lip));
+	vec3 ink = mix(fill, gold, rim * (1.0 - far_zone));
+	ALBEDO = detected ? red : mix(ink, highlight, lip);
+	ALPHA = strength * coverage * opacity;
 }

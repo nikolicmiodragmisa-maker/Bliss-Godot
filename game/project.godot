@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 
-config/name="Bliss - Sight 08"
+config/name="Bliss - Sight 09"
 run/main_scene="res://wall.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

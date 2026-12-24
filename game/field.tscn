@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://field.gd" id="field"]
-[ext_resource type="Script" path="res://unit.gd" id="motion"]
+[ext_resource type="PackedScene" path="res://hero.tscn" id="hero"]
 [ext_resource type="Script" path="res://camera.gd" id="view"]
 [ext_resource type="Script" path="res://screen.gd" id="screen"]
 [ext_resource type="Script" path="res://destination.gd" id="marker"]
-[ext_resource type="Script" path="res://gait.gd" id="gait"]
-[ext_resource type="PackedScene" path="res://Kain.glb" id="kain"]
 [ext_resource type="Shader" path="res://floor.gdshader" id="floor"]
 [ext_resource type="Script" path="res://pennants.gd" id="pennants"]
 
@@ -28,21 +26,9 @@ size = Vector3(64, 0.5, 64)
 [sub_resource type="BoxShape3D" id="Surface"]
 size = Vector3(64, 0.5, 64)
 
-[sub_resource type="CapsuleShape3D" id="Body"]
-resource_local_to_scene = true
-radius = 0.4
-height = 1.8
-
 [sub_resource type="StandardMaterial3D" id="Mint"]
 shading_mode = 0
 albedo_color = Color(0.46, 1, 0.71, 1)
-
-[sub_resource type="TorusMesh" id="Ring"]
-material = SubResource("Mint")
-inner_radius = 0.595
-outer_radius = 0.625
-rings = 96
-ring_segments = 8
 
 [sub_resource type="TorusMesh" id="Order"]
 material = SubResource("Mint")
@@ -94,23 +80,7 @@ shadow_enabled = true
 shadow_bias = 0.045
 directional_shadow_max_distance = 42.0
 
-[node name="Unit" type="CharacterBody3D" parent="."]
-rotation = Vector3(0, -2.67, 0)
-collision_layer = 2
-script = ExtResource("motion")
-
-[node name="Collision" type="CollisionShape3D" parent="Unit"]
-position = Vector3(0, 0.9, 0)
-shape = SubResource("Body")
-
-[node name="Selection" type="MeshInstance3D" parent="Unit"]
-position = Vector3(0, 0.02, 0)
-mesh = SubResource("Ring")
-cast_shadow = 0
-
-[node name="Kain" parent="Unit" instance=ExtResource("kain")]
-rotation = Vector3(0, 3.1415927, 0)
-script = ExtResource("gait")
+[node name="Unit" parent="." instance=ExtResource("hero")]
 
 [node name="Destination" type="Node3D" parent="."]
 physics_interpolation_mode = 2

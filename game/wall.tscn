@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://watch.tscn" id="open"]
 [ext_resource type="Shader" path="res://stone.gdshader" id="stone"]
 [ext_resource type="Script" path="res://tuning_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://cover.gd" id="cover"]
+[ext_resource type="Script" path="res://exposure.gd" id="exposure"]
 [ext_resource type="Script" path="res://ledge.gd" id="ledge"]
 [ext_resource type="Shader" path="res://ledge.gdshader" id="rock"]
 
@@ -72,6 +74,12 @@ collision_mask = 0
 [node name="Collision" type="CollisionShape3D" parent="Ledge/Lip"]
 shape = SubResource("Lip")
 disabled = true
+
+[node name="Cover" type="Node3D" parent="."]
+script = ExtResource("cover")
+
+[node name="Exposure" type="Node2D" parent="."]
+script = ExtResource("exposure")
 
 [node name="Parameters" type="CanvasLayer" parent="."]
 layer = 12

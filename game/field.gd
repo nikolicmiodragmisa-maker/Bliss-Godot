@@ -18,7 +18,46 @@ const FLOOR := 1
 @onready var view: Camera = $View
 @onready var box: Panel = $Marquee
 var _pick := Marquee.new()
-var _selected := false
+const HERO = preload("res://hero.tscn")
+var members: Array[Unit] = []
+var selected: Array[Unit] = []
+var partner: Unit
+var _partner_flags: Node2D
+var _moves := {}
+var _last_point: Vector3
+var spacing := 1.45
+var partner_size := 1.38:
+	set(value):
+		partner_size = value
+		if partner:
+			partner.get_node("Kain").scale = Vector3.ONE * value
+			partner.profile.crown_offset = 0.12 * value
+			partner.get_node("Collision").shape.height = 1.8 * value
+			partner.get_node("Collision").position.y = 0.9 * value
+var partner_on := false:
+	set(value):
+		if value == partner_on:
+			return
+		partner_on = value
+		if value:
+			_add_partner()
+		else:
+			partner.stop()
+			partner.hide()
+			partner.process_mode = Node.PROCESS_MODE_DISABLED
+			partner.get_node("Collision").disabled = true
+			members.erase(partner)
+			_partner_flags.hide()
+			_select(true)
+var partner_low: bool:
+	get: return partner_on and partner.sneaking
+	set(value):
+		if value:
+			partner_on = true
+		if partner:
+			partner.sneaking = value
+var show_pointer := true
+var show_party := true
 var _dragging := false
 var _start: Vector2
 var _requests: Array[Callable] = []
@@ -28,15 +67,74 @@ var _last_pixel: Vector2
 var _last_append := false
 
 func _ready() -> void:
+	members.append(actor)
 	_pick.register(actor, $Unit/Kain.find_children("*", "MeshInstance3D", true, false))
 	_select(true)
 	get_window().focus_exited.connect(_cancel_drag)
 
+func _add_partner() -> void:
+	if not partner:
+		partner = HERO.instantiate()
+		partner.name = "Companion"
+		partner.collision_mask = actor.collision_mask
+		partner.position = Vector3(0, 0, 2.1)
+		add_child(partner)
+		partner_size = partner_size
+		var ring := StandardMaterial3D.new()
+		ring.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring.albedo_color = Color("7ccfff")
+		partner.get_node("Selection").material_override = ring
+		var pieces := partner.get_node("Kain").find_children("*", "MeshInstance3D", true, false)
+		var tint := StandardMaterial3D.new()
+		tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		tint.albedo_color = Color("368ce149")
+		for piece in pieces:
+			piece.material_overlay = tint
+		_pick.register(partner, pieces)
+		_partner_flags = preload("res://pennants.gd").new()
+		_partner_flags.actor = partner
+		add_child(_partner_flags)
+	partner.position = Vector3(0, 0, 2.1 if actor.position.z < 1.0 else -2.1)
+	if has_node("Ledge") and not $Ledge.right_high:
+		partner.position.y = $Ledge.height
+	partner.get_node("Kain").last = partner.global_position
+	partner.sneaking = false
+	partner.process_mode = Node.PROCESS_MODE_INHERIT
+	partner.get_node("Collision").disabled = false
+	partner.show()
+	partner.reset_physics_interpolation()
+	members.append(partner)
+	_choose(members)
+
 func _select(active: bool) -> void:
+	_choose([actor] if active else [])
+
+func _choose(hits: Array, additive := false) -> void:
 	_last_move = 0
-	_selected = active
-	actor.set_selected(active)
-	$Pennants.visible = active
+	if not additive:
+		selected.clear()
+	for unit in hits:
+		if unit in members and unit not in selected:
+			selected.append(unit)
+	for unit in members:
+		unit.set_selected(unit in selected)
+	$Pennants.visible = actor in selected
+	if partner:
+		_partner_flags.visible = partner in selected
+
+func select_slot(slot: int) -> void:
+	if slot == 1:
+		_select(true)
+	else:
+		partner_on = true
+		_choose([partner] if slot == 2 else members)
+
+func preview_units() -> Array[Unit]:
+	return members if selected.is_empty() else selected
+
+func request_slot(slot: int) -> void:
+	_requests.append(select_slot.bind(slot))
 
 func _cancel_drag() -> void:
 	# Clear the click pair in input order, including moves still waiting
@@ -64,9 +162,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			if rect.size.length() < 4.0:
 				rect = Rect2(event.position, Vector2.ZERO).grow(2.0)
 			# Sample the pose on release, before a turn can move the silhouette.
-			var hit := _pick.touches(actor, view, rect)
-			if hit or not event.shift_pressed:
-				_requests.append(_select.bind(hit))
+			var hits: Array[Unit] = []
+			for unit in members:
+				if _pick.touches(unit, view, rect):
+					hits.append(unit)
+			if hits.size() > 1 and rect.size.length() <= 6.0:
+				hits.sort_custom(func(a, b): return view.to_local(a.position).z > view.to_local(b.position).z)
+				hits.resize(1)
+			if not hits.is_empty() or not event.shift_pressed:
+				_requests.append(_choose.bind(hits, event.shift_pressed))
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		var ray := view.ray_at(event.position, FLOOR)
 		if ray:
@@ -74,7 +178,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_requests.append(_move.bind(ray, event.shift_pressed, event.position, Time.get_ticks_msec()))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		# Dispatch in the same order as clicks, including on non-Latin layouts.
-		if event.keycode == KEY_S or event.physical_keycode == KEY_S:
+		if event.keycode in [KEY_1, KEY_2, KEY_3]:
+			request_slot(event.keycode - KEY_1 + 1)
+		elif event.keycode == KEY_S or event.physical_keycode == KEY_S:
 			_requests.append(_stop)
 		elif event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE:
 			_requests.append(_toggle_sneak)
@@ -89,11 +195,16 @@ func _physics_process(_delta: float) -> void:
 	for request in _requests:
 		request.call()
 	_requests.clear()
+	if partner_on:
+		partner.speed = actor.speed
+		partner.sneak_speed_ratio = actor.sneak_speed_ratio
+		partner.sprint_speed_ratio = actor.sprint_speed_ratio
+		partner.turn_half_life = actor.turn_half_life
 
 func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: int) -> void:
 	var previous := _last_move
 	_last_move = 0
-	if not _selected:
+	if selected.is_empty():
 		return
 	var hit := view.surface_hit(ray)
 	if hit.is_empty():
@@ -101,25 +212,41 @@ func _move(ray: PhysicsRayQueryParameters3D, append: bool, pixel: Vector2, at: i
 	var point: Vector3 = hit.position
 	if allow_sprint and previous and append == _last_append and at - _last_time <= double_click_ms \
 			and pixel.distance_to(_last_pixel) <= double_click_pixels:
-		var goal := actor.waypoint_at(actor.pending_count())
-		# A camera pan can put unrelated ground under the same pixel.
-		if goal.distance_to(point) <= double_click_metres and actor.sprint_last_order(previous):
-			$Destination.show_at(goal, true)
-			return
-	_last_move = actor.move_to(point, append)
+		if _last_point.distance_to(point) <= double_click_metres:
+			var upgraded := false
+			for unit in selected:
+				if unit.sprint_last_order(_moves.get(unit, 0)):
+					upgraded = true
+			if upgraded:
+				$Destination.show_at(_last_point, true)
+				return
+	_moves.clear()
+	for unit in selected:
+		var offset := Vector3.ZERO
+		if selected.size() > 1:
+			offset.z = spacing * (-0.5 if unit == actor else 0.5)
+		_last_move = unit.move_to(point + offset, append)
+		_moves[unit] = _last_move
+		if unit == actor:
+			$Pennants.track(append)
+		else:
+			_partner_flags.track(append)
+	_last_point = point
 	_last_time = at
 	_last_pixel = pixel
 	_last_append = append
-	$Pennants.track(append)
 	$Destination.show_at(point)
 
 func _stop() -> void:
 	_last_move = 0
-	if _selected:
-		actor.stop()
+	for unit in selected:
+		unit.stop()
+	if not selected.is_empty():
 		$Destination.hide()
 
 func _toggle_sneak() -> void:
 	_last_move = 0
-	if _selected:
-		actor.sneaking = not actor.sneaking
+	if not selected.is_empty():
+		var low := not selected[0].sneaking
+		for unit in selected:
+			unit.sneaking = low
