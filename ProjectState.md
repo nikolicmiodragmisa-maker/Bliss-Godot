@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Sight 10 · lukovi u čučnju
+
+**[Sight 10 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/sight-10` nastavlja Sight 09 na `ac1a6e81`. Implementacija `5158e5bf`, Godot 4.8, [wall.tscn](game/wall.tscn), [68 izvora](docs/Sight10.sha256). [Postupak i rezultati](docs/Sight10.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sight-10_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Igrač mora pre ustajanja da vidi dokle seže pogled. Skraćivanje projekcije u čučnju uklanjalo je svih 7.739 obojenih piksela u kontrolnom isečku. Referentna uspravna visina čuva svih 7.739 i u čučnju. Trenutni stav određuje procenu uz kursor. Bez selekcije senke zavise od prepreka, posmatrača i podesive neutralne visine. Na obe rezolucije prošlo je po 46 provera. U 20 prolaza uz zid ponašanje se poklopilo sa Sight 09. Sa jednom metom i deset bliskih i 490 udaljenih posmatrača medijana je 8,947 ms, sa stotinu bliskih 11,819 ms.
+
+**Sledeći korak** je probati Space, zatim 3 i levi klik na prazno. Proveriti čitljivost tačkica na lukovima u mešovitom stavu i senke bez selekcije iza visokog i niskog zida. Prikaz podržava dva lika i jednog posmatrača. Trajna oznaka za više stražara ostaje predlog. Pre prihvatanja na `main` i novog razvoja sačekati odluku dizajnera.
+
 ## 24. decembar 2026. · Sight 09 · lukovi i izbor likova
 
 **[Sight 09 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/sight-09` nastavlja Sight 08 na `cd032b0c`. Implementacija `9a3dbc24`, Godot 4.8, [wall.tscn](game/wall.tscn), [68 izvora](docs/Sight09.sha256). SHA-256 paketa je `1d622769b633781ffb84066217a2deb9e43e218cc5ede9c00c271bec5dc30c21`. [Postupak i rezultati](docs/Sight09.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sight-09_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.

@@ -10,7 +10,7 @@ Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Ra
 |---|---|---|
 | **Posmatrač** | Observer | Stražar koji gleda. U ovoj sceni to je Raziel. |
 | **Meta** | Target | Jedinica koju stražar može da primeti. Raziel može da opazi Kaina i probnog saputnika nezavisno od selekcije. |
-| **Vidni konus** | Field of view (FOV), view cone | Projekcija izloženosti izabranih likova na podu, uključujući lukove. V uključuje ili skriva prikaz. Stražar u oba slučaja vidi isto. |
+| **Vidni konus** | Field of view (FOV), view cone | Procena gde bi stražar video uspravnog lika. Bez selekcije prikazuje pogled na zadatu referentnu visinu. V uključuje ili skriva prikaz. Stražar u oba slučaja vidi isto. |
 | **Vrh konusa** | Apex | Tačka na podu ispod stražara iz koje konus polazi. |
 | **Visina očiju** | Eye height | Visina glave iz animacije, korigovana do nivoa očiju i uvećana za visinu tla ispod posmatrača. |
 | **Linija pogleda** | Line of sight | Duž od visine očiju do dela tela. Zelena znači da je izložen, crvena da je zaklonjen ili van dozvoljenog ugla. |
@@ -23,11 +23,12 @@ Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Ra
 | **Gubitak kontakta** | Loss of sight | Stražar više ne prati metu. Još oko pola sekunde gleda u poslednjem poznatom pravcu, vraća se u početni položaj i nastavlja osmatranje. |
 | **Ugao vida** | FOV angle | Ceo ugao između dve bočne ivice. Manji ugao sužava konus. |
 | **Domet vida** | Sight range | Najveće horizontalno rastojanje od vrha konusa. Veći domet produžava konus. |
-| **Puna zona** | Solid zone | Prvih 7,5 m od stražara. Ovde može da primeti Kaina u oba stava. |
-| **Dalja zona** | Far zone | Sledećih 7,5 m označavaju koncentrični lukovi. Pre potvrde čučanj ovde skriva lika. |
-| **Delimična izloženost grupe** | Mixed exposure | Tačkice u punoj zoni ili isprekidani lukovi označavaju da bi samo jedan izabrani lik bio vidljiv na tom mestu. |
-| **Provera tačke** | Position preview | Otvoreno oko uz pokazivač znači da je lik izložen, precrtano da je skriven. Svaki lik se procenjuje na istoj tački. |
-| **Granica zona** | Zone boundary | Kraj pune površine na 7,5 m. Pre potvrde šunjanje štiti Kaina tek kad je ceo njegov otisak izvan pune zone. |
+| **Puna zona** | Solid zone | Na otvorenom prvih 7,5 m od stražara. Može da primeti Kaina u oba stava. |
+| **Dalja zona** | Far zone | Sledećih 7,5 m označavaju koncentrični lukovi. Ostaju vidljivi i kada se lik čučnjem sakrije pre potvrde. |
+| **Lukovi iza prepreke** | Low cover | I unutar bliže zone lukovi pokazuju mesto gde se vidi uspravna meta, a čučanj pomaže da se sakrije. |
+| **Delimična izloženost grupe** | Mixed exposure | Tačkice na podlozi ili preko lukova označavaju razliku u izloženosti izabranih likova sada ili kada ustanu. |
+| **Provera tačke** | Position preview | Otvoreno oko uz pokazivač znači da je lik izložen, precrtano da je skriven. Svaki izabrani lik se procenjuje u trenutnom stavu na istoj tački. Bez selekcije nema kartica. |
+| **Granica zona** | Zone boundary | Granica na otvorenom je na 7,5 m. Pre potvrde šunjanje štiti Kaina tek kad je ceo njegov otisak izvan pune zone. |
 | **Konus otkrivanja** | Detection cone | Unutrašnja obojena površina koja raste i opada. |
 | **Front otkrivanja** | Detection front | Pokretni luk na ivici unutrašnjeg konusa. |
 | **Domet otkrivanja** | Detection radius | Trenutno rastojanje fronta od stražara. |

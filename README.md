@@ -1,24 +1,27 @@
-# Bliss · Sight 09
+# Bliss · Sight 10
 
-Prototip za **Godot 4.8**. Grana `experiment/sight-09` nastavlja [Sight 08](docs/Sight08.md). [Sight 09](docs/Sight09.md) prikazuje domet u lukovima, zaklone iza različitih prepreka i rizik za jednog ili oba izabrana lika.
+Prototip za **Godot 4.8**. Grana `experiment/sight-10` nastavlja [Sight 09](docs/Sight09.md). [Sight 10](docs/Sight10.md) zadržava otvorene lukove i dok lik čuči. Konus pomaže da proceniš gde je rizično ustati. Oznaka uz miš procenjuje sadašnji stav.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/sight-09` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/sight-10` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
 
 ## Prvi prolaz
 
+**Prvo probaj Space** dok je Kain sam. Pritisni ga još jednom. Lukovi ostaju vidljivi van senke prepreke. Na tlu u daljoj zoni pre uzbune možeš videti oznaku **Skriven** dok Kain čuči i **Izložen** kad ustane. Crveni uzvičnik znači da potvrđenu metu neće sakriti sam čučanj na otvorenom.
+
 **Pritisni 3** ili klikni **Obojica** u donjem levom uglu. Pojaviće se probni plavi saputnik, uvećan na 138% Kainove visine. Pritisni **1** za Kaina ili **2** za saputnika. Isti izbor možeš da napraviš klikom, dodavanjem uz Shift ili okvirom.
 
 1. Dok Raziel gleda prema zidu, zaustavi osmatranje preko **F2 → Jedinice · Raziel → Ritam osmatranja** na nuli. U **Visoki zid** spusti visinu na **2,05 m**. Zatvori F2. Pomeri miš otprilike dva polja levo od sredine zida. Izmeni izbor tasterima 1, 2 i 3 dok miš ostaje na mestu.
-2. **Puna zona i neprekinuti lukovi** pokazuju gde su svi izabrani izloženi. **Tačkice i isprekidani lukovi** znače da je samo jedan izložen. Oznake pored kursora pokazuju kog bi Raziel tu mogao da primeti. Praznine između susednih lukova su deo šare. Ako nema selekcije, vidiš procenu za sve prisutne likove.
+2. **Puna zona** znači da posmatrač može da opazi i lik u čučnju. **Lukovi** označavaju daljinu ili zaklon dovoljan za čučanj. Razmaci među lukovima deo su šare. **Tačkice** upozoravaju na razliku između likova u trenutnom stavu ili pri ustajanju. Ako su obojica sakrivena, ustajanje višeg lika ipak može biti rizično.
 3. Pritisni **Space** sa jednim likom pa izaberi obojicu. Pre potvrđenog otkrivanja lik u čučnju može da se sakrije u daljoj zoni. Proveri i kretanje grupe, sprint i zaustavljanje. Promena selekcije ne sakriva lik koji je već pred Razielom.
 4. Za nepravilne zaklone skloni zid na 0 m. Uključi **F2 → Stub i stena**. Probaj različite položaje i visine, prvo zasebno pa zajedno. Za povratak na početnu solo probu klikni **Vrati početne vrednosti**.
-5. U **Lukovi i izloženost** menjaj razmak i debljinu lukova, tačkice i stabilnost prikaza. U **Družina** podešavaš saputnika i razmak pri grupnoj komandi. Na početku je uključen prikaz po stabilnim visinama za stav. Uz isključen prekidač projekcija prati vertikalne pokrete animacije. Za stvarnu detekciju uvek važe trenutna poza i širina grudi.
+5. Levi klik na prazno skida selekciju. Ostaje Razielov pogled sa senkama prepreka, bez grupnih tačkica i podataka o likovima. Izaberi ponovo 1, 2 ili 3.
+6. U **Lukovi i izloženost** menjaj razmak i debljinu, tačkice, **Lukovi iza niskog zaklona** i **Visina bez selekcije**. Prikaz koristi referentne visine. Ako isključiš **Stabilne visine uz kursor**, oznaka uz miš prati trenutnu vertikalnu pozu. U **Družina** podešavaš saputnika i grupni razmak. Stvarna detekcija uvek uzima trenutnu pozu i širinu grudi.
 
 ### Visina i litica
 
@@ -58,6 +61,7 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 
 ## Dokumentacija
 
+- [Lukovi u čučnju i prikaz bez selekcije](docs/Sight10.md) i [kontrolne vrednosti za Sight 10](docs/Sight10.sha256).
 - [Lukovi, izloženost i rezultati](docs/Sight09.md) i [kontrolne vrednosti za Sight 09](docs/Sight09.sha256).
 - [Visina, pogled i rezultati](docs/Sight08.md) i [kontrolne vrednosti za Sight 08](docs/Sight08.sha256).
 
