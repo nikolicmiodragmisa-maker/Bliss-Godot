@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Camera 04 · prevlačenje bez najava
+
+**[Proba za dizajnera](README.md#prvi-prolaz).** Godot 4.8, [navigation.tscn](game/navigation.tscn), grana `experiment/camera-04`, osnova `f83195e5`, implementacija `8d0a9e17`. [79 ulaza](docs/Camera04.sha256), [nalazi, provere i obnova](docs/Camera04.md). Lokalni paket u `../Arhiva Codex/Camera-04_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Na snimku Camera 03 F3 registruje još 29 pritisaka i 29 otpuštanja, uz 11 spajanja. Kartica izloženosti pojavljivala se i tokom neprekinutog zahvata. Camera 04 skriva najave tokom prevlačenja i do novog pokreta posle povratka kursora. Srednji taster proverava se i preko stanja prozora. Držanje G omogućava nezavisnu proveru istog pokreta.
+
+[Proba držanja](tests/drag_hold.gd) prošla je 518 provera bez prozora i četiri puta po 524 sa prikazom. U simulaciji je kamera nastavila da prati svaki pokret uprkos 29 prijavljenih otpuštanja dok stanje prozora ostaje pritisnuto. Prošli su i panel, selekcija, kretanje, vidljivost i poređenje simulacije i senzora na otvorenom sa Camera 03.
+
+**Sledeća provera** je fizički srednji taster uz F3 i poređenje sa držanjem G. Utvrditi šta Windows i Godot prijavljuju u trenutku zastoja. Ako se oba očitavanja promene dovoljno dugo, uzrok ostaje otvoren. Čeka se ocena dizajnera.
+
 ## 24. decembar 2026. · Camera 03 · držanje srednjeg tastera
 
 **[Proba za dizajnera](README.md#prvi-prolaz).** Godot 4.8, [navigation.tscn](game/navigation.tscn), grana `experiment/camera-03`, osnova `256af9cd`, implementacija `f6bb189a`. [79 ulaza](docs/Camera03.sha256), [izvori, merenja i obnova](docs/Camera03.md). Lokalna verzija u `../Arhiva Codex/Camera-03_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
