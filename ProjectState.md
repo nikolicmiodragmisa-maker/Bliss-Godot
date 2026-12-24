@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Architecture 03
+
+**[Odvajanje vida od konusa](docs/Architecture03.md) prošlo je automatizovane provere.** Kandidat na `experiment/architecture-03`, implementacija `824d0493`, polazi od `main` na `bdb431c`. Godot 4.8, [watch.tscn](game/watch.tscn), paket od 10.271.880 bajtova sa SHA-256 `d01adf11778fa31cd805262fd30fbfb5134a3cff58b1d015c53b98e83c410758`. Grana `main` i oznaka `sight-06` su sačuvane.
+
+Senzor čuva smer, a grafički čvor `Cone` je opcioni prikaz. Sva tri režima na 60 i 120 kadrova daju iste tragove kroz 1.440 koraka. Prošlo je 151 dodatnih provera i svih 51 snimaka se podudara. Bez grafike se puni zapis originalne putanje razlikovao od koraka 391. [Protokol i nalazi](docs/Architecture03.md) navode granice zaključka, kontrolne vrednosti i lokaciju dokaza.
+
+**Pre spajanja na main** dizajner treba da potvrdi kandidata. U slobodnoj igri proveriti čučanj pre i posle potvrde, V i gubitak kontakta iza luka. Predlog za Sight 07 je jedan visoki zid na istoj putanji, sa proverom obe ivice, zaklona pre i posle potvrde i usklađenosti crteža sa detekcijom. Navigacija i patroliranje su kasnije etape.
+
 ## 24. decembar 2026. · Architecture 02
 
 **[Pregled arhitekture](docs/Architecture02.md) je završen.** Grana `main` na početku pregleda je `987757b`. Svih 46 fajlova igre odgovara oznaci `sight-06` na `2c411d3f`. Izvorna implementacija je `6f07730e`, scena [watch.tscn](game/watch.tscn), paket `focus-e`. Pregledani su kod, modeli i postojeći zapisi. Igra i testovi nisu pokretani.

@@ -2,7 +2,7 @@
 
 Glavni privatni repozitorijum solo prototipa za **Godot 4.8**. Igrač upravlja Kainom na otvorenom polju. Raziel osmatra prostor, okreće se u mestu i prati metu pogledom.
 
-Grana `main` sadrži aktuelni projekat. Oznaka [sight-06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) čuva prihvaćenu verziju na commitu `2c411d3f`. Pre nastavka pročitaj [stanje projekta](ProjectState.md).
+Na grani `experiment/architecture-03` nalazi se [provera nezavisnosti vida od konusa](docs/Architecture03.md). Oznaka [sight-06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) čuva prihvaćenu verziju na commitu `2c411d3f`. Pre nastavka pročitaj [stanje projekta](ProjectState.md).
 
 ## Otvaranje
 
@@ -29,7 +29,7 @@ Desnim klikom pošalji Kaina u šrafirani deo konusa. Dok se vidi **?**, pritisn
 - [Pregled arhitekture](docs/Architecture02.md) pokazuje koji delovi podržavaju nove likove i šta treba proveriti pre prvog zida.
 - [Pojmovnik](docs/Pojmovnik.md) objašnjava zone, uočavanje, komande i kretanje.
 - [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. Borba i družina još nisu deo ove scene.
-- [Kontrolne vrednosti](docs/Sight06.sha256) pokrivaju izvorne fajlove igre u ovoj verziji. Putanje se računaju od korena repozitorijuma.
+- Kontrolne vrednosti za [Architecture 03](docs/Architecture03.sha256) i [prvobitni Sight 06](docs/Sight06.sha256) računaju se od korena repozitorijuma.
 
 ## Povratak na Sight 06
 
