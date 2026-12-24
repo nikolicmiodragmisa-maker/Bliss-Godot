@@ -67,7 +67,7 @@ func _run() -> void:
 	await _photo("movement")
 	_check(panel.drawer.visible and cam.size > original_size, "Open by mouse")
 	_check(cam.unproject_position(observer.position).x < panel.drawer.position.x, "Full field visible")
-	_check(panel.sections.size() == 18 and panel.entries.size() == 120, "All modules")
+	_check(panel.sections.size() == 18 and panel.entries.size() == 121, "All modules")
 	for row in panel.entries:
 		controls[row.key] = row.control
 	var bar: HSlider = controls.speed

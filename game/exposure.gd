@@ -16,6 +16,7 @@ const REJECTED := Color("ffac8c")
 @onready var font := ThemeDB.fallback_font
 var result: Array[bool] = []
 var pointer := Vector2(-1, -1)
+var _returned := Vector2(-1, -1)
 var _pixel := Vector2(-1, -1)
 var _slots: Array[Rect2] = []
 var _pressed := -1
@@ -30,13 +31,23 @@ var _mouse_info := ""
 
 func _ready() -> void:
 	process_physics_priority = 2
-	screen.drag_started.connect(_cancel_portrait)
+	screen.drag_started.connect(_begin_pan)
 	screen.cursor_returned.connect(_restore_pointer)
 	get_window().mouse_exited.connect(_leave)
 	get_window().focus_exited.connect(_leave)
 
+func _begin_pan() -> void:
+	_leave()
+	# Hide both the 3D targets and the 2D card before the next draw.
+	_clear_preview()
+	for ring in _rings.values():
+		ring.hide()
+	_paint.clear()
+	queue_redraw()
+
 func _restore_pointer(pixel: Vector2) -> void:
-	pointer = pixel
+	# Restoring the OS cursor is not an instruction to inspect the ground.
+	_returned = pixel
 
 func watch(unit) -> void:
 	unit.order_ended.connect(_report.bind(unit))
@@ -53,9 +64,7 @@ func _report(_id: int, code: StringName, unit) -> void:
 
 func _leave() -> void:
 	pointer = Vector2(-1, -1)
-	_cancel_portrait()
-
-func _cancel_portrait() -> void:
+	_returned = Vector2(-1, -1)
 	_pressed = -1
 
 func set_menu_open(active: bool) -> void:
@@ -65,6 +74,12 @@ func set_menu_open(active: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		if screen.dragging:
+			return
+		if _returned.x >= 0:
+			if event.position.distance_squared_to(_returned) <= 1.0:
+				return
+			_returned = Vector2(-1,-1)
 		pointer = event.position
 	elif _pressed >= 0 and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if not event.pressed:
@@ -85,11 +100,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 
-func _physics_process(_dt: float) -> void:
+func _clear_preview() -> void:
 	result.clear()
 	targets.clear()
 	_markers = []
 	_issues = []
+
+func _physics_process(_dt: float) -> void:
+	_clear_preview()
 	_lines = []
 	for unit in _notifications.keys():
 		var note: Array = _notifications[unit]
@@ -108,9 +126,9 @@ func _physics_process(_dt: float) -> void:
 		queue_redraw()
 
 func _inspect() -> void:
-	if field.selected.is_empty() or field._dragging:
+	if screen.dragging or screen.menu_open or field.selected.is_empty() or field._dragging:
 		return
-	var pixel: Vector2 = screen.preview_pixel(pointer)
+	var pixel := pointer
 	if pixel.x < 0 or get_viewport().gui_get_hovered_control():
 		return
 	for slot in _slots:
@@ -190,9 +208,9 @@ func _draw() -> void:
 	bounds.x -= field.view.right_inset
 	if not _mouse_info.is_empty():
 		var rows := _mouse_info.split("\n")
-		_plate(Rect2(14, 62, 360, 52), INK, Color("334652"))
-		_text(Vector2(26, 83), rows[0], GOLD)
-		_text(Vector2(26, 102), rows[1], PALE)
+		_plate(Rect2(14, 62, 360, 14 + 19 * rows.size()), INK, Color("334652"))
+		for i in rows.size():
+			_text(Vector2(26, 83 + 19 * i), rows[i], GOLD if i == 0 else PALE)
 	_slots.clear()
 	for i in _lines.size():
 		var w := minf(208, bounds.x - 12)

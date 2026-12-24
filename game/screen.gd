@@ -29,6 +29,7 @@ var fullscreen := false:
 			_sync_cursor.call_deferred()
 
 var _native := false
+var _middle_state: Callable
 var _focused := false
 var _armed := false
 var _pointer := Vector2.ZERO
@@ -38,6 +39,7 @@ var drag_gain := 1.0
 var orbit_gain := 0.32
 var invert_tilt := false
 var capture_drag := true
+var grab_with_g := true
 var release_ms := 100
 var show_mouse := false
 var key_speed := 12.0
@@ -45,6 +47,7 @@ var yaw_speed := 100.0
 var tilt_speed := 50.0
 var zoom_speed := 1.0
 var dragging := false
+var _key_drag := false
 var _orbiting := false
 var _captured := false
 var _last: Vector2
@@ -68,6 +71,8 @@ func _ready() -> void:
 	var window := get_window()
 	fullscreen = window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 	_native = DisplayServer.get_name() != "headless" and get_tree().get_script() == null
+	if _native:
+		_middle_state = _window_middle
 	if _native and not fullscreen and not OS.get_cmdline_args().has("--windowed"):
 		fullscreen = true
 	window.focus_entered.connect(_focus.bind(true))
@@ -96,28 +101,48 @@ func _sync_cursor() -> void:
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CONFINED if confine and _focused else Input.MOUSE_MODE_VISIBLE
 
-## Begin only on the playfield, after GUI dispatch. Own motion and release
-## before GUI dispatch until the button is released, even over a control.
+func _grab_key(event: InputEventKey) -> bool:
+	return event.physical_keycode == KEY_G or (event.physical_keycode == KEY_NONE and event.keycode == KEY_G)
+
+## Begin on the playfield after GUI dispatch. Keep the initiating device
+## in charge until release, even if the other device sends button events.
 func _unhandled_input(event: InputEvent) -> void:
 	if dragging or menu_open or (_native and not _focused):
 		return
-	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_MIDDLE:
+	if event is InputEventMouseButton:
+		if event.button_index != MOUSE_BUTTON_MIDDLE or not event.pressed or event.canceled:
+			return
+		_begin_drag(event.position, event.alt_pressed, false)
+	elif event is InputEventKey and grab_with_g and _grab_key(event):
+		if not event.pressed or event.echo or event.ctrl_pressed or event.meta_pressed:
+			return
+		if get_viewport().gui_get_hovered_control():
+			return
+		_begin_drag(get_viewport().get_mouse_position(), event.alt_pressed, true)
+	else:
 		return
-	if not event.pressed or event.canceled:
-		return
+	get_viewport().set_input_as_handled()
+
+func _begin_drag(pixel: Vector2, orbit: bool, keyboard: bool) -> void:
 	cancel_pan()
-	_last = event.position
-	_orbiting = event.alt_pressed
+	_last = pixel
+	_orbiting = orbit
+	_key_drag = keyboard
 	dragging = true
 	_captured = _native and capture_drag
 	_moves = 0
 	drag_started.emit()
 	_sync_cursor()
-	get_viewport().set_input_as_handled()
 
-func preview_pixel(pointer: Vector2) -> Vector2:
-	# Captured events report the centre of the window, not the aim point.
-	return _last if _captured else pointer
+func _window_middle() -> bool:
+	# On Windows the display server queries the window's GetKeyState.
+	# Input alone reflects the events we are trying to cross-check.
+	if OS.get_name() == "Windows":
+		return bool(DisplayServer.mouse_get_button_state() & MOUSE_BUTTON_MASK_MIDDLE)
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
+
+func _still_down() -> bool:
+	return _middle_state.is_valid() and _middle_state.call()
 
 func mouse_readout() -> String:
 	var state := _status
@@ -125,8 +150,14 @@ func mouse_readout() -> String:
 		state = "Okret" if _orbiting else "Pomeranje"
 		if _up_at >= 0:
 			state = "Provera otpuštanja"
-	return "MMB   %s   ·   Pokreti %d\nPritisci %d   ·   Otpuštanja %d   ·   Spojeno %d" % [
-		state, _moves, _presses, _releases, _bridged]
+	var source := "G" if _key_drag else "MMB"
+	var info := "%s   %s   ·   Pokreti %d\nPritisci %d   ·   Otpuštanja %d   ·   Spojeno %d" % [
+		source, state, _moves, _presses, _releases, _bridged]
+	if _native and _focused and OS.get_name() == "Windows":
+		info += "\nMMB   Windows %s   ·   Godot %s" % [
+			"dole" if _window_middle() else "gore",
+			"dole" if Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) else "gore"]
+	return info
 
 func _drag(delta: Vector2) -> void:
 	if delta.is_zero_approx():
@@ -143,15 +174,16 @@ func _release(reason := "Prekinuto") -> void:
 		return
 	_status = reason
 	dragging = false
+	_key_drag = false
 	_up_at = -1
 	_pending_motion = Vector2.ZERO
 	if _captured:
 		_captured = false
 		_sync_cursor()
-		if _focused:
-			if _native:
-				get_viewport().warp_mouse(_last)
-			cursor_returned.emit(_last)
+		if _focused and _native:
+			get_viewport().warp_mouse(_last)
+	if _focused:
+		cursor_returned.emit(_last)
 
 func _finish_drag() -> void:
 	# After a real release, subsequent motion belongs to the pointer.
@@ -165,15 +197,13 @@ func _limit_pixel(pixel: Vector2) -> Vector2:
 func _reconcile(pressed: bool, now: int) -> void:
 	# A short up/down pair must not toggle OS capture or re-anchor the drag.
 	# Stop moving the camera immediately. Replay only if the press returns.
-	if _up_at >= 0 and now - _up_at >= release_ms:
-		_finish_drag()
-	elif pressed:
+	if pressed:
 		if _up_at >= 0:
 			_up_at = -1
 			_bridged += 1
 			_drag(_pending_motion)
 			_pending_motion = Vector2.ZERO
-	elif not _captured or release_ms == 0:
+	elif not _captured or release_ms == 0 or (_up_at >= 0 and now - _up_at >= release_ms):
 		_finish_drag()
 	elif _up_at < 0:
 		_up_at = now
@@ -186,12 +216,14 @@ func _drag_input(event: InputEventMouse) -> bool:
 			_last = event.position
 		elif _up_at >= 0:
 			_pending_motion += event.relative
-			_reconcile(false, now)
+			_reconcile(_still_down(), now)
 		else:
 			_drag(event.relative)
 		return true
 	if not event is InputEventMouseButton:
 		return false
+	if _key_drag:
+		return true
 	var middle: bool = event.button_index == MOUSE_BUTTON_MIDDLE
 	if _up_at >= 0 and event.pressed:
 		if not middle or event.alt_pressed != _orbiting or now - _up_at >= release_ms:
@@ -208,7 +240,7 @@ func _drag_input(event: InputEventMouse) -> bool:
 	if not _captured and not event.pressed:
 		_drag(event.position - _last)
 		_last = event.position
-	_reconcile(event.pressed, now)
+	_reconcile(event.pressed or _still_down(), now)
 	return true
 
 func cancel_controls() -> void:
@@ -236,6 +268,11 @@ func cancel_pan() -> void:
 	_velocity = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
+	if dragging and event is InputEventKey and _grab_key(event):
+		if _key_drag and not event.pressed:
+			_finish_drag()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 		if event.pressed:
 			_presses += 1
@@ -290,10 +327,10 @@ func _direction(point: Vector2, rect: Rect2) -> Vector2:
 
 func _process(delta: float) -> void:
 	if dragging:
-		if _native:
-			_reconcile(Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE), Time.get_ticks_msec())
-		elif _up_at >= 0:
-			_reconcile(false, Time.get_ticks_msec())
+		if _key_drag:
+			return
+		if _middle_state.is_valid() or _up_at >= 0:
+			_reconcile(_still_down(), Time.get_ticks_msec())
 		return
 	if _focused and not _held.is_empty():
 		_keyboard(delta)

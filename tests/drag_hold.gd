@@ -55,6 +55,12 @@ func grab(pixel: Vector2) -> void:
 	check(screen.dragging and not screen._native, "Grab starts in the field")
 	screen._captured = true
 
+func no_hover() -> bool:
+	for ring in hud._rings.values():
+		if ring.visible:
+			return false
+	return hud.result.is_empty() and hud.targets.is_empty() and hud._markers.is_empty()
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
@@ -68,6 +74,8 @@ func run() -> void:
 	view = world.view
 	screen = view.get_node("Screen")
 	hud = world.get_node("Exposure")
+	world.get_node("Parameters").guard.scan_rate = 0
+	world.get_node("Parameters").observer.track_target = false
 	centre = root.get_visible_rect().size * 0.5
 	await frames()
 	screen._focus(true)
@@ -77,14 +85,7 @@ func run() -> void:
 	grab(start)
 	motion(centre, Vector2(3, 0))
 	await frames()
-	check(hud._markers.size() == 2 and hud._pixel.is_equal_approx(start), "K/S while grabbing Kain")
-	# Camera 02 control. Do not warp the desktop in the old implementation.
-	if not screen.has_method("preview_pixel"):
-		screen._captured = false
-		button(centre, false)
-		print("Camera 02 markers during drag=",hud._markers.size())
-		quit(int(errors > 0))
-		return
+	check(no_hover(), "No targets over Kain during grab")
 	screen._focus(true)
 	check(screen.dragging, "Duplicate focus notification")
 	tap(KEY_F3)
@@ -104,7 +105,7 @@ func run() -> void:
 		await frames(1)
 		check(view.unproject_position(expected).distance_to(start + movement) < 0.1, "Every delta exactly once")
 		check(screen.dragging and screen._captured and not screen._armed, "Uninterrupted capture")
-		check(hud._markers.size() == 2 and hud._pixel.is_equal_approx(start), "No centre jump or missing preview")
+		check(no_hover(), "Hidden preview stays hidden")
 	check(screen._bridged == 12 and screen._presses == 13 and screen._releases == 12, "Button counts")
 	check(screen.show_mouse and hud._mouse_info.contains("Spojeno 12"), "Diagnostic display")
 	check(world.selected.size() == 2 and not world.actor.active_order and not world.partner.active_order, "Orders unchanged")
@@ -119,10 +120,13 @@ func run() -> void:
 	screen._reconcile(false, screen._up_at + screen.release_ms)
 	await frames()
 	check(not screen.dragging and stopped == view.global_transform, "Real release, no drift")
-	check(hud._pixel.is_equal_approx(start + Vector2(2, 3)), "Pointer gets post-release travel")
+	check(hud._returned.is_equal_approx(start + Vector2(2, 3)) and no_hover(), "Return does not inspect the ground")
 	tap(KEY_HOME)
 	await interruptions()
 	await selection_overlap()
+	await hover()
+	await window_state()
+	await alternate()
 	await next_click()
 	await input_stream()
 	print("Middle hold ",root.size," checks=",checks," failures=",errors)
@@ -184,7 +188,108 @@ func selection_overlap() -> void:
 	motion(centre, Vector2.ONE)
 	await frames()
 	check(not world._dragging and not world.box.visible, "Grab cancels selection box")
-	check(screen.dragging and world.selected.size() == 2 and hud._markers.size() == 2, "Selection retained")
+	check(screen.dragging and world.selected.size() == 2 and no_hover(), "Selection retained")
+	tap(KEY_HOME)
+
+func hover() -> void:
+	var p: Vector2 = view.unproject_position(Vector3(7,0,0.9))
+	motion(p)
+	await frames()
+	check(hud.result.size() == 2 and hud._markers.size() == 2, "Card and two previews before grab")
+	await photo("before")
+	grab(p)
+	check(no_hover(), "Hide on press even before physics")
+	motion(centre, Vector2(2, 0))
+	await frames()
+	check(no_hover(), "No card in a live cone")
+	await photo("during")
+	button(centre, false)
+	check(no_hover(), "No hover on tentative up")
+	button(centre, true)
+	await frames()
+	check(screen.dragging and no_hover(), "Rejoined without a flash")
+	button(centre, false)
+	screen._reconcile(false, screen._up_at + screen.release_ms)
+	motion(p.round())
+	await frames()
+	check(no_hover(), "Warp on release stays quiet")
+	motion(p + Vector2(2,0))
+	await frames()
+	check(hud.result.size() == 2 and hud._markers.size() == 2, "Intentional move restores preview")
+	await photo("after")
+	button(p, true, MOUSE_BUTTON_MIDDLE, true)
+	motion(p + Vector2(3,0))
+	await frames()
+	check(screen._orbiting and no_hover(), "Alt and visible pointer")
+	button(p, false)
+	tap(KEY_HOME)
+
+func photo(name: String) -> void:
+	if folder.is_empty():
+		return
+	await RenderingServer.frame_post_draw
+	check(root.get_texture().get_image().save_png(folder.path_join(name + ".png")) == OK, name)
+
+func hold_key(down: bool, alt := false) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_G
+	e.pressed = down
+	e.alt_pressed = alt
+	root.push_input(e, true)
+
+func window_state() -> void:
+	# Simulate disagreement without capturing or querying the user's mouse.
+	var window := {"down": true}
+	screen._middle_state = func(): return window.down
+	grab(centre)
+	var initial: Vector3 = view._anchor(centre)
+	var old_count: int = screen._releases
+	for i in 29:
+		button(centre, false)
+		motion(centre, Vector2(1,0))
+		await frames(1)
+		check(screen.dragging and screen._up_at == -1 and no_hover(), "Held window state wins over event")
+		check(view.unproject_position(initial).distance_to(centre + Vector2(i+1,0)) < 0.1, "No one-frame stall")
+		button(centre, true)
+	check(screen._releases == old_count + 29, "Count received events even if ignored")
+	window.down = false
+	button(centre, false)
+	check(screen._up_at >= 0, "Both sources agree on release")
+	var deadline := Time.get_ticks_msec() + 500
+	while screen.dragging and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(not screen.dragging and no_hover(), "Real release ends without a hover flash")
+	screen._middle_state = Callable()
+	tap(KEY_HOME)
+
+func alternate() -> void:
+	motion(centre)
+	hold_key(true)
+	check(screen.dragging and screen._key_drag, "G starts independent drag")
+	screen._captured = true
+	var initial: Vector3 = view._anchor(centre)
+	var old_count: int = screen._presses
+	for i in 29:
+		button(centre, true)
+		motion(centre, Vector2(1,0))
+		button(centre, false)
+		await frames(1)
+		check(screen.dragging and screen._up_at == -1 and no_hover(), "G survives button noise")
+	check(screen._presses - old_count == 29, "MMB events still observable")
+	check(view.unproject_position(initial).distance_to(centre + Vector2(29,0)) < 0.1, "Independent movement")
+	hold_key(false)
+	check(not screen.dragging and not screen._captured, "G releases immediately")
+	hold_key(true, true)
+	check(screen._orbiting and screen._key_drag, "Alt G rotates")
+	screen._focus(false)
+	check(not screen.dragging, "G focus loss")
+	screen._focus(true)
+	hold_key(false)
+	screen.grab_with_g = false
+	hold_key(true)
+	check(not screen.dragging, "G disabled")
+	hold_key(false)
+	screen.grab_with_g = true
 	tap(KEY_HOME)
 
 func next_click() -> void:
