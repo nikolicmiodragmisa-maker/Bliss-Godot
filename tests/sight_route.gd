@@ -38,7 +38,7 @@ func _run() -> void:
 		return
 	trace.store_line("tick,x,z,low,head_deg,body_deg,front_m,state")
 	sensor.store_line("tick,axis_x,axis_z,order,input")
-	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	world = load("res://watch.tscn").instantiate()
 	guard = world.get_node("Sentry")
 	# Exercise startup without a node, including all @onready initializers.
 	if mode == "absent":

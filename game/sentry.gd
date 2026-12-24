@@ -2,6 +2,7 @@ extends Node3D
 ## Flat-ground sight. Sensor-local -Z follows the gaze. The radial front belongs to
 ## the observer, so a brief exit retains exactly the distance not yet lost.
 const Unit = preload("res://unit.gd")
+const WallShadow = preload("res://wall_shadow.gd")
 const MARGIN := Unit.ARRIVAL_EPSILON
 const GOLD := Color("ffc465")
 const EMBER := Color("ff9556")
@@ -9,6 +10,7 @@ const RED := Color("ff5047")
 enum State { IDLE, ACQUIRING, DETECTED, DECAYING }
 
 @export var target: Unit
+@export var wall: CollisionShape3D
 @export_range(0.1, 32.0, 0.1, "suffix:m") var reach := 15.0:
 	set(value):
 		reach = value
@@ -38,6 +40,7 @@ var _previous_front := 0.0
 var _before_contact := 0.0
 var _was_detected := false
 var _edge: Vector2
+var _shadow: WallShadow
 var _local_sight := Basis.IDENTITY
 var _previous_sight := Basis.IDENTITY
 ## World-space bearing. The optional decal only receives a copy of this pose.
@@ -55,6 +58,11 @@ var _displayed := -1
 
 func _ready() -> void:
 	process_physics_priority = 1  # After both locomotion and the guard's pose.
+	if wall:
+		_shadow = WallShadow.new(global_position, wall)
+		if _material:
+			_material.set_shader_parameter("wall_planes", _shadow.planes)
+			_material.set_shader_parameter("has_wall", true)
 	_aim()
 	_previous_sight = sight_basis
 	_sync_sector()
@@ -98,16 +106,26 @@ func _touch(point: Vector3, radius: float, facing: Basis) -> float:
 	# Fold left and right together. If the centre is within the angle,
 	# the nearest point is directly on the line from observer to centre.
 	var outside := offset.x * _edge.x - offset.y * _edge.y
-	if outside <= 0.0:
-		return distance - radius
 	if outside > radius + MARGIN:
 		return INF
-	# A grazing target has its centre outside the angle. The first hit
-	# is the near endpoint of the chord cut by the closest boundary ray.
-	var along := offset.x * _edge.y + offset.y * _edge.x
-	if along <= 0.0:
-		return INF
-	return along - sqrt(maxf(0.0, radius * radius - outside * outside))
+	var touch := distance - radius
+	if outside > 0.0:
+		# The nearest point is on the chord cut by the closer sector edge.
+		var along := offset.x * _edge.y + offset.y * _edge.x
+		if along <= 0.0:
+			return INF
+		touch = along - sqrt(maxf(0.0, radius * radius - outside * outside))
+	if not _shadow:
+		return touch
+	var delta := point - global_position
+	var center := Vector2(delta.x, delta.z)
+	var forward := Vector2(-facing.z.x, -facing.z.z)
+	var ray := center.normalized()
+	if outside > 0.0:
+		ray = forward * _edge.x + Vector2(facing.x.x, facing.x.z) * (signf(p.x) * _edge.y)
+	if not _shadow.covers(ray * touch, MARGIN):
+		return touch
+	return _shadow.exposed_touch(center, radius, forward, _edge, MARGIN)
 
 func contains(point: Vector3) -> bool:
 	return first_touch(point, 0.0) <= reach + MARGIN

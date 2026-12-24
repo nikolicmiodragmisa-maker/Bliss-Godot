@@ -7,13 +7,17 @@ uniform float front;
 uniform vec2 edge;
 uniform float margin;
 uniform bool detected;
+uniform bool has_wall = false;
+uniform vec3 wall_planes[4];
 uniform vec3 gold : source_color = vec3(1.0, 0.77, 0.40);
 uniform vec3 ember : source_color = vec3(1.0, 0.43, 0.20);
 uniform vec3 red : source_color = vec3(1.0, 0.25, 0.22);
 varying vec2 ground;
+varying vec2 from_apex;
 
 void vertex() {
 	ground = VERTEX.xz;
+	from_apex = (MODEL_MATRIX * vec4(VERTEX, 0.0)).xz;
 }
 
 void fragment() {
@@ -21,6 +25,14 @@ void fragment() {
 	float radius = length(ground);
 	float side = -ground.y * edge.y - abs(ground.x) * edge.x;
 	float inset = min(reach - radius, side) + margin;
+	if (has_wall) {
+		// The same observer-relative half-planes as the sensor. Clip the
+		// outline, stripes and both alert colours together as the gaze turns.
+		vec3 p = vec3(from_apex, 1.0);
+		float sides = max(dot(wall_planes[0], p), dot(wall_planes[1], p));
+		float faces = max(dot(wall_planes[2], p), dot(wall_planes[3], p));
+		inset = min(inset, max(sides, faces) - margin);
+	}
 	float pixels = inset / max(fwidth(inset), 0.00001);
 	float coverage = smoothstep(-0.5, 0.5, pixels);
 	float rim = 1.0 - smoothstep(0.8, 1.8, pixels);

@@ -5,6 +5,7 @@
 .gitignore text eol=lf
 game/** -text
 tests/*.gd text eol=lf
+tests/*.py text eol=lf
 *.glb binary
 *.jpg binary
 *.png binary

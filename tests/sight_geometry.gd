@@ -11,7 +11,7 @@ func _check(ok: bool, description: String) -> void:
 		failures += 1
 
 func _run() -> void:
-	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	var world = load("res://watch.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	var guard = world.get_node("Sentry")
