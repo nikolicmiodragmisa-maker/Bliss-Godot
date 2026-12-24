@@ -10,6 +10,8 @@ const MINT := Color("7fe2bb")
 const RAIL := Color("364954")
 @onready var drawer := PanelContainer.new()
 @onready var opener := Button.new()
+@onready var menu := preload("res://game_menu.gd").new()
+@onready var menu_tab := Button.new()
 @onready var groups := VBoxContainer.new()
 @onready var scroll := ScrollContainer.new()
 var footer: Label
@@ -86,6 +88,13 @@ func build() -> void:
 	scroll.add_child(groups)
 	footer = _label(layout, "", MUTED, 12)
 	_button(layout, "Vrati početne vrednosti", GOLD).pressed.connect(restore_defaults)
+	add_child(menu)
+	add_child(menu_tab)
+	_style(menu_tab, "  Meni    F1  ", GOLD, 15)
+	menu_tab.custom_minimum_size = Vector2(116, 38)
+	menu_tab.position = Vector2(14, 14)
+	menu_tab.mouse_force_pass_scroll_events = false
+	menu_tab.pressed.connect(toggle_menu)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	set_process(false)
@@ -93,25 +102,47 @@ func build() -> void:
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
 	opener.position = Vector2(view.x - 160, 14)
-	opener.visible = not drawer.visible and view.x >= 300.0
+	opener.visible = not drawer.visible and not menu.visible and view.x >= 300.0
 	var width := clampf(view.x * 0.29, 310.0, 368.0)
+	menu_tab.visible = view.x >= 300.0 and (not drawer.visible or view.x >= width + 150.0)
 	drawer.position = Vector2(maxf(0.0, view.x - width - 10.0), 10)
 	drawer.size = Vector2(width, maxf(200, view.y - 20.0))
 	get_node("../View").right_inset = width + 16.0 if drawer.visible and view.x >= 640 else 0.0
+	get_node("../View/Screen").panel_open = drawer.visible or menu.visible
+
+func toggle_menu() -> void:
+	_show_panel(null if menu.visible else menu)
 
 func toggle_panel() -> void:
-	drawer.visible = not drawer.visible
-	get_node("../View/Screen").panel_open = drawer.visible
+	_show_panel(null if drawer.visible else drawer)
+
+func _show_panel(active: Control) -> void:
+	drawer.visible = active == drawer
+	if menu.visible != (active == menu):
+		menu.visible = active == menu
+		if menu.visible:
+			get_parent().cancel_drag()
+			menu.open_list()
+		get_node("../Exposure").set_menu_open(menu.visible)
+		menu_tab.text = "  Zatvori    F1  " if menu.visible else "  Meni    F1  "
 	set_process(drawer.visible)
 	_layout()
 	if drawer.visible:
 		_refresh()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F2 or (drawer.visible and event.keycode == KEY_ESCAPE):
-			toggle_panel()
-			get_viewport().set_input_as_handled()
+	if not event is InputEventKey:
+		return
+	if event.pressed and not event.echo and event.keycode == KEY_F1:
+		toggle_menu()
+	elif menu.visible:
+		if not menu.handle_key(event):
+			return
+	elif event.pressed and not event.echo and (event.keycode == KEY_F2 or (drawer.visible and event.keycode == KEY_ESCAPE)):
+		toggle_panel()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 func group(title: String, expanded := false) -> void:
 	var heading := _button(groups, "  " + title, GOLD, 15)

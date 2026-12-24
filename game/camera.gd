@@ -47,12 +47,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		zoom *= pow(zoom_step, steps)
 		pan(anchor - _anchor(event.position))
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_HOME:
-		global_position = _home + (focus.global_position if focus else Vector3.ZERO)
-		zoom = 1.0
-		pan(Vector3.ZERO)
+		return_home()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+func return_home() -> void:
+	global_position = _home + (focus.global_position if focus else Vector3.ZERO)
+	zoom = 1.0
+	pan(Vector3.ZERO)
 
 func pan(offset: Vector3) -> void:
 	global_position += offset

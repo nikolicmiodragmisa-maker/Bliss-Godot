@@ -26,6 +26,11 @@ func _leave() -> void:
 	pointer = Vector2(-1, -1)
 	_pressed = -1
 
+func set_menu_open(active: bool) -> void:
+	# These hot spots usually see the click before GUI controls do.
+	_leave()
+	set_process_input(not active)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		pointer = event.position

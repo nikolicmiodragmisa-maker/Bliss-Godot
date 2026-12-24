@@ -70,7 +70,7 @@ func _ready() -> void:
 	members.append(actor)
 	_pick.register(actor, $Unit/Kain.find_children("*", "MeshInstance3D", true, false))
 	_select(true)
-	get_window().focus_exited.connect(_cancel_drag)
+	get_window().focus_exited.connect(cancel_drag)
 
 func _add_partner() -> void:
 	if not partner:
@@ -136,7 +136,7 @@ func preview_units() -> Array[Unit]:
 func request_slot(slot: int) -> void:
 	_requests.append(select_slot.bind(slot))
 
-func _cancel_drag() -> void:
+func cancel_drag() -> void:
 	# Clear the click pair in input order, including moves still waiting
 	# for the next physics tick when the window loses focus.
 	_requests.append(_break_pair)
@@ -157,7 +157,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start = event.position
 			_dragging = true
 		elif _dragging:
-			_cancel_drag()
+			cancel_drag()
 			var rect := Rect2(_start, event.position - _start).abs()
 			if rect.size.length() < 4.0:
 				rect = Rect2(event.position, Vector2.ZERO).grow(2.0)
