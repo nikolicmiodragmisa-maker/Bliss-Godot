@@ -68,6 +68,7 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 
 ## Dokumentacija
 
+- [Ideje dizajnera i Codexa](docs/Ideje.md) za buduće probe, dogovoreni smer i otvorena pitanja.
 - [Granica čučnja prema visini](docs/Sight11.md) i [kontrolne vrednosti za Sight 11](docs/Sight11.sha256).
 - [Meni, prečice i provera izlaska](docs/Menu01.md) i [kontrolne vrednosti za Meni 01](docs/Menu01.sha256).
 - [Lukovi u čučnju i prikaz bez selekcije](docs/Sight10.md) i [kontrolne vrednosti za Sight 10](docs/Sight10.sha256).

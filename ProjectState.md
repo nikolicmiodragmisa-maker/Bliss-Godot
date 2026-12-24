@@ -1,5 +1,11 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Ideje pre navigacije
+
+**Samo dokumentacija.** [Beležnica ideja](docs/Ideje.md) odvaja dogovoreni smer od predloga dizajnera i Codexa. Prohodnost se menja tokom igre. Za grupni klik predvideti mesta za pojedinačne likove i prikaz njihovih odredišta. [Sight 11](docs/Sight11.md) ostaje igriva osnova na grani `experiment/sight-11` od `669b4597`, izvoz `33d8f97d`. Nema novih merenja igre. Prethodni zapis čuva rezultate i ručnu probu.
+
+**Predlog po odobrenju.** Pre obilaska zida u Navigation 01, u Navigation 00 proveriti odredište sa površinom, prostor za telo i razliku između jednog naloga i više deonica puta. Prvi primer je grupni klik 70 cm od kraja zida duž njegove ose. [Provera pod mišem](game/exposure.gd#L75) koristi jedno mesto, a [nalog](game/field.gd#L227) pomera svaki cilj za 72,5 cm. Po računici Kainov cilj pada 2,5 cm unutar zida. Proveriti najavljena i stvarna mesta za oba lika i sačuvati ponašanje na otvorenom. Implementacija i prihvatanje na `main` ostaju odvojene odluke dizajnera.
+
 ## 24. decembar 2026. · Sight 11 · veličina i šunjanje
 
 **[Sight 11 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/sight-11` nastavlja Meni 01 na `666a8e55`. Pravilo `b5097f3a`, igrivi izvoz sa ispravljenim naslovom `33d8f97d`, Godot 4.8, [wall.tscn](game/wall.tscn), [70 izvora](docs/Sight11.sha256). [Rezultati i obnova](docs/Sight11.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sight-11_2026-12-24/play/`. Glavna grana ostaje na `ee35d6ea`.
