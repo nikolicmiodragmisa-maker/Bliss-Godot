@@ -3,6 +3,8 @@ extends Node3D
 ## the observer, so a brief exit retains exactly the distance not yet lost.
 const Unit = preload("res://unit.gd")
 const WallShadow = preload("res://wall_shadow.gd")
+const Field = preload("res://field.gd")
+const GuardPose = preload("res://idle.gd")
 const MARGIN := Unit.ARRIVAL_EPSILON
 const GOLD := Color("ffc465")
 const EMBER := Color("ff9556")
@@ -72,6 +74,9 @@ var sight_basis: Basis:
 		return global_basis * _local_sight
 
 var _displayed := -1
+@onready var _field := get_parent() as Field
+@onready var _guard := $Guard as GuardPose
+var reduced := false
 @onready var _cone := get_node_or_null("Cone") as MeshInstance3D
 @onready var _material: ShaderMaterial = _cone.material_override if _cone else null
 @onready var _marker: MeshInstance3D = $Direction
@@ -97,7 +102,7 @@ func refresh_wall() -> void:
 ## Project the face onto the ground without swinging the body or moving
 ## the apex. At a vertical gaze keep the last defined horizontal bearing.
 func _aim() -> void:
-	var look: Vector3 = global_basis.inverse() * $Guard.gaze()
+	var look: Vector3 = global_basis.inverse() * _guard.gaze()
 	if is_zero_approx(look.x) and is_zero_approx(look.z):
 		return
 	var yaw := atan2(-look.x, -look.z)
@@ -180,11 +185,48 @@ func _classify(touch: float, extent: float) -> State:
 		return State.DECAYING if extent > 0.0 else State.IDLE
 	return State.DETECTED if extent + MARGIN >= touch else State.ACQUIRING
 
+## A visible cone, a possible contact or a returning pose always gets a
+## full update. The radius test precedes the camera test even off screen.
+func _distant_idle() -> bool:
+	if not _field or not _field.reduce_distant_idle or _field.idle_interval <= 1:
+		return false
+	if state != State.IDLE or _displayed != State.IDLE or not is_instance_valid(target):
+		return false
+	var diff := target.global_position - global_position
+	var wake := reach + target.footprint_radius + MARGIN + _field.wake_margin
+	if diff.x * diff.x + diff.z * diff.z <= wake * wake:
+		return false
+	if not _guard.steady_idle():
+		return false
+	var view := get_viewport().get_camera_3d()
+	if not view or view.projection != Camera3D.PROJECTION_ORTHOGONAL:
+		return false
+	# Reserve space for the wings, head, shadow and any visible part of the cone.
+	var radius := maxf(4.0, reach + 0.1 if cone_visible else 0.0)
+	var rect := get_viewport().get_visible_rect()
+	var span := rect.size.y if view.keep_aspect == Camera3D.KEEP_HEIGHT else rect.size.x
+	return not rect.grow(radius * span / view.size).has_point(view.unproject_position(global_position))
+
 func _physics_process(delta: float) -> void:
+	var was_reduced := reduced
+	reduced = _distant_idle()
+	if was_reduced != reduced:
+		_guard.set_process(not reduced)
+		set_process(not reduced)
+	# Stagger samples among siblings. Only the idle scan may accumulate time.
+	if reduced and (Engine.get_physics_frames() + get_index()) % _field.idle_interval != 0:
+		_guard.defer_scan(delta)
+		return
 	_was_detected = detected
 	_previous_sight = sight_basis
-	$Guard.watch(delta, _bearing())
+	_guard.watch(delta, _bearing())
 	_aim()
+	if was_reduced and not reduced:
+		_previous_sight = sight_basis
+		_guard.match_previous_pose()
+		reset_physics_interpolation()
+	if reduced:
+		return
 	var touch := INF
 	if is_instance_valid(target):
 		touch = _visible_touch(target.global_position, sight_basis, _was_detected)

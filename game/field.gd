@@ -8,6 +8,11 @@ const FLOOR := 1
 @export var double_click_pixels := 18.0
 @export var double_click_metres := 0.75
 @export var allow_sprint := true
+## One policy shared by all observers in this field. Physics still checks
+## the player and the camera on every tick, including during a sprint.
+@export var reduce_distant_idle := true
+@export_range(1, 30) var idle_interval := 6
+@export_range(0, 12, 0.1) var wake_margin := 2.0
 
 @onready var actor: Unit = $Unit
 @onready var view: Camera = $View

@@ -20,8 +20,8 @@ func _run() -> void:
 	print("CPU ", OS.get_processor_name(), " GPU ", RenderingServer.get_video_adapter_name())
 	if args.size() == 2 and args[1] == "queries":
 		_queries()
-	elif args.size() == 4 and args[3] in ["active", "sleep"]:
-		await _scene(int(args[1]), int(args[2]), args[3] == "sleep")
+	elif args.size() == 4 and args[3] in ["active", "sleep", "skin_off", "display_off", "frozen_pose", "passive", "hidden"]:
+		await _scene(int(args[1]), int(args[2]), args[3])
 	else:
 		quit(2)
 		return
@@ -56,7 +56,7 @@ func _queries() -> void:
 			print(scene, " queries=", count, " mean_us=", total / 600.0)
 		world.free()
 
-func _scene(nearby: int, distant: int, sleep_far: bool) -> void:
+func _scene(nearby: int, distant: int, mode: String) -> void:
 	# A single normal scene and only the observer subtree of each extra
 	# instance. All guards share one target and wall, never a pose.
 	var scene: PackedScene = load("res://wall.tscn")
@@ -74,7 +74,7 @@ func _scene(nearby: int, distant: int, sleep_far: bool) -> void:
 		guard.get_node("Cone").hide()
 		if far_away:
 			guard.position = Vector3(48 + (i % 25) * 2, 0, floori(i / 25.0) * 2)
-			if sleep_far:
+			if mode == "sleep":
 				guard.hide()
 				guard.process_mode = Node.PROCESS_MODE_DISABLED
 		else:
@@ -83,6 +83,20 @@ func _scene(nearby: int, distant: int, sleep_far: bool) -> void:
 		world.add_child(guard)
 	root.add_child(world)
 	current_scene = world
+	# Diagnostic controls on the same pack. Only the extra actors change.
+	# With a distant population, leave all ten nearby actors untouched.
+	for i in range(nearby if distant else 1, guards.size()):
+		var extra = guards[i]
+		if mode == "hidden":
+			extra.hide()
+		if mode in ["skin_off", "display_off", "frozen_pose", "passive"]:
+			extra.get_node("Guard").set_process(false)
+		if mode in ["display_off", "frozen_pose", "passive"]:
+			extra.set_process(false)
+		if mode in ["frozen_pose", "passive"]:
+			extra.get_node("Guard/AnimationPlayer").pause()
+		if mode == "passive":
+			extra.set_physics_process(false)
 	for i in WARMUP:
 		await RenderingServer.frame_post_draw
 	var active := 0
@@ -100,9 +114,16 @@ func _scene(nearby: int, distant: int, sleep_far: bool) -> void:
 		timings.append(now - previous)
 		previous = now
 	var steps := Engine.get_physics_frames() - physics
+	if mode == "active" and "reduced" in original:
+		var reduced := 0
+		for guard in guards:
+			reduced += int(guard.reduced)
+		print("reduced=", reduced, " full=", guards.size() - reduced)
+		if reduced != distant:
+			push_error("Wrong population of reduced observers")
 	var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	print("steps=", steps, " frames=", timings.size(), " last_draw_calls=", calls)
-	if steps != SAMPLES or on_screen != nearby or active != nearby + (0 if sleep_far else distant):
+	if steps != SAMPLES or on_screen != nearby or active != nearby + (0 if mode == "sleep" else distant) or root.size != Vector2i(1280, 720):
 		push_error("Invalid workload")
 	output.store_line("near,far,active,sample,usec")
 	for i in timings.size():

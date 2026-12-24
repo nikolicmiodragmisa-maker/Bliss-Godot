@@ -61,6 +61,7 @@ func _row(parent: Control) -> HBoxContainer:
 func build() -> void:
 	add_child(opener)
 	_style(opener, "  Parametri    F2  ", GOLD, 15)
+	opener.tooltip_text = "F11   Ceo ekran / prozor\nF10   Zadrži / oslobodi kursor\nHome   Vrati kameru"
 	opener.custom_minimum_size = Vector2(146, 38)
 	opener.pressed.connect(toggle_panel)
 	add_child(drawer)
@@ -100,6 +101,7 @@ func _layout() -> void:
 
 func toggle_panel() -> void:
 	drawer.visible = not drawer.visible
+	get_node("../View/Screen").panel_open = drawer.visible
 	set_process(drawer.visible)
 	_layout()
 	if drawer.visible:

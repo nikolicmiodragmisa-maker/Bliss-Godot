@@ -49,6 +49,8 @@ func _run() -> void:
 		quit(2)
 		return
 	folder = args[0]
+	if args.size() > 1:
+		_check("%dx%d" % [root.size.x, root.size.y] == args[1], "Requested resolution")
 	world = load("res://wall.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
@@ -65,7 +67,7 @@ func _run() -> void:
 	await _photo("movement")
 	_check(panel.drawer.visible and cam.size > original_size, "Open by mouse")
 	_check(cam.unproject_position(observer.position).x < panel.drawer.position.x, "Full field visible")
-	_check(panel.sections.size() == 7 and panel.entries.size() == 44, "All modules")
+	_check(panel.sections.size() == 9 and panel.entries.size() == 56, "All modules")
 	for row in panel.entries:
 		controls[row.key] = row.control
 	var bar: HSlider = controls.speed
@@ -137,6 +139,14 @@ func _run() -> void:
 	_click(controls.wall_on.get_global_rect().get_center())
 	_check(observer._shadow != null and world.get_node("Wall/Collision").shape.size.z == 4.0, "Resize and restore wall")
 	_check(world.get_node("Wall/Masonry").mesh.size == world.get_node("Wall/Collision").shape.size, "Matching wall extents")
+	controls.height_m.value = 0.05
+	_check(is_equal_approx(panel.height_m, 0.05) and observer._shadow != null, "Low display")
+	controls.height_m.value = 0.0
+	_check(observer._shadow == null and panel.solid.disabled and not panel.wall.visible, "Zero height removes wall")
+	controls.wall_x.value = 8.0
+	_check(panel.height_m == 0 and panel.solid.disabled, "Move zero wall")
+	controls.height_m.value = 12.0
+	_check(panel.height_m == 12 and not panel.solid.disabled and observer._shadow != null, "Restore from zero")
 	for row in panel.entries:
 		var desired: Variant
 		if row.control is HSlider:
@@ -157,6 +167,10 @@ func _run() -> void:
 	_check(is_equal_approx(cam.zoom, 1.0) and observer._shadow != null, "Restore world")
 	panel.scroll.scroll_vertical = int(panel.sections["Kamera i svetlo"].position.y)
 	await _photo("display")
+	panel.scroll.scroll_vertical = int(panel.sections["Ekran i ivice"].position.y)
+	await _photo("edges")
+	panel.scroll.scroll_vertical = int(panel.sections["Performanse"].position.y)
+	await _photo("cost")
 	_key(KEY_F2)
 	_check(not panel.drawer.visible, "Close by hotkey")
 	observer.get_node("Cone").free()

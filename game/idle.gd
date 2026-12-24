@@ -23,6 +23,8 @@ var _previous: Array[Quaternion] = []
 var _current: Array[Quaternion] = []
 var _last_pelvis: Vector3
 var _pelvis: Vector3
+var _blend_remaining := 0.0
+var _pending_scan := 0.0
 
 func _ready() -> void:
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -39,6 +41,17 @@ func _ready() -> void:
 func gaze() -> Vector3:
 	return _rig.global_basis * (_rig.get_bone_global_pose(_head).basis * _forward)
 
+func steady_idle() -> bool:
+	return _player.is_playing() and _player.current_animation == &"Idle" and _blend_remaining <= 0.0
+
+func defer_scan(delta: float) -> void:
+	# Integrate the authored clip clock even when no bones are sampled.
+	_pending_scan += delta * scan_rate
+
+func match_previous_pose() -> void:
+	_previous.assign(_current)
+	_last_pelvis = _pelvis
+
 ## Called once by the observer after resolving orders and before sensing.
 ## Idle is the free scan. Focus raises the arms and wings for turning.
 func watch(delta: float, bearing: Vector3) -> void:
@@ -51,7 +64,10 @@ func watch(delta: float, bearing: Vector3) -> void:
 			_player.play(&"Focus", .30)
 	else:
 		_linger = maxf(0.,_linger-delta)
-	_player.advance(delta * scan_rate if _player.current_animation == &"Idle" else delta)
+	var elapsed := delta * scan_rate if _player.current_animation == &"Idle" else delta
+	_player.advance(elapsed + _pending_scan)
+	_pending_scan = 0.0
+	_blend_remaining = maxf(0, _blend_remaining - elapsed)
 	if _player.current_animation == &"Idle":
 		var face := _rig.get_bone_global_pose(_head).basis * _forward
 		_heading = atan2(face.x,face.z)
@@ -70,6 +86,7 @@ func watch(delta: float, bearing: Vector3) -> void:
 		_look(turn)
 		if returning and not pivot.stepping() and absf(pivot.yaw)<.0001 and absf(turn)<.0001:
 			_player.play(&"Idle", .30)
+			_blend_remaining = .30
 	var spare := _previous
 	_previous = _current
 	_current = spare

@@ -20,15 +20,23 @@ CASES = [
 ]
 
 
-def workloads():
+def workloads(profile=False):
     # Alternate order to reduce bias from warm-up and clock changes.
     for i, cases in enumerate((CASES, CASES[::-1], CASES[3:] + CASES[:3]), 1):
-        yield f"c-geometry-{i}", ("queries",)
+        if profile:
+            cases = [(10, 490, m) for m in ("active", "skin_off", "display_off", "frozen_pose", "passive")]
+            cases.extend([(100, 0, "active"), (100, 0, "hidden")])
+            if i == 2:
+                cases.reverse()
+            elif i == 3:
+                cases = cases[3:] + cases[:3]
+        else:
+            yield f"c-geometry-{i}", ("queries",)
         for near, far, mode in cases:
             yield f"c-perf-{near}-{far}-{mode}-{i}", (near, far, mode)
 
 
-def record(folder, engine, pack):
+def record(folder, engine, pack, profile=False):
     folder.mkdir(parents=True, exist_ok=False)
     script = Path(__file__).resolve().with_name("sight_cost.gd")
     options = {}
@@ -37,7 +45,7 @@ def record(folder, engine, pack):
         startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         startup.wShowWindow = subprocess.SW_HIDE
         options.update(startupinfo=startup, creationflags=subprocess.CREATE_NO_WINDOW)
-    for name, args in workloads():
+    for name, args in workloads(profile):
         display = ["--headless"] if len(args) == 1 else ["--windowed", "--disable-vsync"]
         cmd = [engine, "--audio-driver", "Dummy", "--log-file", folder / f"{name}-engine.log",
                "--quit-after", "6000", *display, "--resolution", "1280x720", "--main-pack", pack,
@@ -57,10 +65,10 @@ def summarize(groups, expected):
     return result
 
 
-def report(folder):
+def report(folder, profile=False):
     geometry = defaultdict(list)
     frames = defaultdict(list)
-    for name, args in workloads():
+    for name, args in workloads(profile):
         log = (folder / f"{name}-console.log").read_text(encoding="utf8")
         if "ERROR:" in log or "SCRIPT ERROR" in log:
             raise ValueError(name)
@@ -77,7 +85,7 @@ def report(folder):
                 geometry[f"{r['scene']}-{n}"].append(int(r["usec"]))
         else:
             near, far, mode = args
-            active = near + (far if mode == "active" else 0)
+            active = near + (0 if mode == "sleep" else far)
             if len(rows) != 180 or "steps=180 frames=180" not in log:
                 raise ValueError(name)
             for i, r in enumerate(rows):
@@ -92,9 +100,10 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--engine", type=Path)
     parser.add_argument("--pack", type=Path)
+    parser.add_argument("--profile", action="store_true", help="Isolate costs on the unoptimized Sprint 01 pack")
     args = parser.parse_args()
     if bool(args.engine) != bool(args.pack):
         parser.error("Supply both --engine and --pack for a new run.")
     if args.engine:
-        record(args.directory.resolve(), args.engine.resolve(strict=True), args.pack.resolve(strict=True))
-    print(json.dumps(report(args.directory), indent=2))
+        record(args.directory.resolve(), args.engine.resolve(strict=True), args.pack.resolve(strict=True), args.profile)
+    print(json.dumps(report(args.directory, args.profile), indent=2))

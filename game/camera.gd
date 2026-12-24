@@ -6,6 +6,12 @@ extends Camera3D
 @export var focus: Node3D
 
 @export var zoom_step := 1.2
+@export var limit_to_ground := true:
+	set(value):
+		limit_to_ground = value
+		if value and is_node_ready():
+			pan(Vector3.ZERO)
+@onready var _ground: CollisionShape3D = $"../Ground/Collision"
 const MIN_ZOOM := 0.5
 const MAX_ZOOM := 2.0
 
@@ -34,18 +40,30 @@ func _fit_view() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-		global_position += _anchor(event.position - event.relative) - _anchor(event.position)
+		pan(_anchor(event.position - event.relative) - _anchor(event.position))
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var anchor := _anchor(event.position)
 		var steps: float = event.factor if event.button_index == MOUSE_BUTTON_WHEEL_UP else -event.factor
 		zoom *= pow(zoom_step, steps)
-		global_position += anchor - _anchor(event.position)
+		pan(anchor - _anchor(event.position))
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_HOME:
 		global_position = _home + (focus.global_position if focus else Vector3.ZERO)
 		zoom = 1.0
+		pan(Vector3.ZERO)
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+func pan(offset: Vector3) -> void:
+	global_position += offset
+	if limit_to_ground:
+		# Keep the centre of the playable area on the floor, including zoom
+		# levels where the entire trial map is smaller than the viewport.
+		var pixel := (get_viewport().get_visible_rect().size - Vector2(right_inset, 0)) * 0.5
+		var centre := _anchor(pixel)
+		var half: Vector3 = _ground.shape.size * 0.5
+		var clamped := centre.clamp(_ground.global_position - half, _ground.global_position + half)
+		global_position += Vector3(clamped.x - centre.x, 0, clamped.z - centre.z)
 
 func _anchor(pixel: Vector2) -> Vector3:
 	# Parallel rays make the drag offset independent of the surface height.

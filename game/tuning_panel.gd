@@ -5,9 +5,12 @@ extends "res://tuning_ui.gd"
 @onready var observer = $"../Sentry"
 @onready var guard = $"../Sentry/Guard"
 @onready var camera = $"../View"
+@onready var screen = $"../View/Screen"
 @onready var wall: StaticBody3D = $"../Wall"
 @onready var solid: CollisionShape3D = $"../Wall/Collision"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
+@onready var _height: float = masonry.mesh.size.y
+@onready var _enabled := not solid.disabled
 
 func _ready() -> void:
 	build()
@@ -58,9 +61,20 @@ func _ready() -> void:
 	switch(self, "wall_on", "Zid i zaklon")
 	slider(self, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
 	slider(self, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
-	slider(self, "height_m", "Visina prikaza", 2, 5, 0.1, "%.1f m")
+	slider(self, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
 	slider(self, "wall_x", "Položaj X", 3, 13, 0.05, "%.2f m")
 	slider(self, "wall_z", "Položaj Z", -5, 5, 0.05, "%.2f m")
+
+	group("Ekran i ivice")
+	switch(screen, "fullscreen", "Ceo ekran   ·   F11")
+	switch(screen, "confine", "Zadrži kursor   ·   F10")
+	switch(screen, "edge_scroll", "Pomeranje uz ivice")
+	slider(screen, "edge_pixels", "Širina ivice", 1, 64, 1, "%.0f px")
+	slider(screen, "pan_speed", "Brzina na 100% zuma", 1, 40, 0.5, "%.1f m/s")
+	slider(screen, "ramp_up", "Ubrzavanje", 0, 600, 10, "%.0f ms", 1000.0)
+	slider(screen, "ramp_down", "Usporavanje", 0, 600, 10, "%.0f ms", 1000.0)
+	switch(screen, "scale_with_zoom", "Prilagodi brzinu zumu")
+	switch(camera, "limit_to_ground", "Zadrži centar na mapi")
 
 	group("Kamera i svetlo")
 	slider(camera, "zoom", "Zum", 50, 200, 1, "%.0f %%", 100.0)
@@ -69,6 +83,11 @@ func _ready() -> void:
 	slider(camera.environment, "ambient_light_energy", "Ambijentalno svetlo", 0, 2, 0.01, "%.2f")
 	slider(camera.environment, "tonemap_exposure", "Ekspozicija", 0.2, 2, 0.01, "%.2f")
 	switch($"../Sun", "shadow_enabled", "Senke na tlu")
+
+	group("Performanse")
+	switch(field, "reduce_distant_idle", "Ređe udaljeno osmatranje")
+	slider(field, "idle_interval", "Razmak provera poze", 1, 30, 1, "%.0f kor.")
+	slider(field, "wake_margin", "Rezerva uz domet", 0, 12, 0.1, "%.1f m")
 
 func _readout() -> void:
 	var fps := "%d FPS" % Engine.get_frames_per_second() if Engine.get_process_frames() > 60 else "BLISS"
@@ -81,6 +100,10 @@ func _readout() -> void:
 			e.label.text = ("Šunjanje   ·   %.2f m/s" % (unit.speed * unit.sneak_speed_ratio)).replace(".", ",")
 		elif e.key == "near_ratio":
 			e.label.text = ("Puna zona   ·   %.2f m" % observer.near_reach).replace(".", ",")
+		elif e.key == "wall_on":
+			e.label.text = "Zid i zaklon" if _height > 0 else "Zid   ·   nema ga na 0 m"
+		elif e.key == "idle_interval":
+			e.label.text = "Poza na %.1f Hz" % (float(Engine.physics_ticks_per_second) / e.obj.idle_interval)
 
 func restore_defaults() -> void:
 	# Restore the whole box before checking whether it can be enabled.
@@ -130,14 +153,18 @@ func _resize_disk() -> void:
 		_disk.mesh.outer_radius = radius_m + 0.015
 
 var wall_on: bool:
-	get: return not solid.disabled
+	get: return _enabled
 	set(value):
-		if value and _overlaps(wall.position, solid.shape.size, radius_m):
+		if value and height_m > 0 and _overlaps(wall.position, solid.shape.size, radius_m):
 			notice("Pomeri Kaina van mesta za zid.")
 			return
-		solid.disabled = not value
-		wall.visible = value
-		observer.refresh_wall()
+		_enabled = value
+		_apply_wall()
+
+func _apply_wall() -> void:
+	solid.disabled = not _enabled or _height == 0.0
+	wall.visible = not solid.disabled
+	observer.refresh_wall()
 
 var length_m: float:
 	get: return solid.shape.size.z
@@ -146,26 +173,33 @@ var width_m: float:
 	get: return solid.shape.size.x
 	set(value): _resize_wall(Vector3(value, height_m, length_m), wall.position)
 var height_m: float:
-	get: return solid.shape.size.y
+	get: return _height
 	set(value): _resize_wall(Vector3(width_m, value, length_m), wall.position)
 var wall_x: float:
 	get: return wall.position.x
-	set(value): _resize_wall(solid.shape.size, Vector3(value, height_m / 2, wall_z))
+	set(value): _resize_wall(Vector3(width_m, height_m, length_m), Vector3(value, 0, wall_z))
 var wall_z: float:
 	get: return wall.position.z
-	set(value): _resize_wall(solid.shape.size, Vector3(wall_x, height_m / 2, value))
+	set(value): _resize_wall(Vector3(width_m, height_m, length_m), Vector3(wall_x, 0, value))
 
 func _overlaps(center: Vector3, size: Vector3, radius: float) -> bool:
 	var distance: Vector3 = (center - unit.position).abs() - size * 0.5
 	return Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < radius - 0.001
 
 func _resize_wall(size: Vector3, center: Vector3) -> void:
-	if wall_on and _overlaps(center, size, radius_m):
+	if wall_on and size.y > 0 and _overlaps(center, size, radius_m):
 		notice("Zid ne može preko Kaina.")
 		return
+	_height = size.y
+	# At zero disable the wall entirely, never create a degenerate box.
+	# Nonzero walls still block on the floor plane. Keep the collision
+	# face tall enough for the widest capsule's rounded base.
+	size.y = maxf(_height, 0.05)
 	center.y = size.y * 0.5
 	wall.position = center
 	masonry.mesh.size = size
+	size.y = maxf(size.y, 0.65)
 	solid.shape.size = size
+	solid.position.y = size.y * 0.5 - center.y
 	wall.reset_physics_interpolation()
-	observer.refresh_wall()
+	_apply_wall()

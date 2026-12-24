@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://field.gd" id="field"]
 [ext_resource type="Script" path="res://unit.gd" id="motion"]
 [ext_resource type="Script" path="res://camera.gd" id="view"]
+[ext_resource type="Script" path="res://screen.gd" id="screen"]
 [ext_resource type="Script" path="res://destination.gd" id="marker"]
 [ext_resource type="Script" path="res://gait.gd" id="gait"]
 [ext_resource type="PackedScene" path="res://Kain.glb" id="kain"]
@@ -81,6 +82,9 @@ environment = SubResource("Day")
 script = ExtResource("view")
 frame_size = Vector2(13.6, 7.65)
 focus = NodePath("../Unit")
+
+[node name="Screen" type="Node" parent="View"]
+script = ExtResource("screen")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.96, -0.56, 0)

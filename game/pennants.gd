@@ -15,6 +15,7 @@ var _type := SystemFont.new()
 var _route := false
 var _camera: Transform3D
 var _zoom := 0.0
+var _inset := 0.0
 
 func _ready() -> void:
 	_type.font_names = PackedStringArray(["Georgia", "Liberation Serif", "DejaVu Serif"])
@@ -35,9 +36,10 @@ func _ended(_id: int, _reason: StringName) -> void:
 		queue_redraw()
 
 func _process(_delta: float) -> void:
-	if view.global_transform != _camera or view.size != _zoom:
+	if view.global_transform != _camera or view.size != _zoom or view.h_offset != _inset:
 		_camera = view.global_transform
 		_zoom = view.size
+		_inset = view.h_offset
 		queue_redraw()
 
 func _draw() -> void:
