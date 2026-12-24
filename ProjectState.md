@@ -1,5 +1,11 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Prihvaćena Architecture 03
+
+Dizajner je prihvatio [Architecture 03](docs/Architecture03.md) za `main` i odobrio probu Sight 07 na zasebnoj grani. Oznaka `architecture-03` čuva implementaciju `824d0493`, a završni izveštaj kandidata je na `6defa430`. Igra u [watch.tscn](game/watch.tscn) ostaje na otvorenom polju. [Kontrolne vrednosti](docs/Architecture03.sha256) i prethodna oznaka `sight-06` ostaju sačuvane.
+
+**Sledeća proba** uvodi jedan visok, neproziran zid. Uporediti iste putanje sa zidom i bez njega, obe ivice, prekid uočavanja i gubitak potvrđenog kontakta. Proveriti prikaz i da li Kain skriven iza zida može da usmerava pogled. Navigacija i patrole ostaju za kasnije.
+
 ## 24. decembar 2026. · Architecture 03
 
 **[Odvajanje vida od konusa](docs/Architecture03.md) prošlo je automatizovane provere.** Kandidat na `experiment/architecture-03`, implementacija `824d0493`, polazi od `main` na `bdb431c`. Godot 4.8, [watch.tscn](game/watch.tscn), paket od 10.271.880 bajtova sa SHA-256 `d01adf11778fa31cd805262fd30fbfb5134a3cff58b1d015c53b98e83c410758`. Grana `main` i oznaka `sight-06` su sačuvane.

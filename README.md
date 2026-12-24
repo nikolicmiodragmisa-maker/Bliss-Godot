@@ -1,8 +1,8 @@
-# Bliss · Sight 06
+# Bliss · Architecture 03
 
 Glavni privatni repozitorijum solo prototipa za **Godot 4.8**. Igrač upravlja Kainom na otvorenom polju. Raziel osmatra prostor, okreće se u mestu i prati metu pogledom.
 
-Na grani `experiment/architecture-03` nalazi se [provera nezavisnosti vida od konusa](docs/Architecture03.md). Oznaka [sight-06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) čuva prihvaćenu verziju na commitu `2c411d3f`. Pre nastavka pročitaj [stanje projekta](ProjectState.md).
+Prihvaćena osnova je [architecture-03](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/architecture-03) na commitu `824d0493`. [Provera vida](docs/Architecture03.md) obuhvata vidljiv, skriven i uklonjen prikaz konusa. Oznaka [sight-06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) čuva prethodnu verziju na commitu `2c411d3f`. Pre nastavka pročitaj [stanje projekta](ProjectState.md).
 
 ## Otvaranje
 
