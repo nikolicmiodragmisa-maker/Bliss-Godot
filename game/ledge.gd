@@ -29,7 +29,7 @@ func safe_edge(x: float, radius: float) -> bool:
 	for member in get_parent().members:
 		var r: float = radius if member == actor else member.footprint_radius
 		if absf(member.position.x - x) < r + 0.02:
-			get_node("../Parameters").notice("Pomeri lika dalje od ivice.")
+			get_parent().edit_rejected.emit("Pomeri lika dalje od ivice.")
 			return false
 	return true
 

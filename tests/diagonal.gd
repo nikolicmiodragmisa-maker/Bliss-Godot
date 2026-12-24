@@ -81,10 +81,16 @@ func alignment() -> void:
 	var a: Vector2 = cam.unproject_position(at(0,-1))
 	var b: Vector2 = cam.unproject_position(at(0,1))
 	print("Viewport ", screen, " wall ", rad_to_deg((b-a).angle()))
-	check(absf((b-a).angle() - PI/2) < 0.0001, "Original wall orientation")
+	var expected := atan2(cos(deg_to_rad(40)) * sin(deg_to_rad(56)), sin(deg_to_rad(40)))
+	check(absf(panel.wall_angle - 40) < 0.001 and absf((b-a).angle() - expected) < 0.0001, "Building orientation")
 	var plan: Dictionary = field.plan_at(on_floor(Vector3(4,0,-1)))
 	var span: Vector2 = cam.unproject_position(plan[field.partner].point) - cam.unproject_position(plan[actor].point)
-	check(absf(span.angle() - PI/2) < 0.0001, "Original formation")
+	check(not nav.diagonal_group and absf(span.angle() - PI/2) < 0.0001, "Original formation")
+	nav.diagonal_group = true
+	plan = field.plan_at(on_floor(Vector3(4,0,-1)))
+	var party_axis: Vector3 = (plan[field.partner].point-plan[actor].point).normalized()
+	check(party_axis.is_equal_approx(wall.global_basis.z.normalized()), "Follow wall before opening F2")
+	nav.diagonal_group = false
 	for unit in [actor, field.partner, panel.observer]:
 		check(root.get_visible_rect().has_point(cam.unproject_position(unit.position)), "Opening frame " + str(unit.name))
 	var start: Vector3 = cam.position
@@ -125,7 +131,7 @@ func run() -> void:
 	await ticks()
 	alignment()
 	# Hit the visible long side in a deliberately rotated view.
-	cam.yaw_deg = -52
+	cam.yaw_deg = -12
 	var center := at(-0.28,0,1.5)
 	hud.pointer = cam.unproject_position(center)
 	await ticks()
@@ -143,14 +149,14 @@ func run() -> void:
 		var fixed: Transform3D = wall.global_transform
 		root.size = Vector2i(1000,800)
 		await ticks(8)
-		check(absf(cam.yaw_deg + 52) < 0.001, "Resize retains manual angle")
+		check(absf(cam.yaw_deg + 12) < 0.001, "Resize retains manual angle")
 		check(fixed.is_equal_approx(wall.global_transform), "Window resize leaves wall still")
 		await photo("resized")
 		root.size = original
 		await ticks(8)
 	field.select_slot(1)
 	field.partner_on = false
-	cam.yaw_deg = -52
+	cam.yaw_deg = -12
 	place(actor, at(-3,0))
 	hud.pointer = cam.unproject_position(center)
 	await ticks()
@@ -276,8 +282,10 @@ func boundaries() -> void:
 	actor.stop()
 	nav.detour = true
 	var observations := 0
-	for angle in [-65,0,34,55.8,90]:
+	for angle in [-65,0,34,40,55.8,90]:
+		place(actor,Vector3.ZERO)
 		panel.wall_angle = angle
+		check(absf(panel.wall_angle-angle) < 0.001 and nav.formation_axis.is_equal_approx(wall.global_basis.z.normalized()), "Angle and formation " + str(angle))
 		await ticks()
 		for x in range(3,15):
 			for z in range(-6,6):

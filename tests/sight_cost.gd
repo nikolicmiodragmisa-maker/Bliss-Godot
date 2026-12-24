@@ -20,7 +20,7 @@ func _run() -> void:
 	print("CPU ", OS.get_processor_name(), " GPU ", RenderingServer.get_video_adapter_name())
 	if args.size() == 2 and args[1] == "queries":
 		_queries()
-	elif args.size() == 4 and args[3] in ["active", "sleep", "skin_off", "display_off", "frozen_pose", "passive", "hidden"]:
+	elif args.size() == 4 and args[3] in ["active", "sleep", "skin_off", "display_off", "frozen_pose", "passive", "hidden", "no_cone", "drawer", "navigation"]:
 		await _scene(int(args[1]), int(args[2]), args[3])
 	else:
 		quit(2)
@@ -59,7 +59,7 @@ func _queries() -> void:
 func _scene(nearby: int, distant: int, mode: String) -> void:
 	# A single normal scene and only the observer subtree of each extra
 	# instance. All guards share one target and wall, never a pose.
-	var scene: PackedScene = load("res://wall.tscn")
+	var scene: PackedScene = load("res://navigation.tscn" if mode == "navigation" else "res://wall.tscn")
 	var world := scene.instantiate()
 	var original = world.get_node("Sentry")
 	var guards := [original]
@@ -79,10 +79,23 @@ func _scene(nearby: int, distant: int, mode: String) -> void:
 				guard.process_mode = Node.PROCESS_MODE_DISABLED
 		else:
 			guard.position = Vector3(1.1 + (i % 10) * 1.62, 0, -4.35 + floori(i / 10.0) * 1.12)
+			# Keep the grid clear of the box both before and after rotation.
+			if mode == "navigation" and absf(guard.position.x - 10.0) < 1.5 and absf(guard.position.z + 1.55) < 1.8:
+				guard.position.x -= 0.8 if guard.position.x < 10.0 else -0.8
 		guards.append(guard)
 		world.add_child(guard)
 	root.add_child(world)
 	current_scene = world
+	if mode == "navigation":
+		var panel = world.get_node("Parameters")
+		panel.wall_angle = 40
+		assert(absf(panel.wall_angle - 40) < 0.001)
+		for guard in guards:
+			guard.refresh_wall()
+	elif mode == "no_cone":
+		original.cone_visible = false
+	elif mode == "drawer":
+		world.get_node("Parameters").toggle_panel()
 	# Diagnostic controls on the same pack. Only the extra actors change.
 	# With a distant population, leave all ten nearby actors untouched.
 	for i in range(nearby if distant else 1, guards.size()):
@@ -114,7 +127,7 @@ func _scene(nearby: int, distant: int, mode: String) -> void:
 		timings.append(now - previous)
 		previous = now
 	var steps := Engine.get_physics_frames() - physics
-	if mode == "active" and "reduced" in original:
+	if mode in ["active","navigation"] and "reduced" in original:
 		var reduced := 0
 		for guard in guards:
 			reduced += int(guard.reduced)

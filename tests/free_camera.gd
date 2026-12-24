@@ -80,7 +80,7 @@ func run() -> void:
 	middle = size * 0.5
 	home = cam.global_transform
 	check(not screen._native and screen.capture_drag, "External test is isolated")
-	check(absf(cam.yaw_deg) < 0.001 and absf(cam.tilt_deg - 56) < 0.001 and panel.wall_angle == 0, "Original angles")
+	check(absf(cam.yaw_deg) < 0.001 and absf(cam.tilt_deg - 56) < 0.001 and absf(panel.wall_angle - 40) < 0.001, "Default camera and building angles")
 	await drag()
 	await rotate()
 	await rings()

@@ -5,16 +5,15 @@ extends "res://tuning_ui.gd"
 @onready var guard = $"../Sentry/Guard"
 @onready var camera = $"../View"
 @onready var screen = $"../View/Screen"
-@onready var wall: StaticBody3D = $"../Wall"
+@onready var wall = $"../Wall"
 @onready var cover = $"../Cover"
 @onready var ledge = $"../Ledge"
 @onready var solid: CollisionShape3D = $"../Wall/Collision"
 @onready var walk_base: CollisionShape3D = $"../Wall/WalkBase/Collision"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
-@onready var _height: float = masonry.mesh.size.y
-@onready var _enabled := not solid.disabled
 
 func _ready() -> void:
+	get_parent().edit_rejected.connect(notice)
 	build()
 	group("Kretanje", true)
 	slider(unit, "speed", "Osnovna brzina", 0.5, 6, 0.01, "%.2f m/s")
@@ -91,7 +90,7 @@ func _ready() -> void:
 	slider(guard.pivot, "stride_deg", "Ugao koraka", 20, 55, 1, "%.0f°")
 	slider(guard.pivot, "pair_seconds", "Trajanje dva koraka", 0.25, 1, 0.01, "%.2f s")
 	slider(guard.pivot, "fast_rate_deg", "Brzi okret", 90, 270, 1, "%.0f°/s")
-	slider(guard.pivot, "turn_threshold_deg", "Prag okreta", 5, 40, 0.1, "%.1f°")
+	slider(guard.pivot, "turn_threshold_deg", "Prag okreta", 5, 40, 0.001, "%.3f°")
 
 	group("Komande")
 	var field := get_parent()
@@ -101,14 +100,14 @@ func _ready() -> void:
 	slider($"../Destination", "duration", "Trajanje oznake", 0.1, 1.5, 0.05, "%.2f s")
 
 	group("Visoki zid")
-	switch(self, "wall_on", "Zid i zaklon")
+	switch(wall, "wall_on", "Zid i zaklon")
 	if get_parent().routed:
-		slider(self, "wall_angle", "Ugao zida", -90, 90, 0.1, "%.1f°")
-	slider(self, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
-	slider(self, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
-	slider(self, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
-	slider(self, "wall_x", "Položaj X", 3, 14.5, 0.05, "%.2f m")
-	slider(self, "wall_z", "Položaj Z", -5, 5, 0.05, "%.2f m")
+		slider(wall, "wall_angle", "Ugao zida", -90, 90, 0.1, "%.1f°")
+	slider(wall, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
+	slider(wall, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
+	slider(wall, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
+	slider(wall, "wall_x", "Položaj X", 3, 14.5, 0.05, "%.2f m")
+	slider(wall, "wall_z", "Položaj Z", -5, 5, 0.05, "%.2f m")
 
 	group("Stub i stena")
 	switch(cover, "column_on", "Stub")
@@ -197,7 +196,7 @@ func _readout() -> void:
 				distances.append("%.2f" % observer.crouch_reach(member))
 			e.label.text = ("Uticaj visine  ·  " + " / ".join(distances) + " m").replace(".", ",")
 		elif e.key == "wall_on":
-			e.label.text = "Zid i zaklon" if _height > 0 else "Zid   ·   nema ga na 0 m"
+			e.label.text = "Zid i zaklon" if wall.height_m > 0 else "Zid   ·   nema ga na 0 m"
 		elif e.key == "target_scale":
 			e.label.text = ("Kain · teme na %.2f m" % (unit.global_position.y + unit.profile.top_height())).replace(".", ",")
 		elif e.key == "guard_scale":
@@ -237,99 +236,32 @@ var body_height: float:
 	get: return unit.standing_height
 	set(value): unit.resize_body(radius_m, value, get_parent().low_ratio)
 
-func radius_fits(member, value: float) -> bool:
-	if not get_parent().navigation.fits_box($"../Ground/Collision", member.global_position, value):
-		notice("Pomeri lika dalje od kraja mape.")
-		return false
-	if ledge.height > 0.0 and absf(member.position.x - ledge.edge) < value + 0.02:
-		notice("Pomeri lika dalje od ivice.")
-		return false
-	if cover.overlaps(member.position, value) or (not solid.disabled and _inside_wall(wall.to_local(member.global_position), solid.shape.size, value)):
-		notice("Pomeri lika dalje od prepreke.")
-		return false
-	return true
-
 var radius_m: float:
 	get: return unit.footprint_radius
 	set(value):
-		if not radius_fits(unit, value):
+		if not get_parent().radius_fits(unit.position, value):
 			return
 		unit.resize_body(value, body_height, get_parent().low_ratio)
 
+# Keep the original trial controls available to external probes.
 var wall_on: bool:
-	get: return _enabled
-	set(value):
-		if value and height_m > 0 and _overlaps(wall.position, solid.shape.size, radius_m):
-			notice("Pomeri lika van mesta za zid.")
-			return
-		_enabled = value
-		_apply_wall()
-
-func _apply_wall() -> void:
-	solid.disabled = not _enabled or _height == 0.0
-	walk_base.disabled = solid.disabled or _height >= 0.65
-	# A physics-frame edit can be followed by a query in this same tick.
-	wall.force_update_transform()
-	walk_base.get_parent().force_update_transform()
-	walk_base.force_update_transform()
-	get_parent().navigation.changed()
-	wall.visible = not solid.disabled
-	observer.refresh_wall(_height)
-
+	get: return wall.wall_on
+	set(value): wall.wall_on = value
 var length_m: float:
-	get: return solid.shape.size.z
-	set(value): _resize_wall(Vector3(width_m, height_m, value), wall.position)
+	get: return wall.length_m
+	set(value): wall.length_m = value
 var width_m: float:
-	get: return solid.shape.size.x
-	set(value): _resize_wall(Vector3(value, height_m, length_m), wall.position)
+	get: return wall.width_m
+	set(value): wall.width_m = value
 var height_m: float:
-	get: return _height
-	set(value): _resize_wall(Vector3(width_m, value, length_m), wall.position)
+	get: return wall.height_m
+	set(value): wall.height_m = value
 var wall_x: float:
-	get: return wall.position.x
-	set(value): _resize_wall(Vector3(width_m, height_m, length_m), Vector3(value, 0, wall_z))
+	get: return wall.wall_x
+	set(value): wall.wall_x = value
 var wall_z: float:
-	get: return wall.position.z
-	set(value): _resize_wall(Vector3(width_m, height_m, length_m), Vector3(wall_x, 0, value))
-
+	get: return wall.wall_z
+	set(value): wall.wall_z = value
 var wall_angle: float:
-	get: return wall.rotation_degrees.y
-	set(value):
-		var yaw := deg_to_rad(value)
-		if wall_on and _height > 0 and _overlaps(wall.position, solid.shape.size, radius_m, yaw):
-			notice("Zid ne može preko lika.")
-			return
-		wall.rotation.y = yaw
-		get_parent().navigation.formation_axis = wall.global_basis.z.normalized()
-		wall.reset_physics_interpolation()
-		_apply_wall()
-
-func _overlaps(center: Vector3, size: Vector3, radius: float, yaw := wall.rotation.y) -> bool:
-	var local := Transform3D(Basis(Vector3.UP, yaw), center).inverse()
-	for member in get_parent().members:
-		var r: float = radius if member == unit else member.footprint_radius
-		if _inside_wall(local * member.position, size, r):
-			return true
-	return _inside_wall(local * observer.position, size, 0.4)
-
-func _inside_wall(point: Vector3, size: Vector3, radius: float) -> bool:
-	var distance := point.abs() - size * 0.5
-	return Vector2(maxf(0, distance.x), maxf(0, distance.z)).length() < radius - 0.001
-
-func _resize_wall(size: Vector3, center: Vector3) -> void:
-	if wall_on and size.y > 0 and _overlaps(center, size, radius_m):
-		notice("Zid ne može preko lika.")
-		return
-	_height = size.y
-	# At zero disable the wall entirely, never create a degenerate box.
-	# Keep the actual solid at its visible height. Layer 16 only prevents
-	# walking through a low wall under the capsule's rounded base.
-	size.y = maxf(_height, 0.05)
-	center.y = size.y * 0.5
-	wall.position = center
-	masonry.mesh.size = size
-	solid.shape.size = size
-	walk_base.shape.size = Vector3(size.x, 0.65, size.z)
-	walk_base.position.y = 0.325 - center.y
-	wall.reset_physics_interpolation()
-	_apply_wall()
+	get: return wall.wall_angle
+	set(value): wall.wall_angle = value

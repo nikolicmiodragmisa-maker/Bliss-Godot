@@ -118,11 +118,12 @@ func toggle_panel() -> void:
 	_show_panel(null if drawer.visible else drawer)
 
 func _show_panel(active: Control) -> void:
+	if active:
+		get_parent().cancel_drag()
 	drawer.visible = active == drawer
 	if menu.visible != (active == menu):
 		menu.visible = active == menu
 		if menu.visible:
-			get_parent().cancel_drag()
 			menu.open_list()
 		get_node("../Exposure").set_menu_open(menu.visible)
 		menu_tab.text = "  Zatvori    F1  " if menu.visible else "  Meni    F1  "

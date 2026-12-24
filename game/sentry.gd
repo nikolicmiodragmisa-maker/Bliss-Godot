@@ -148,6 +148,17 @@ func refresh_wall(visual_height := -1.0) -> void:
 			_material.set_shader_parameter("wall_top", _shadow.top)
 		_material.set_shader_parameter("has_wall", _shadow != null)
 
+func set_cover(column: PackedVector4Array, rock: PackedVector4Array) -> void:
+	if not _material:
+		return
+	const BUDGET := 48  # faces[] in sight.gdshader
+	var planes := column + rock
+	assert(planes.size() <= BUDGET)
+	planes.resize(BUDGET)
+	_material.set_shader_parameter("column_faces", column.size())
+	_material.set_shader_parameter("rock_faces", rock.size())
+	_material.set_shader_parameter("faces", planes)
+
 func set_shelf(height: float, edge_x: float, side: float) -> void:
 	_shelf = Vector3(height, edge_x, side)
 	if not is_instance_valid(_cone):
@@ -280,15 +291,16 @@ func _visible_touch(point: Vector3, facing: Basis, confirmed: bool, physics := t
 	var best := _part(torso, radius, facing, limit, physics, show, 2)
 	# The chest disk fills the footprint. When its nearest point is visible,
 	# no smaller sample can reach the front earlier.
+	if best <= first + MARGIN and not (show and draw_rays):
+		return best
 	var head := point + Vector3.UP * levels.x + subject.profile.head_shift(radius)
 	var legs := point + Vector3.UP * levels.z
 	if best <= first + MARGIN:
-		if show and draw_rays:
-			# Diagnostic-only rays must not alter interpolation of the alert.
-			var blocked := _terrain_blocked
-			_part(head, 0.0, facing, limit, physics, true, 1)
-			_part(legs, 0.0, facing, limit, physics, true, 4)
-			_terrain_blocked = blocked
+		# Diagnostic-only rays must not alter interpolation of the alert.
+		var blocked := _terrain_blocked
+		_part(head, 0.0, facing, limit, physics, true, 1)
+		_part(legs, 0.0, facing, limit, physics, true, 4)
+		_terrain_blocked = blocked
 		return best
 	best = minf(best, _part(head, 0.0, facing, limit, physics, show, 1))
 	return minf(best, _part(legs, 0.0, facing, limit, physics, show, 4))
@@ -390,9 +402,11 @@ func preview_at(point: Vector3, member: Unit) -> bool:
 			continue
 		if _shadow and _shadow.slice(start.y, end.y) and _shadow.covers(direction, MARGIN):
 			continue
-		var ray := PhysicsRayQueryParameters3D.create(start, end, TERRAIN)
-		ray.hit_from_inside = true
-		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		_ray.from = start
+		_ray.to = end
+		_ray.collision_mask = TERRAIN
+		_ray.hit_from_inside = true
+		if get_world_3d().direct_space_state.intersect_ray(_ray).is_empty():
 			return true
 	return false
 
@@ -436,7 +450,7 @@ func _distant_idle() -> bool:
 	if not view or view.projection != Camera3D.PROJECTION_ORTHOGONAL:
 		return false
 	# Reserve space for the wings, head, shadow and any visible part of the cone.
-	var radius := maxf(4.0, reach + 0.1 if cone_visible else 0.0)
+	var radius := maxf(4.0, Vector2(reach + 0.1, _shelf.x).length() if cone_visible else 0.0)
 	var rect := get_viewport().get_visible_rect()
 	var span := rect.size.y if view.keep_aspect == Camera3D.KEEP_HEIGHT else rect.size.x
 	return not rect.grow(radius * span / view.size).has_point(view.unproject_position(global_position))
@@ -524,7 +538,7 @@ func _process(_delta: float) -> void:
 			else:
 				extent = _previous_front
 	var next := _classify(touch, extent)
-	if _material:
+	if _material and cone_visible:
 		_material.set_shader_parameter("front", reach if next == State.DETECTED else extent)
 	if next != _displayed:
 		_show_state(next)

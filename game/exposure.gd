@@ -28,13 +28,21 @@ var _issues: Array[String] = []
 var _notifications := {}
 var _lines: Array[String] = []
 var _mouse_info := ""
+var _notice := ""
+var _notice_until := 0
 
 func _ready() -> void:
 	process_physics_priority = 2
+	field.edit_rejected.connect(_rejected)
 	screen.drag_started.connect(_begin_pan)
 	screen.cursor_returned.connect(_restore_pointer)
 	get_window().mouse_exited.connect(_leave)
 	get_window().focus_exited.connect(_leave)
+
+func _rejected(message: String) -> void:
+	if field.show_failures and not screen.panel_open:
+		_notice = message
+		_notice_until = Time.get_ticks_msec() + roundi(1000 * field.failure_seconds)
 
 func _begin_pan() -> void:
 	_leave()
@@ -109,6 +117,8 @@ func _clear_preview() -> void:
 func _physics_process(_dt: float) -> void:
 	_clear_preview()
 	_lines = []
+	if field.show_failures and not screen.panel_open and Time.get_ticks_msec() < _notice_until:
+		_lines.append(_notice)
 	for unit in _notifications.keys():
 		var note: Array = _notifications[unit]
 		if not field.show_failures or not unit.blocked or unit not in field.members or Time.get_ticks_msec() > note[1]:

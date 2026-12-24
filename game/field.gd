@@ -5,6 +5,8 @@ const Unit = preload("res://unit.gd")
 const Camera = preload("res://camera.gd")
 const WalkSpace = preload("res://walk_space.gd")
 const FLOOR := WalkSpace.FLOOR
+signal edit_rejected(message: String)
+
 var navigation := WalkSpace.new()
 @export var routed := false
 var pick_solids := true
@@ -38,7 +40,7 @@ var partner_walk := true:
 			partner.can_walk = value
 @export var partner_radius := 0.4:
 	set(value):
-		if partner_on and has_node("Parameters") and not $Parameters.radius_fits(partner, value):
+		if partner_on and not radius_fits(partner.position, value):
 			return
 		partner_radius = value
 		if partner:
@@ -76,10 +78,16 @@ var partner_on := false:
 	set(value):
 		if value == partner_on:
 			return
-		partner_on = value
 		if value:
-			_add_partner()
+			var start := _partner_start()
+			if not start.is_finite():
+				_break_pair()
+				edit_rejected.emit("Nema mesta za saputnika.")
+				return
+			partner_on = true
+			_add_partner(start)
 		else:
+			partner_on = false
 			partner.stop()
 			partner.hide()
 			partner.process_mode = Node.PROCESS_MODE_DISABLED
@@ -92,7 +100,7 @@ var partner_low: bool:
 	set(value):
 		if value:
 			partner_on = true
-		if partner:
+		if partner_on:
 			partner.sneaking = value
 var show_pointer := true
 var show_party := true
@@ -106,6 +114,7 @@ var _last_append := false
 
 func _ready() -> void:
 	actor.navigation = navigation
+	actor.movement_changed.connect(_sync_movement)
 	if routed:
 		navigation.configure([$Wall/Collision, $Cover/Column/Solid, $Cover/Boulder/Solid, $Ledge/Lip/Collision])
 	if has_node("Exposure"):
@@ -116,7 +125,26 @@ func _ready() -> void:
 	$View/Screen.drag_started.connect(cancel_drag)
 	get_window().focus_exited.connect(cancel_drag)
 
-func _add_partner() -> void:
+func radius_fits(point: Vector3, radius: float, report := true) -> bool:
+	var message := ""
+	if not navigation.fits_box($Ground/Collision, to_global(point), radius):
+		message = "Pomeri lika dalje od kraja mape."
+	elif has_node("Ledge") and $Ledge.height > 0.0 and absf(point.x - $Ledge.edge) < radius + 0.02:
+		message = "Pomeri lika dalje od ivice."
+	elif (has_node("Cover") and $Cover.overlaps(point, radius)) or (has_node("Wall") and $Wall.overlaps(point, radius)):
+		message = "Pomeri lika dalje od prepreke."
+	if report and not message.is_empty():
+		edit_rejected.emit(message)
+	return message.is_empty()
+
+func _partner_start() -> Vector3:
+	var z := 2.1 if actor.position.z < 1.0 else -2.1
+	for point in [Vector3(0,0,z), Vector3(0,0,-z)]:
+		if radius_fits(point, partner_radius, false) and Vector2(actor.position.x, actor.position.z - point.z).length() >= partner_radius + actor.footprint_radius:
+			return point
+	return Vector3.INF
+
+func _add_partner(start: Vector3) -> void:
 	if not partner:
 		partner = HERO.instantiate()
 		partner.name = "Companion"
@@ -124,7 +152,7 @@ func _add_partner() -> void:
 		if has_node("Exposure"):
 			$Exposure.watch(partner)
 		partner.collision_mask = actor.collision_mask
-		partner.position = Vector3(0, 0, 2.1)
+		partner.position = start
 		add_child(partner)
 		partner.ring_color = Unit.Footprint.SKY
 		var pieces := partner.get_node("Kain").find_children("*", "MeshInstance3D", true, false)
@@ -138,7 +166,8 @@ func _add_partner() -> void:
 		_partner_flags = preload("res://pennants.gd").new()
 		_partner_flags.actor = partner
 		add_child(_partner_flags)
-	partner.position = Vector3(0, 0, 2.1 if actor.position.z < 1.0 else -2.1)
+	partner.position = start
+	_sync_movement()
 	if has_node("Ledge") and not $Ledge.right_high:
 		partner.position.y = $Ledge.height
 	partner.get_node("Kain").last = partner.global_position
@@ -175,6 +204,8 @@ func select_slot(slot: int) -> void:
 		_select(true)
 	else:
 		partner_on = true
+		if not partner_on:
+			return
 		_choose([partner] if slot == 2 else members)
 
 func preview_units() -> Array[Unit]:
@@ -193,6 +224,12 @@ func cancel_drag() -> void:
 func _break_pair() -> void:
 	_last_move = 0
 
+# GUI controls can consume the release after a press on the field.
+func _input(event: InputEvent) -> void:
+	if _dragging and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.canceled or (not event.pressed and get_viewport().gui_get_hovered_control() != null):
+			cancel_drag()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _dragging:
 		var rect := Rect2(_start, event.position - _start).abs()
@@ -200,7 +237,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		box.size = rect.size
 		box.visible = rect.size.length() >= 4.0
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
+		if event.canceled:
+			cancel_drag()
+		elif event.pressed:
 			_start = event.position
 			_dragging = true
 		elif _dragging:
@@ -242,6 +281,8 @@ func _physics_process(_delta: float) -> void:
 	for request in _requests:
 		request.call()
 	_requests.clear()
+
+func _sync_movement() -> void:
 	if partner_on:
 		partner.speed = actor.speed
 		partner.sneak_speed_ratio = actor.sneak_speed_ratio

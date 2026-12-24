@@ -49,6 +49,11 @@ func _covered(p: Vector3) -> bool:
 		and d * bottom - across >= 0.4 * sqrt(1.0 + bottom * bottom)
 
 func _run() -> void:
+	# The headless display can report 64 x 64 despite --resolution.
+	# Use the projection of the reference captures for subpixel orders.
+	if DisplayServer.get_name() == "headless":
+		root.size = Vector2i(1280, 720)
+	_check(root.get_visible_rect().size == Vector2(1280, 720), "Unexpected fixture size " + str(root.get_visible_rect().size))
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 4 or args[1] not in ["open", "visible", "hidden", "absent", "stop"] \
 			or (args[1] == "absent" and args.has("frames")) \

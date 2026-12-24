@@ -91,7 +91,7 @@ func _physics_process(delta: float) -> void:
 	if actor.sneaking:
 		next = SNEAK[next]
 	if next in REFERENCE_SPEED:
-		rate = speed / REFERENCE_SPEED[next]
+		rate = speed / (REFERENCE_SPEED[next] * scale.z)
 	if old != next:
 		# All stride loops start at right heel contact. Keep the planted side.
 		var phase := player.current_animation_position / player.current_animation_length
@@ -113,6 +113,6 @@ func _physics_process(delta: float) -> void:
 	player.speed_scale = rate
 	var step := _pose_delta(delta)
 	player.advance(step)
-	position.y = _ground_blend() if _blend_left > 0.0 else 0.0
+	position.y = _ground_blend() * scale.y if _blend_left > 0.0 else 0.0
 	_blend_left = maxf(0.0, _blend_left - step * minf(rate, 1.0))
 	actor.profile.sample()

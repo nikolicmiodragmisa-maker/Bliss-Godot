@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://watch.tscn" id="open"]
+[ext_resource type="Script" path="res://wall.gd" id="wall"]
 [ext_resource type="Shader" path="res://stone.gdshader" id="stone"]
 [ext_resource type="Script" path="res://tuning_panel.gd" id="panel"]
 [ext_resource type="Script" path="res://cover.gd" id="cover"]
@@ -47,6 +48,7 @@ collision_mask = 21
 wall = NodePath("../Wall/Collision")
 
 [node name="Wall" type="StaticBody3D" parent="."]
+script = ExtResource("wall")
 position = Vector3(10, 1.4, -1.55)
 collision_layer = 4
 collision_mask = 0

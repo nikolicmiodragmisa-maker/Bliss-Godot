@@ -1,7 +1,6 @@
 extends Node3D
 ## A small set of convex solids. Mesh triangles define both the physics
 ## hull and the half-spaces of the projection. Rebuild only on edits.
-const BUDGET := 48
 @onready var field = get_parent()
 @onready var observer = $"../Sentry"
 var _shapes: Array[StaticBody3D] = []
@@ -115,11 +114,11 @@ func _near(a: Vector3, b: Vector3, distance: float) -> bool:
 func _edit(k: int, enabled: bool, centre: Vector3, height: float, width: float) -> void:
 	if enabled:
 		if _near(centre, observer.position, width + 0.4):
-			$"../Parameters".notice("Prepreka je preblizu Razielu.")
+			field.edit_rejected.emit("Prepreka je preblizu Razielu.")
 			return
 		for unit in field.members:
 			if _near(centre, unit.position, width + unit.footprint_radius):
-				$"../Parameters".notice("Pomeri lika dalje od prepreke.")
+				field.edit_rejected.emit("Pomeri lika dalje od prepreke.")
 				return
 	_active[k] = enabled
 	_centres[k] = centre
@@ -164,15 +163,7 @@ func _edit(k: int, enabled: bool, centre: Vector3, height: float, width: float) 
 	_upload()
 
 func _upload() -> void:
-	if not observer._material:
-		return
-	var all := PackedVector4Array()
+	var planes: Array[PackedVector4Array] = []
 	for i in 2:
-		var planes := PackedVector4Array()
-		if _active[i]:
-			planes = _shapes[i].get_meta("planes")
-		observer._material.set_shader_parameter(["column_faces", "rock_faces"][i], planes.size())
-		all.append_array(planes)
-	assert(all.size() <= BUDGET)
-	all.resize(BUDGET)
-	observer._material.set_shader_parameter("faces", all)
+		planes.append(_shapes[i].get_meta("planes") if _active[i] else PackedVector4Array())
+	observer.set_cover(planes[0], planes[1])

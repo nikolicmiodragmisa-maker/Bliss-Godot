@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 1 or FileAccess.file_exists(args[0]):
+	if args.size() not in [1, 2] or FileAccess.file_exists(args[0]):
 		quit(2)
 		return
 	var out := FileAccess.open(args[0],FileAccess.WRITE)
@@ -20,7 +20,15 @@ func run() -> void:
 	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(world)
 	current_scene = world
+	if args.size() == 2:
+		world.get_node("Parameters").wall_angle = float(args[1])
 	await physics_frame
+	await physics_frame
+	var angle: float = world.get_node("Parameters").wall_angle
+	if args.size() == 2 and absf(angle - float(args[1])) > 0.001:
+		quit(3)
+		return
+	print("Wall angle ", angle)
 	var clock := 0
 	for label in ["solo","pair","corner"]:
 		world.select_slot(1 if label == "solo" else 3)

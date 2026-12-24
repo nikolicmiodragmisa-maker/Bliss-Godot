@@ -5,3 +5,6 @@
 [node name="Navigation" instance=ExtResource("wall")]
 routed = true
 partner_radius = 0.55
+
+[node name="Wall" parent="." index="8"]
+rotation = Vector3(0, 0.6981317, 0)

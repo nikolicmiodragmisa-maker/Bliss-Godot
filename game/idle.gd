@@ -64,7 +64,10 @@ func watch(delta: float, bearing: Vector3) -> void:
 			_player.play(&"Focus", .30)
 	else:
 		_linger = maxf(0.,_linger-delta)
+	# Finish the crossfade even when the free scan is paused.
 	var elapsed := delta * scan_rate if _player.current_animation == &"Idle" else delta
+	if elapsed == 0.0 and _blend_remaining > 0.0:
+		elapsed = minf(delta, _blend_remaining)
 	_player.advance(elapsed + _pending_scan)
 	_pending_scan = 0.0
 	_blend_remaining = maxf(0, _blend_remaining - elapsed)
@@ -72,7 +75,7 @@ func watch(delta: float, bearing: Vector3) -> void:
 		var face := _rig.get_bone_global_pose(_head).basis * _forward
 		_heading = atan2(face.x,face.z)
 	else:
-		var returning := _linger == 0.
+		var returning := not tracking and _linger == 0.
 		var aim := atan2(-bearing.x,-bearing.z) if tracking else (0.0 if returning else _heading)
 		pivot.advance(aim if tracking or returning else pivot.yaw, delta, returning)
 		rotation.y = _home + pivot.yaw

@@ -121,6 +121,28 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	check(not screen.confine, "Esc releases pointer")
 	key(KEY_F10)
+	for mode in ["F2","cancel","over button"]:
+		move_pixel(centre)
+		mouse(centre, MOUSE_BUTTON_LEFT, true)
+		move_pixel(centre + Vector2(90, 50))
+		check(world._dragging and world.box.visible, "Begin marquee " + mode)
+		if mode == "F2":
+			key(KEY_F2)
+			mouse(centre, MOUSE_BUTTON_LEFT, false)
+			key(KEY_F2)
+		elif mode == "cancel":
+			var release := InputEventMouseButton.new()
+			release.button_index = MOUSE_BUTTON_LEFT
+			release.canceled = true
+			release.position = centre
+			root.push_input(release, true)
+		else:
+			var pos: Vector2 = ui.opener.get_global_rect().get_center()
+			move_pixel(pos)
+			mouse(pos, MOUSE_BUTTON_LEFT, false)
+		await settle()
+		check(not world._dragging and not world.box.visible and world.actor in world.selected, "Abort marquee " + mode)
+	move_pixel(centre)
 	mouse(centre, MOUSE_BUTTON_LEFT, true)
 	move_pixel(centre + Vector2(90, 50))
 	check(world._dragging and world.box.visible, "Marquee active")

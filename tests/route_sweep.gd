@@ -68,9 +68,11 @@ func run() -> void:
 	actor = field.actor
 	panel = field.get_node("Parameters")
 	nav = field.navigation
-	for angle in [-48,0,55.8,90]:
+	for angle in [-48,0,40,55.8,90]:
 		actor.position = Vector3.ZERO
 		panel.wall_angle = angle
+		if absf(panel.wall_angle - angle) > 0.001:
+			report("Wall angle", [angle,panel.wall_angle])
 		for radius in [0.2,0.4,0.65]:
 			actor.position = Vector3.ZERO
 			panel.radius_m = radius

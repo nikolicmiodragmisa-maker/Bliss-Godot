@@ -9,6 +9,7 @@ var show_footprint := false
 @onready var model: Node3D = $Kain
 @onready var profile := SightBody.new(self, $Kain.rig)
 
+signal movement_changed
 signal order_ended(id: int, reason: StringName)
 
 # In metres. The engine discarded motions up to this length in the C02 probe.
@@ -22,11 +23,23 @@ class Waypoint:
 		goal = target
 
 ## Metres per second. This is a control value for the flat-ground trials.
-@export var speed := 2.56
-@export_range(0.1, 1.0, 0.05) var sneak_speed_ratio := 0.5
-@export_range(1.0, 2.0, 0.05) var sprint_speed_ratio := 1.5
+@export var speed := 2.56:
+	set(value):
+		speed = value
+		movement_changed.emit()
+@export_range(0.1, 1.0, 0.05) var sneak_speed_ratio := 0.5:
+	set(value):
+		sneak_speed_ratio = value
+		movement_changed.emit()
+@export_range(1.0, 2.0, 0.05) var sprint_speed_ratio := 1.5:
+	set(value):
+		sprint_speed_ratio = value
+		movement_changed.emit()
 ## Time to halve the facing error. The 64 Hz rear-order control moves on tick 9.
-@export_range(0.001, 1.0, 0.001) var turn_half_life := 0.125
+@export_range(0.001, 1.0, 0.001) var turn_half_life := 0.125:
+	set(value):
+		turn_half_life = value
+		movement_changed.emit()
 
 var active_order := 0
 var blocked := false
