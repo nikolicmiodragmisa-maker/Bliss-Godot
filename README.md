@@ -1,21 +1,22 @@
-# Bliss · Navigation 01
+# Bliss · Camera 02
 
-Prototip za **Godot 4.8**. Grana `experiment/navigation-01` nastavlja [Navigation 00](docs/Navigation00.md). U [Navigation 01](docs/Navigation01.md) zid i mesta članova grupe prate dijagonalu ekrana. Lik može da priđe zidu i da ga obiđe na istom nivou.
+Prototip za **Godot 4.8**. Grana `experiment/camera-02` nastavlja [Navigation 01](docs/Navigation01.md). [Camera 02](docs/Camera02.md) vraća početni pravac kamere i zida iz Navigation 00. Pogled možeš slobodno da okrećeš i naginješ. Likovi i najavljena odredišta koriste krugove svoje fizičke širine. Prilazak i obilazak zida ostaju uključeni.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/navigation-01` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/camera-02` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [navigation.tscn](game/navigation.tscn). Kain je već izabran. Za poređenje otvori [wall.tscn](game/wall.tscn) za prethodni raspored ili [watch.tscn](game/watch.tscn) za otvoreno polje i pritisni **F6**.
 
 ## Prvi prolaz
 
-1. Pokaži na široku stranu zida. Zeleno **K** pokazuje gde Kain može da stane. Klikni desnim tasterom, a zatim probaj i pored samog ugla. Za sprint klikni dvaput.
-2. Klikni na **vidljivo tlo** sa druge strane zida. Kain obilazi zid. Probaj oba kraja, zatim **S** za zaustavljanje i **Shift + desni klik** za sledeće odredište. Stražar može da vidi lika tokom obilaska iako je cilj u zaklonu.
-3. Pritisni **3**. Na otvorenom uporedi pravac između **K** i plavog **S** s pravcem zida. Klikni na lice zida i proveri gde obojica staju. Oznaka **×** ostaje za nedostupna mesta, na primer na drugom nivou.
-4. Pritisni **F11** pa promeni proporcije prozora. U **F2 → Visoki zid** isprobaj drugi **Ugao zida**. U **Navigaciji** probaj prekidače za najbliže mesto, obilazak i raspored. Klik na broj uz klizač vraća početnu vrednost.
+1. Pritisni i drži srednji taster miša na terenu. Prevuci pogled nekoliko puta u različitim smerovima. Zahvat traje do otpuštanja. Ako želiš vidljiv pokazivač tokom prevlačenja, u **F2 → Kamera · miš** isključi **Prevlačenje bez ivice**.
+2. Drži **Alt** pre pritiska srednjeg tastera. Vuci levo i desno za okretanje, gore i dole za nagib. Isti pogled možeš da namestiš preko **F2 → Kamera · pogled**. Klikni **Vrati pogled** ili pritisni **Home** da vratiš početni pravac, nagib i zum oko Kaina. Ostali parametri ostaju kako si ih podesio.
+3. Pritisni **3** i pokaži na slobodno tlo. Uporedi krugove pod nogama i na odredištima **K** i **S**. U **F2 → Krugovi na tlu** promeni poluprečnik jednog lika i probaj nagibe 30° i 75°. Povećanje poluprečnika traži i više slobodnog prostora.
+4. Klikni desnim tasterom na zid, zatim na vidljivo tlo sa druge strane. Za sprint klikni dvaput. Probaj oba kraja, **S** za zaustavljanje i **Shift + desni klik** za sledeće odredište. Stražar može da vidi lika tokom obilaska iako je cilj u zaklonu.
+5. U **F2 → Visoki zid** možeš da menjaš ugao zida nezavisno od kamere. U **Navigaciji** možeš da uključiš **Raspored prati ugao zida**. Promena veličine prozora zadržava izabrani ugao kamere.
 
 ### Poređenje sa Sight 11
 
@@ -69,12 +70,17 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 | Zaustavljanje i pražnjenje reda | S |
 | Promena stava | Space |
 | Prikaz konusa | V |
-| Pomeranje, zumiranje i vraćanje kamere | Ivice ili srednji taster, točkić i Home |
+| Pomeranje kamere | Drži srednji taster i vuci, strelice ili ivice ekrana |
+| Okretanje oko centra pogleda | Alt + srednji taster levo i desno ili Q / E |
+| Nagib kamere | Alt + srednji taster gore i dole ili Page Up / Page Down |
+| Zum | Točkić oko pokazivača ili + / − oko centra |
+| Početni pogled oko Kaina | Home ili Meni → Vrati kameru |
 | Ceo ekran ili prozor | F11 |
 | Zadržavanje kursora u igri | F10 |
 
 ## Dokumentacija
 
+- [Kontrole kamere, otisci i provere](docs/Camera02.md) i [kontrolne vrednosti za Camera 02](docs/Camera02.sha256).
 - [Dijagonala, prilazak i obilazak zida](docs/Navigation01.md) i [kontrolne vrednosti za Navigation 01](docs/Navigation01.sha256).
 - [Odredišta i provera prostora](docs/Navigation00.md) i [kontrolne vrednosti za Navigation 00](docs/Navigation00.sha256).
 

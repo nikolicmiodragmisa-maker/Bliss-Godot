@@ -58,7 +58,7 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 | **Selekcija** | Selection | Levi klik na model. Shift dodaje lika. Levi klik na prazno skida selekciju. Tasteri 1, 2 i 3 biraju Kaina, saputnika i obojicu. |
 | **Silueta** | Projected silhouette | Obris modela u trenutnoj pozi iz ugla kamere. |
 | **Okvir selekcije** | Box selection, marquee | Prevlačenje levim tasterom zahvata i deo modela. |
-| **Krug selekcije** | Selection ring | Zelen za Kaina, plav za saputnika. |
+| **Krug selekcije** | Selection ring | Zelen za Kaina, plav za saputnika. Sredina linije prati fizički poluprečnik na tlu. Ugao kamere menja prividni oblik kruga. |
 | **Nalog za kretanje** | Move order | Desni klik zamenjuje postojeću putanju. |
 | **Najbliže slobodno mesto** | Nearest valid position | Ako telo ne staje na klik uz zid, odredište se pomera do najbližeg mesta s prostorom za telo na istoj podlozi. |
 | **Obilazak** | Detour | Kad zid prepreči direktan put, lik može da skrene oko njegovog kraja. Igrač sam bira kako da izbegne pogled stražara. |
@@ -71,7 +71,7 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 | **Aktivna tačka** | Current destination | Bordo zastavica sa zlatnim rubom. Kad Kain stigne, sledeća dobija broj 1. |
 | **Tačke na čekanju** | Queued waypoints | Tamne zastavice sa svetlijim rubom. Broj označava mesto u preostalom redu. |
 | **Deonica** | Path segment | Deo puta do sledećeg skretanja ili odredišta. Više deonica jednog naloga deli sprint i jednu zastavicu. |
-| **Mesta članova grupe** | Group slots | K i S pokazuju pojedinačna odredišta. Znak × označava nedostupno mesto. Oznaka ne garantuje prohodnost celog puta. |
+| **Mesta članova grupe** | Group slots | Krugovi K i S pokazuju koliki prostor zauzima svaki lik kada stigne na cilj. Znak × označava nedostupno mesto. Oznaka ne garantuje prohodnost celog puta. |
 | **Oslonac** | Support | Površina na kojoj lik stoji. Za njega mora da ima mesta i kada je centar otiska blizu ivice. |
 | **Zaustavljanje** | Stop | S odmah prekida kretanje i briše sve preostale zastavice izabranog lika. |
 | **Brzina kretanja** | Movement speed | Pređeni metri u sekundi. |

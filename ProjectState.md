@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Camera 02 · slobodan pogled i fizički otisci
+
+**[Proba za dizajnera](README.md#prvi-prolaz).** Grana `experiment/camera-02` polazi od Navigation 01 na `f9500cce`. Implementacija `1b256cfa`, Godot 4.8, [navigation.tscn](game/navigation.tscn), [79 fajlova](docs/Camera02.sha256). [Komande, rezultati i obnova](docs/Camera02.md) opisuju lokalni paket u `../Arhiva Codex/Camera-02_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Automatska dijagonala je uklonjena po zahtevu dizajnera. Početni kadar, pravac zida i raspored grupe ponovo su kao u Navigation 00. Ostaju korigovana odredišta i obilazak. Prevlačenje srednjim tasterom pamti pritisak do otpuštanja. Alt uz srednji taster rotira i naginje pogled. Krugovi selekcije i ciljeva koriste isti fizički poluprečnik. Za probu je saputnik na 0,55 m, Kain na 0,40 m.
+
+Stara obrada samo nepreuzetih pokreta nije čuvala zahvat preko interfejsa. Nova obrada prošla je po 425 provera u četiri grafičke probe i 156 bez prozora. Provera 384 mesta na obodima novih oznaka na snimcima prošla je pri tri ugla i zuma. Obe grafičke provere prilaska zidu prošle su po 820 provera.
+
+**Sledeće.** Ručno proveriti kontinuirano prevlačenje fizičkim mišem u prozoru i preko celog ekrana. Uporediti nagibe i položaje oba kruga uz zid, zatim odabrati najprijatniju osetljivost. Aktivni zahvat pokazivača u Windowsu ostaje za ručnu proveru. Dalji razvoj i prihvatanje na `main` čekaju dizajnera.
+
 ## 24. decembar 2026. · Navigation 01 · dijagonala i prilaz zidu
 
 **[Proba za dizajnera](README.md#prvi-prolaz).** Grana `experiment/navigation-01` nastavlja `1f51af70`. Implementacija `7e562105`, Godot 4.8, glavna scena [navigation.tscn](game/navigation.tscn). [Kontrolne vrednosti](docs/Navigation01.sha256) pokrivaju 75 ulaznih fajlova. [Pravila, merenja i obnova](docs/Navigation01.md) upućuju na `../Arhiva Codex/Navigation-01_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
