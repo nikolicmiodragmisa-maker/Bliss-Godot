@@ -60,6 +60,8 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 | **Okvir selekcije** | Box selection, marquee | Prevlačenje levim tasterom zahvata i deo modela. |
 | **Krug selekcije** | Selection ring | Zelen za Kaina, plav za saputnika. |
 | **Nalog za kretanje** | Move order | Desni klik zamenjuje postojeću putanju. |
+| **Najbliže slobodno mesto** | Nearest valid position | Ako telo ne staje na klik uz zid, odredište se pomera do najbližeg mesta s prostorom za telo na istoj podlozi. |
+| **Obilazak** | Detour | Kad zid prepreči direktan put, lik može da skrene oko njegovog kraja. Igrač sam bira kako da izbegne pogled stražara. |
 | **Oznaka klika** | Move ping | Jedan prsten za obično odredište, dva za sprint. |
 | **Sprint** | Sprint | Brz desni dvoklik ubrzava jedan nalog. Na početnim podešavanjima Kain trči 3,84 m/s. Iz čučnja ustaje na početku prihvaćenog sprinta. |
 | **Parametri** | Live tuning | F2 otvara i zatvara grupe klizača i prekidača. Važe do izlaska iz igre. |

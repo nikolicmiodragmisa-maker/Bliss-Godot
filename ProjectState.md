@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Navigation 01 · dijagonala i prilaz zidu
+
+**[Proba za dizajnera](README.md#prvi-prolaz).** Grana `experiment/navigation-01` nastavlja `1f51af70`. Implementacija `7e562105`, Godot 4.8, glavna scena [navigation.tscn](game/navigation.tscn). [Kontrolne vrednosti](docs/Navigation01.sha256) pokrivaju 75 ulaznih fajlova. [Pravila, merenja i obnova](docs/Navigation01.md) upućuju na `../Arhiva Codex/Navigation-01_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.
+
+Nalog preblizu zida ranije je odbijan iako pored klika postoji slobodno mesto. Nova proba spaja najavu i korekciju odredišta s proverom prolaza za celo telo. Zid i početna mesta para prate dijagonalu prozora. Promena proporcija okreće kameru oko tačke na tlu i ostavlja zid na mestu. Pri prilazu s obe strane Kain je obišao bliži kraj. Pogled stražara ne bira put.
+
+Prošle su po 826 provera u četiri grafičke probe i 814 bez prozora. Na svim deonicama 4.104 proračunate putanje uz samostalan zid nije nađen sudar. Korigovano je 1.976 ciljeva. Medijana traženja obilaska je 0,152 ms, a 95. percentil 0,253 ms za jednog lika. Ranija pretpostavka da se provera zasnovana na tačnim X i Z koordinatama može primeniti na svaki početni zid je odbačena. Kontrolna scena [wall.tscn](game/wall.tscn) čuva taj raspored, dok je zaklon glavne scene posebno proveravan prema fizici.
+
+**Sledeća provera.** Kliknuti na široku stranu zida, tlo iza oba kraja i rub mape, prvo samostalno pa sa 3. Proceniti izbor strane, stajanje para i odziv na dvoklik. Posle ručne potvrde razmotriti tesan prolaz između dve prepreke. Ostaju otvoreni međusobni sudari u kretanju i trošak istovremenih naloga. Dalji razvoj i prihvatanje na `main` čekaju odluku dizajnera.
+
 ## 24. decembar 2026. · Navigation 00 · podloga i mesta članova grupe
 
 **[Spremno za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/navigation-00` nastavlja Sight 11 na `f42285ab`. Implementacija `2202b995`, Godot 4.8, [wall.tscn](game/wall.tscn), [72 izvora](docs/Navigation00.sha256). [Rezultati i obnova](docs/Navigation00.md) upućuju na lokalni direktorijum `../Arhiva Codex/Navigation-00_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.

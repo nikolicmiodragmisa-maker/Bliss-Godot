@@ -1,21 +1,21 @@
-# Bliss · Navigation 00
+# Bliss · Navigation 01
 
-Prototip za **Godot 4.8**. Grana `experiment/navigation-00` nastavlja [Sight 11](docs/Sight11.md). [Navigation 00](docs/Navigation00.md) proverava podlogu i prostor za telo i prikazuje gde bi stao svaki član grupe. Kretanje još ide pravom linijom.
+Prototip za **Godot 4.8**. Grana `experiment/navigation-01` nastavlja [Navigation 00](docs/Navigation00.md). U [Navigation 01](docs/Navigation01.md) zid i mesta članova grupe prate dijagonalu ekrana. Lik može da priđe zidu i da ga obiđe na istom nivou.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/navigation-00` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/navigation-01` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
-3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
+3. Pritisni **F5** za glavnu scenu [navigation.tscn](game/navigation.tscn). Kain je već izabran. Za poređenje otvori [wall.tscn](game/wall.tscn) za prethodni raspored ili [watch.tscn](game/watch.tscn) za otvoreno polje i pritisni **F6**.
 
 ## Prvi prolaz
 
-1. Pritisni **3** i pomeraj miš po tlu ispod donjeg kraja zida. Zeleno **K** označava Kainovo odredište, a plavo **S** odredište saputnika. Na otvorenom stoje jedan iznad drugog na ekranu. Na oko dve trećine polja od kraja zida oznake se okreću jedna pored druge. Klikni desnim tasterom i uporedi gde su stali.
-2. U **F2 → Navigacija** isključi **Okreni raspored uz prepreku**. Na istom mestu jedan cilj sada može završiti u zidu. Oznaka **×** znači da za tog člana mesto nije dostupno. Vrati opciju i probaj sa isključenim **Saputnik može da hoda**.
-3. Uključi ponovo hodanje i pomeri pokazivač preko granice senke. Oči uz miš procenjuju pojedinačna odredišta prema trenutnom stavu i pogledu stražara. Tokom prilaska stražar može da se okrene ili da vidi lika koji prelazi preko otvorenog tla.
-4. Pritisni **1** i pošalji Kaina pravo kroz zid. Zaustaviće se na prepreci. Uklanjanje zida neće oživeti prekinuti nalog. Vrati početne vrednosti u F2.
+1. Pokaži na široku stranu zida. Zeleno **K** pokazuje gde Kain može da stane. Klikni desnim tasterom, a zatim probaj i pored samog ugla. Za sprint klikni dvaput.
+2. Klikni na **vidljivo tlo** sa druge strane zida. Kain obilazi zid. Probaj oba kraja, zatim **S** za zaustavljanje i **Shift + desni klik** za sledeće odredište. Stražar može da vidi lika tokom obilaska iako je cilj u zaklonu.
+3. Pritisni **3**. Na otvorenom uporedi pravac između **K** i plavog **S** s pravcem zida. Klikni na lice zida i proveri gde obojica staju. Oznaka **×** ostaje za nedostupna mesta, na primer na drugom nivou.
+4. Pritisni **F11** pa promeni proporcije prozora. U **F2 → Visoki zid** isprobaj drugi **Ugao zida**. U **Navigaciji** probaj prekidače za najbliže mesto, obilazak i raspored. Klik na broj uz klizač vraća početnu vrednost.
 
 ### Poređenje sa Sight 11
 
@@ -46,7 +46,7 @@ Zatvori F2. Tasterima **1**, **2** i **3** uporedi granice pune zone. Na otvoren
 
 U samostalnoj igri pomeri pokazivač do ivice ekrana i zadrži ga tu. U uglovima kamera ide dijagonalno. **Home** vraća pogled prema Kainu. **F11** prebacuje igru u prozor ili na ceo ekran, **F10** uključuje i isključuje ograničenje kursora. **Esc** zatvara otvoreni panel, a kada je panel zatvoren oslobađa kursor. Dok podešavaš parametre, pomeranje uz ivice miruje.
 
-Otvori **F2 → Ekran i ivice** za podešavanje brzine i odziva. U ovoj probi i dalje se hoda po ravnom delu pojedinog nivoa. Pomeranjem klizača za liticu možeš promeniti visinu podloge pod jedinicom. Nema automatskog penjanja, skoka ni obilaženja prepreke.
+Otvori **F2 → Ekran i ivice** za podešavanje brzine i odziva. U ovoj probi i dalje se hoda po ravnom delu pojedinog nivoa. Pomeranjem klizača za liticu možeš promeniti visinu podloge pod jedinicom. Penjanje i skok ostaju za kasnije.
 
 Klikni desnim tasterom na tlo, pa brzo dvaput na drugo mesto. Dva prstena potvrđuju sprint. Pritisni **F2** ili otvori **Parametri** u gornjem desnom uglu. U grupi **Kretanje** promeni sprint sa 150% na 140% i uporedi brzine. Otvori **Percepciju** i pomeri klizač za ugao vida dok Raziel osmatra. Klik na vrednost pored klizača vraća samo taj parametar. Zatvaranje panela čuva izmene do izlaska iz igre.
 
@@ -56,7 +56,7 @@ Klikni desnim tasterom na tlo, pa brzo dvaput na drugo mesto. Dva prstena potvr�
 2. Na početnim vrednostima pomeri ga nagore među lukove. Čim se pojavi **?**, vrati ga u zaklon. Oznaka nestaje, a narandžasta zona počinje da se povlači.
 3. Probaj isto s donje strane, ovaj put sačekaj crveni **!**. Čučanj na otvorenom posle potvrde ne prekida praćenje. Potpun zaklon prekida ga odmah.
 
-Zid fizički zaustavlja Kaina. Ako mu preseče put, za ovu probu prekinuće se i preostali Shift nalozi tog lika. Drugi član može da nastavi. Ručno zadaj tačku pored zida dok ne uvedemo automatski obilazak.
+Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj međutačke uz Shift. Stvarno nedostupan cilj prekida preostale naloge tog lika. Drugi član može da nastavi.
 
 | Radnja | Kontrola |
 | --- | --- |
@@ -75,6 +75,7 @@ Zid fizički zaustavlja Kaina. Ako mu preseče put, za ovu probu prekinuće se i
 
 ## Dokumentacija
 
+- [Dijagonala, prilazak i obilazak zida](docs/Navigation01.md) i [kontrolne vrednosti za Navigation 01](docs/Navigation01.sha256).
 - [Odredišta i provera prostora](docs/Navigation00.md) i [kontrolne vrednosti za Navigation 00](docs/Navigation00.sha256).
 
 - [Ideje dizajnera i Codexa](docs/Ideje.md) za buduće probe, dogovoreni smer i otvorena pitanja.
