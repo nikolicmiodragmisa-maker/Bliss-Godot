@@ -71,9 +71,7 @@ func _fit_view() -> void:
 			global_position += global_basis.z * (lift / global_basis.z.y)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_MIDDLE:
-		$Screen.begin_drag(event)
-	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var anchor := _anchor(event.position)
 		var steps: float = event.factor if event.button_index == MOUSE_BUTTON_WHEEL_UP else -event.factor
 		zoom *= pow(zoom_step, steps)

@@ -154,6 +154,8 @@ func _ready() -> void:
 	_label(current, "Srednji taster   ·   pomeranje", MUTED)
 	_label(current, "Alt + srednji   ·   rotacija i nagib", MUTED)
 	switch(screen, "capture_drag", "Prevlačenje bez ivice")
+	slider(screen, "release_ms", "Spoji kratke prekide", 0, 250, 5, "%.0f ms")
+	switch(screen, "show_mouse", "Prati srednji taster   ·   F3")
 	slider(screen, "drag_gain", "Brzina prevlačenja", 10, 250, 5, "%.0f %%", 100.0)
 	slider(screen, "orbit_gain", "Osetljivost okreta", 0.05, 1, 0.01, "%.2f °/px")
 	switch(screen, "invert_tilt", "Obrni smer nagiba")

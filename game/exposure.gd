@@ -11,6 +11,7 @@ const WalkSpace = preload("res://walk_space.gd")
 const Footprint = preload("res://footprint.gd")
 const REJECTED := Color("ffac8c")
 @onready var field = get_parent()
+@onready var screen = $"../View/Screen"
 @onready var sentry = $"../Sentry"
 @onready var font := ThemeDB.fallback_font
 var result: Array[bool] = []
@@ -25,11 +26,17 @@ var _rings := {}
 var _issues: Array[String] = []
 var _notifications := {}
 var _lines: Array[String] = []
+var _mouse_info := ""
 
 func _ready() -> void:
 	process_physics_priority = 2
+	screen.drag_started.connect(_cancel_portrait)
+	screen.cursor_returned.connect(_restore_pointer)
 	get_window().mouse_exited.connect(_leave)
 	get_window().focus_exited.connect(_leave)
+
+func _restore_pointer(pixel: Vector2) -> void:
+	pointer = pixel
 
 func watch(unit) -> void:
 	unit.order_ended.connect(_report.bind(unit))
@@ -46,27 +53,37 @@ func _report(_id: int, code: StringName, unit) -> void:
 
 func _leave() -> void:
 	pointer = Vector2(-1, -1)
+	_cancel_portrait()
+
+func _cancel_portrait() -> void:
 	_pressed = -1
 
 func set_menu_open(active: bool) -> void:
-	# These hot spots usually see the click before GUI controls do.
 	_leave()
 	set_process_input(not active)
+	set_process_unhandled_input(not active)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		pointer = event.position
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed and field.show_party:
-			for i in _slots.size():
-				if _slots[i].has_point(event.position):
-					_pressed = i
-		if _pressed >= 0:
-			if not event.pressed:
-				if _pressed < _slots.size() and _slots[_pressed].has_point(event.position):
-					field.request_slot(_pressed + 1)
-				_pressed = -1
-			get_viewport().set_input_as_handled()
+	elif _pressed >= 0 and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if not event.pressed:
+			if not event.canceled and _pressed < _slots.size() and _slots[_pressed].has_point(event.position):
+				field.request_slot(_pressed + 1)
+			_pressed = -1
+		get_viewport().set_input_as_handled()
+
+func _unhandled_input(event: InputEvent) -> void:
+	# The camera restores the cursor before either a portrait or the ground
+	# receives a new press. Keep ownership of the matching release above.
+	if not field.show_party or not event is InputEventMouseButton:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.canceled:
+		for i in _slots.size():
+			if _slots[i].has_point(event.position):
+				_pressed = i
+				get_viewport().set_input_as_handled()
+				return
 
 func _physics_process(_dt: float) -> void:
 	result.clear()
@@ -81,33 +98,35 @@ func _physics_process(_dt: float) -> void:
 		else:
 			_lines.append(("Kain" if unit == field.actor else "Saputnik") + "  ·  " + note[0])
 	_inspect()
+	_mouse_info = screen.mouse_readout() if screen.show_mouse else ""
 	for member in _rings:
 		_rings[member].visible = not _markers.is_empty() and member in field.selected
 	var paint := [field.show_party, field.show_initials, field.actor in field.selected, field.partner in field.selected,
-		get_viewport_rect().size, field.view.right_inset, _pixel, result.duplicate(), _markers, _issues, _lines, field.selected.duplicate()]
+		get_viewport_rect().size, field.view.right_inset, _pixel, result.duplicate(), _markers, _issues, _lines, field.selected.duplicate(), _mouse_info]
 	if paint != _paint:
 		_paint = paint
 		queue_redraw()
 
 func _inspect() -> void:
-	if field.selected.is_empty() or field._dragging or field.view.get_node("Screen").dragging:
+	if field.selected.is_empty() or field._dragging:
 		return
-	if pointer.x < 0 or get_viewport().gui_get_hovered_control():
+	var pixel: Vector2 = screen.preview_pixel(pointer)
+	if pixel.x < 0 or get_viewport().gui_get_hovered_control():
 		return
 	for slot in _slots:
-		if slot.has_point(pointer):
+		if slot.has_point(pixel):
 			return
 	var slots: bool = field.show_slots and (field.routed or field.selected.size() > 1)
 	var risk: bool = field.show_pointer and sentry.cone_visible and sentry.cone_opacity > 0
 	if not slots and not risk:
 		return
 	var view: Camera3D = field.view
-	var hit: Dictionary = field.walk_hit(view.ray_at(pointer, WalkSpace.FLOOR))
+	var hit: Dictionary = field.walk_hit(view.ray_at(pixel, WalkSpace.FLOOR))
 	if hit.is_empty():
 		return
 	var plan: Dictionary = field.plan_at(hit)
 	var inside := false
-	_pixel = pointer
+	_pixel = pixel
 	for member in field.preview_units():
 		var goal: WalkSpace.Goal = plan[member]
 		targets.append(goal.point)
@@ -169,6 +188,11 @@ func _eye(p: Vector2, exposed: bool) -> void:
 func _draw() -> void:
 	var bounds := get_viewport_rect().size
 	bounds.x -= field.view.right_inset
+	if not _mouse_info.is_empty():
+		var rows := _mouse_info.split("\n")
+		_plate(Rect2(14, 62, 360, 52), INK, Color("334652"))
+		_text(Vector2(26, 83), rows[0], GOLD)
+		_text(Vector2(26, 102), rows[1], PALE)
 	_slots.clear()
 	for i in _lines.size():
 		var w := minf(208, bounds.x - 12)

@@ -113,6 +113,7 @@ func _ready() -> void:
 	members.append(actor)
 	_pick.register(actor, $Unit/Kain.find_children("*", "MeshInstance3D", true, false))
 	_select(true)
+	$View/Screen.drag_started.connect(cancel_drag)
 	get_window().focus_exited.connect(cancel_drag)
 
 func _add_partner() -> void:
