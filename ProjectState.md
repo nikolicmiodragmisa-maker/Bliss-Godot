@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Sight 07 · jedan visok zid
+
+**[Sight 07](docs/Sight07.md) je spreman za probu dizajnera.** Grana `experiment/sight-07` polazi od `main` na `ee35d6ea` i prihvaćene igre `architecture-03` na `824d0493`. Implementacija `c5f557be` za Godot 4.8 pokreće [wall.tscn](game/wall.tscn). [watch.tscn](game/watch.tscn) ostaje kontrola bez zida. [Spisak izvora](docs/Sight07.sha256) obuhvata 51 fajl. Paket ima 10.279.824 bajta i SHA-256 `d8bc0d3c16f5225c6fe29a17b230651cc59dc44a2bfa7bfd4152edf1de64484f`.
+
+Potpuni zaklon prekida uočavanje i potvrđen kontakt na obe ivice. Kretanje skrivene mete nije promenilo Razielov pogled u 698 uparenih koraka. Prošlo je 13.000 provera geometrije, stava i sudara. U 28 parova snimaka izostala je boja konusa unutar zaklona. Simulacija na otvorenom i svih 51 referentnih snimaka podudaraju se sa kontrolom. [Rezultati i granice provere](docs/Sight07.md) obuhvataju protokol i lokalnu arhivu `../Arhiva Codex/Sight-07_2026-12-24/`.
+
+**Sledeći korak** je [ručna proba](README.md#prvi-prolaz) oba kraja zida i procena da li je početak uočavanja prirodan čim proviri deo Kainovog otiska. Pre spajanja na `main` sačekati odluku dizajnera. Kretanje kroz prepreku zaustavlja telo, a nalog ostaje aktivan do nove komande. Niski zaklon, navigacija, patrole i potraga ostaju otvoreni.
+
 ## 24. decembar 2026. · Prihvaćena Architecture 03
 
 Dizajner je prihvatio [Architecture 03](docs/Architecture03.md) za `main` i odobrio probu Sight 07 na zasebnoj grani. Oznaka `architecture-03` čuva implementaciju `824d0493`, a završni izveštaj kandidata je na `6defa430`. Igra u [watch.tscn](game/watch.tscn) ostaje na otvorenom polju. [Kontrolne vrednosti](docs/Architecture03.sha256) i prethodna oznaka `sight-06` ostaju sačuvane.

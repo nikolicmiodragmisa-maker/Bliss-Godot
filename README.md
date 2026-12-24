@@ -1,6 +1,6 @@
-# Bliss · Architecture 03
+# Bliss · Sight 07
 
-Glavni privatni repozitorijum solo prototipa za **Godot 4.8**. Igrač upravlja Kainom na otvorenom polju. Raziel osmatra prostor, okreće se u mestu i prati metu pogledom.
+Solo prototip za **Godot 4.8**. Na grani `experiment/sight-07` igrač upravlja Kainom i može da se skloni iza jednog visokog zida. Raziel osmatra prostor i prati vidljivu metu. [Sight 07](docs/Sight07.md) je spreman za probu. O prihvatanju za `main` odlučuje dizajner.
 
 Prihvaćena osnova je [architecture-03](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/architecture-03) na commitu `824d0493`. [Provera vida](docs/Architecture03.md) obuhvata vidljiv, skriven i uklonjen prikaz konusa. Oznaka [sight-06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) čuva prethodnu verziju na commitu `2c411d3f`. Pre nastavka pročitaj [stanje projekta](ProjectState.md).
 
@@ -8,11 +8,15 @@ Prihvaćena osnova je [architecture-03](https://github.com/nikolicmiodragmisa-ma
 
 1. Kloniraj repozitorijum i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
-3. Pritisni **F5** za glavnu scenu [watch.tscn](game/watch.tscn). Kain je već izabran.
+3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
 
 ## Prvi prolaz
 
-Desnim klikom pošalji Kaina u šrafirani deo konusa. Dok se vidi **?**, pritisni **Space** pre nego što narandžasti front stigne do njega. Raziel bi trebalo da izgubi trag. Ustani, sačekaj crveni **!** i opet čučni. Ovog puta praćenje traje dok Kain celim otiskom ne izađe iz konusa.
+1. Desnim klikom pošalji Kaina na tamno tlo između dva šrafirana dela, nekoliko polja levo od zida.
+2. Pomeri ga nagore u šrafure. Čim se pojavi **?**, vrati ga u zaklon. Oznaka nestaje, a narandžasta zona počinje da se povlači.
+3. Probaj isto s donje strane, ovaj put sačekaj crveni **!**. Čučanj na otvorenom posle potvrde ne prekida praćenje. Potpun zaklon prekida ga odmah.
+
+Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put preseče zid, zadaj novu tačku pored zida ili pritisni **S**.
 
 | Radnja | Kontrola |
 | --- | --- |
@@ -29,7 +33,7 @@ Desnim klikom pošalji Kaina u šrafirani deo konusa. Dok se vidi **?**, pritisn
 - [Pregled arhitekture](docs/Architecture02.md) pokazuje koji delovi podržavaju nove likove i šta treba proveriti pre prvog zida.
 - [Pojmovnik](docs/Pojmovnik.md) objašnjava zone, uočavanje, komande i kretanje.
 - [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. Borba i družina još nisu deo ove scene.
-- Kontrolne vrednosti za [Architecture 03](docs/Architecture03.sha256) i [prvobitni Sight 06](docs/Sight06.sha256) računaju se od korena repozitorijuma.
+- Kontrolne vrednosti za [Sight 07](docs/Sight07.sha256), [Architecture 03](docs/Architecture03.sha256) i [prvobitni Sight 06](docs/Sight06.sha256) računaju se od korena repozitorijuma.
 
 ## Povratak na Sight 06
 
