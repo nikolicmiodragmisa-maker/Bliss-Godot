@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Meni 01 · izlaz iz igre
+
+**[Meni 01 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/menu-01` nastavlja Sight 10 na `d790eaab`. Implementacija `6d7210ad`, Godot 4.8, [wall.tscn](game/wall.tscn), [70 izvora](docs/Menu01.sha256). [Rezultati i obnova](docs/Menu01.md) upućuju na lokalnu arhivu `../Arhiva Codex/Menu-01_2026-12-24/release/`. Glavna grana ostaje na `ee35d6ea`.
+
+Gornji meni na F1 koristi postojeće prečice i štiti igru od klikova kroz panel dok simulacija teče. Stalno prikazivanje dugmeta presretalo je klikove u prikazu 64 × 64. Posle usklađivanja uslova sa dugmetom F2 prolazi svih 36 provera selekcije bez prozora. Prošlo je po 49 provera menija i stvarni izlaz na tri rezolucije. Svih 20 putanja uz zid poklapa se sa Sight 10.
+
+**Sledeći korak** je ručno probati F1, F10, F11, otkazivanje i izlaz iz paketa na radnoj površini. Za buduće likove dizajner je izdvojio tri veličine, Small, Medium i Large. Spoljni domet i granica čučnja za svaku veličinu ostaju otvoreni za odluku. Pravila detekcije su i dalje iz Sight 10. Prihvatanje na `main` i dalji razvoj čekaju odluku dizajnera.
+
 ## 24. decembar 2026. · Sight 10 · lukovi u čučnju
 
 **[Sight 10 je spreman za ručnu probu](README.md#prvi-prolaz).** Grana `experiment/sight-10` nastavlja Sight 09 na `ac1a6e81`. Implementacija `5158e5bf`, Godot 4.8, [wall.tscn](game/wall.tscn), [68 izvora](docs/Sight10.sha256). [Postupak i rezultati](docs/Sight10.md) upućuju na lokalnu arhivu `../Arhiva Codex/Sight-10_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea`.

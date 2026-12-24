@@ -1,18 +1,20 @@
-# Bliss · Sight 10
+# Bliss · Meni 01
 
-Prototip za **Godot 4.8**. Grana `experiment/sight-10` nastavlja [Sight 09](docs/Sight09.md). [Sight 10](docs/Sight10.md) zadržava otvorene lukove i dok lik čuči. Konus pomaže da proceniš gde je rizično ustati. Oznaka uz miš procenjuje sadašnji stav.
+Prototip za **Godot 4.8**. Grana `experiment/menu-01` dodaje [Meni 01](docs/Menu01.md) na [Sight 10](docs/Sight10.md). Ostaju ista pravila pogleda, zaklona i čučnja.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/sight-10` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/menu-01` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [wall.tscn](game/wall.tscn). Kain je već izabran. Za poređenje otvori [watch.tscn](game/watch.tscn) i pritisni **F6**.
 
 ## Prvi prolaz
 
-**Prvo probaj Space** dok je Kain sam. Pritisni ga još jednom. Lukovi ostaju vidljivi van senke prepreke. Na tlu u daljoj zoni pre uzbune možeš videti oznaku **Skriven** dok Kain čuči i **Izložen** kad ustane. Crveni uzvičnik znači da potvrđenu metu neće sakriti sam čučanj na otvorenom.
+**Meni** je gore levo na glavnoj sceni. Klikni ga ili pritisni **F1**. Možeš da otvoriš Parametre, vratiš kameru na Kaina, promeniš režim prozora ili oslobodiš kursor. Za izlazak izaberi **Izađi iz igre → Izađi**. U potvrdi je prvo izabrano **Otkaži**. Igra i prethodno izdate naredbe nastavljaju da teku dok je meni otvoren. **Esc** vraća iz potvrde na spisak, a sledeći **Esc** zatvara meni.
+
+**Probaj Space** dok je Kain sam. Pritisni ga još jednom. Lukovi ostaju vidljivi van senke prepreke. Na tlu u daljoj zoni pre uzbune možeš videti oznaku **Skriven** dok Kain čuči i **Izložen** kad ustane. Crveni uzvičnik znači da potvrđenu metu neće sakriti sam čučanj na otvorenom.
 
 **Pritisni 3** ili klikni **Obojica** u donjem levom uglu. Pojaviće se probni plavi saputnik, uvećan na 138% Kainove visine. Pritisni **1** za Kaina ili **2** za saputnika. Isti izbor možeš da napraviš klikom, dodavanjem uz Shift ili okvirom.
 
@@ -51,6 +53,7 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 | Kain, saputnik, obojica | 1, 2, 3 ili klik na odgovarajuće polje |
 | Kretanje i dodavanje tačke | Desni klik i Shift + desni klik |
 | Sprint i dodavanje sprint deonice | Desni dvoklik i Shift + desni dvoklik |
+| Meni i izlaz iz igre | F1 ili dugme Meni, zatim Izađi iz igre i potvrda |
 | Panel sa parametrima | F2 ili dugme Parametri, Esc za zatvaranje |
 | Zaustavljanje i pražnjenje reda | S |
 | Promena stava | Space |
@@ -61,6 +64,7 @@ Zid fizički zaustavlja Kaina. Još nema automatskog obilaženja. Ako mu put pre
 
 ## Dokumentacija
 
+- [Meni, prečice i provera izlaska](docs/Menu01.md) i [kontrolne vrednosti za Meni 01](docs/Menu01.sha256).
 - [Lukovi u čučnju i prikaz bez selekcije](docs/Sight10.md) i [kontrolne vrednosti za Sight 10](docs/Sight10.sha256).
 - [Lukovi, izloženost i rezultati](docs/Sight09.md) i [kontrolne vrednosti za Sight 09](docs/Sight09.sha256).
 - [Visina, pogled i rezultati](docs/Sight08.md) i [kontrolne vrednosti za Sight 08](docs/Sight08.sha256).
