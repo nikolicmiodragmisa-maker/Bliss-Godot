@@ -28,6 +28,11 @@ runs/
 *.pfx
 *.zip
 *.7z
+*.bundle
+*.tar
+*.tar.gz
+*.w3x
+*.w3m
 *.bak
 *.log
 *.mp4

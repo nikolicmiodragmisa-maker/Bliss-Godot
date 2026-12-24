@@ -1,8 +1,16 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Glavni projekat
+
+**Bliss-Godot na grani `main` je radni projekat.** [Sight 06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) je prihvaćena polazna verzija. Oznaka `sight-06` upućuje na `2c411d3f564eb5d517eea745a2b90b0462c032e2`. Raniji `Development` služi kao arhiva. Za nastavak koristi [pravila čuvanja verzija](AGENTS.md#čuvanje-verzija).
+
+Iz svežeg privatnog klona potvrđeno je svih 55 fajlova polaznog commita, uključujući 46 fajlova igre iz [spiska SHA-256](docs/Sight06.sha256). Lokalna arhiva `../Arhiva Codex/Sight-06_6f07730e/Bliss-Sight-06.zip` sadrži provereni paket, 100 ulaza i 145 dokaza. SHA-256 arhive je `51946f9163310f6a50bd7442764a339de90557335e96b10505ce0efe23025d9c`. Arhiva čuva i tadašnja uputstva koja pripadaju starom radnom prostoru.
+
+Organizacija projekta je promenjena bez izmena igre. Razvoj ostaje na čekanju. Prvi predlog je [provera nezavisnosti vida od prikaza](#sledeća-provera-tek-po-odobrenju).
+
 ## 23. decembar 2026. · Izdvajanje za privatni GitHub
 
-**Razvoj je na čekanju.** Izdvojena je verzija Sight 06 (`focus-e`) za Godot 4.8, sa odlukama iz razgovora o dizajnu. Igra ima jednu metu i jednog posmatrača na otvorenom polju. Cilj izdvajanja je da se sadržaj projekta može obnoviti bez stare Git istorije. Ovo je samostalna kopija na grani `main`. Izmene u ranijem radnom direktorijumu ne prenose se automatski.
+Izdvojena je verzija Sight 06 (`focus-e`) za Godot 4.8, sa odlukama iz razgovora o dizajnu. Igra ima jednu metu i jednog posmatrača na otvorenom polju. Cilj izdvajanja je da se sadržaj projekta može obnoviti bez stare Git istorije. Izmene iz arhive ne prenose se automatski.
 
 | Podatak | Vrednost |
 | --- | --- |

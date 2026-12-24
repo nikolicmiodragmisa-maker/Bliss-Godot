@@ -1,6 +1,8 @@
 # Bliss · Sight 06
 
-Privatna kopija solo prototipa za **Godot 4.8**. Igrač upravlja Kainom na otvorenom polju. Raziel osmatra prostor, okreće se u mestu i prati metu pogledom.
+Glavni privatni repozitorijum solo prototipa za **Godot 4.8**. Igrač upravlja Kainom na otvorenom polju. Raziel osmatra prostor, okreće se u mestu i prati metu pogledom.
+
+Grana `main` sadrži aktuelni projekat. Oznaka [sight-06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) čuva prihvaćenu verziju na commitu `2c411d3f`. Pre nastavka pročitaj [stanje projekta](ProjectState.md).
 
 ## Otvaranje
 
@@ -28,4 +30,15 @@ Desnim klikom pošalji Kaina u šrafirani deo konusa. Dok se vidi **?**, pritisn
 - [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. Borba i družina još nisu deo ove scene.
 - [Kontrolne vrednosti](docs/Sight06.sha256) pokrivaju izvorne fajlove igre u ovoj verziji. Putanje se računaju od korena repozitorijuma.
 
-Kopija uključuje modele, teksture i uvozna podešavanja. Godot sam pravi lokalni keš. Čuvati repozitorijum privatnim.
+## Povratak na Sight 06
+
+Za pregled ili poređenje preuzmi označenu verziju u nov direktorijum. Postojeća radna kopija ostaje na svojoj grani.
+
+```sh
+git clone --branch sight-06 --single-branch https://github.com/nikolicmiodragmisa-maker/Bliss-Godot.git Bliss-Sight-06
+git -C Bliss-Sight-06 rev-parse HEAD
+```
+
+Očekivani commit je `2c411d3f564eb5d517eea745a2b90b0462c032e2`. Pre otvaranja projekta proveri fajlove prema spisku `docs/Sight06.sha256` iz tog klona. Oznaka vraća i tadašnju dokumentaciju. Za dalji rad koristi aktuelni dnevnik i [postupak čuvanja verzija](AGENTS.md#čuvanje-verzija) sa grane `main`.
+
+Repozitorijum uključuje modele, teksture i uvozna podešavanja. Godot sam pravi lokalni keš. Izvezeni paketi i dokazi merenja ostaju u zasebnoj lokalnoj arhivi.
