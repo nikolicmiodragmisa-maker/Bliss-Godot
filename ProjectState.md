@@ -1,5 +1,13 @@
 # Bliss · stanje projekta
 
+## 24. decembar 2026. · Architecture 02
+
+**[Pregled arhitekture](docs/Architecture02.md) je završen.** Grana `main` na početku pregleda je `987757b`. Svih 46 fajlova igre odgovara oznaci `sight-06` na `2c411d3f`. Izvorna implementacija je `6f07730e`, scena [watch.tscn](game/watch.tscn), paket `focus-e`. Pregledani su kod, modeli i postojeći zapisi. Igra i testovi nisu pokretani.
+
+Kretanje i red naloga već pripadaju svakom liku. Izbor likova, klipovi animacije i senzor još zavise od trenutne scene. Arhivirani tragovi simulacije poklapaju se na svih 1.440 koraka. Pri potvrdi na koraku 251 prikaz je u jednom prolazu još pokazivao `?`. Predviđena interpolacija objašnjava razliku. Prikaz nije pouzdan izvor za odluke o borbi.
+
+**Sledeći predlog čeka odobrenje.** [Prvo reprodukovati vidljivu kontrolu](docs/Architecture02.md#prva-sledeća-provera-po-odobrenju) uz beleženje simulacije nezavisno od grafičkog čvora. Zatim proveriti isti trag sa vidljivim, skrivenim i uklonjenim konusom. Zid, druga meta, navigacija i borba ostaju za kasnije. Kapacitet većeg broja jedinica još nije izmeren.
+
 ## 24. decembar 2026. · Glavni projekat
 
 **Bliss-Godot na grani `main` je radni projekat.** [Sight 06](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/sight-06) je prihvaćena polazna verzija. Oznaka `sight-06` upućuje na `2c411d3f564eb5d517eea745a2b90b0462c032e2`. Raniji `Development` služi kao arhiva. Za nastavak koristi [pravila čuvanja verzija](AGENTS.md#čuvanje-verzija).

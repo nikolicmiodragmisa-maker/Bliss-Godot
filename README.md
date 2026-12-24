@@ -26,6 +26,7 @@ Desnim klikom pošalji Kaina u šrafirani deo konusa. Dok se vidi **?**, pritisn
 ## Dokumentacija
 
 - [Stanje projekta](ProjectState.md) beleži granice ove verzije, rezultate provera i predlog sledećeg koraka.
+- [Pregled arhitekture](docs/Architecture02.md) pokazuje koji delovi podržavaju nove likove i šta treba proveriti pre prvog zida.
 - [Pojmovnik](docs/Pojmovnik.md) objašnjava zone, uočavanje, komande i kretanje.
 - [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. Borba i družina još nisu deo ove scene.
 - [Kontrolne vrednosti](docs/Sight06.sha256) pokrivaju izvorne fajlove igre u ovoj verziji. Putanje se računaju od korena repozitorijuma.
