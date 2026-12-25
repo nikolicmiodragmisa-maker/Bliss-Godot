@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 25. decembar 2026. · Poligon 01 · sidro i raspored prepreka
+
+**[Igriva proba](README.md#prvi-prolaz)** za Godot 4.8, [course.tscn](game/course.tscn), grana `experiment/course-01` od Navigation 02 `4bd19d1a`. Implementacija `b8f568d2`. [Pregled i obnova](docs/Poligon01.md), [86 ulaza](docs/Poligon01.sha256), lokalni paket i dokazi u `../Arhiva Codex/Poligon-01_2026-12-25/release/`. Na `main` ostaje Architecture 03 `ee35d6ea`.
+
+**Cilj** je zadržati uhvaćenu površinu ispod miša do ivice prozora i olakšati izmenu zaklona. Prethodni režim je centrirao kursor. Sada je početni gest vezan za piksel i prvi pogodak na geometriji. F2 otvara opšte parametre, F3 uređuje po jedan zid, stub i stenu, uz liticu. F4 menja prolaz, F8 prikazuje miš. Ugao prema Kainu je 40°, prema sredini zida 45° na tlu. Ugao zida je 45°.
+
+**Provere** su potvrdile da je za ortografsku kameru dovoljan jedan početni zrak. Prošlo je po 490 provera u pet veličina prozora i 481 bez prikaza, uz izmereno odstupanje sidra ispod 0,001 px. Izbor i otpuštanje se razlikuju od prevlačenja. Odvojeni upis dve koordinate nije pogodan za prevlačenje. Novi položaj se proverava kao celina. Podlogu određuje sredina prepreke, pa veoma dugačak zid preko ivice može delom da viri iz terena.
+
+**Sledeće** je ručna proba srednjeg tastera preko zida, portreta i ivice prozora uz F8, zatim poređenje sa G. Simulacija ne utvrđuje zašto je fizičko držanje ranije prekidano. Posle dizajnerove ocene ostaje predlog da proverimo senku pri kretanju jednog posmatrača pre uvođenja patroliranja.
+
 ## 25. decembar 2026. · Navigation 02 · prolaz tokom kretanja
 
 **[Igriva proba](README.md#prvi-prolaz)** za Godot 4.8, [navigation.tscn](game/navigation.tscn). Grana `experiment/navigation-02` polazi od Architecture 04 `cae20ffd`, implementacija `1a401aaa`. [Pregled i obnova](docs/Navigation02.md), [81 ulaz](docs/Navigation02.sha256). Dokazi i paket su u `../Arhiva Codex/Navigation-02_2026-12-25/final/`. Na `main` ostaje Architecture 03 `ee35d6ea` do odluke dizajnera.

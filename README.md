@@ -1,21 +1,28 @@
-# Bliss · Navigation 02
+# Bliss · Poligon 01
 
-Prototip za **Godot 4.8**. Grana `experiment/navigation-02` nastavlja [Architecture 04](docs/Architecture04.md). Zid ostaje pod **+40°**, uz početnu kameru na 0° / 56° / 100%. Novost je [prolaz koji možeš da menjaš tokom kretanja](docs/Navigation02.md).
+Prototip za **Godot 4.8**, grana `experiment/course-01`. [Nova scena](game/course.tscn) nasleđuje [Navigation 02](docs/Navigation02.md). Kain je dole levo od Raziela, a između njih su zid, stub i stena. Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/navigation-02` i u Godot Project Manageru izaberi **Import**.
-2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
-3. Pritisni **F5** za glavnu scenu [navigation.tscn](game/navigation.tscn). Kain je već izabran. Za poređenje otvori [wall.tscn](game/wall.tscn) za prethodni raspored ili [watch.tscn](game/watch.tscn) za otvoreno polje i pritisni **F6**.
+1. Posle kloniranja izaberi granu `experiment/course-01`. U Godot Project Manageru izaberi **Import**, otvori [game/project.godot](game/project.godot) i sačekaj uvoz modela i tekstura.
+2. Pritisni **F5** za poligon. Kain je izabran. Za prethodni raspored otvori [navigation.tscn](game/navigation.tscn) i pritisni **F6**. [wall.tscn](game/wall.tscn) i [watch.tscn](game/watch.tscn) ostaju kontrolne scene.
 
 ## Prvi prolaz
 
+1. Drži **srednji taster** na tlu ili na strani zida. Zeleno sidro prati uhvaćenu tačku do ivice prozora. Za dalji pomak pusti taster i uhvati novu tačku. Probaj **G** uz pokret miša za isti gest. **Alt + srednji taster** i dalje menja rotaciju i nagib.
+2. Pritisni **F3** ili klikni **Poligon**. Klikni stenu na mapi i vuci je levim tasterom. Žuti obris označava trenutni položaj, zeleni budući. Pusti iznad tla. Dok je panel otvoren desni klik i dalje šalje izabrane likove na odredište kada nema aktivnog pomeranja prepreke.
+3. Izaberi **Zid**, **Stub** ili **Stena**. **Premesti na klik** prihvata sledeći levi klik na tlo. **Ukloni** ili **Delete** uklanja izabranu prepreku. Za povratak izaberi **Postavi na mapu** i klikni na tlo. Pomeranje otkazuješ desnim klikom ili tasterom **Esc**. Sledeći Esc zatvara panel.
+4. U **F3 → Zid** namesti ugao, dimenzije, položaj i prolaz. Skroluj naniže do širine otvora i granica mape. **F4** otvara i zatvara prolaz. U **F3 → Litica** namesti stranu, visinu i položaj ivice. Svaka prepreka postoji po jednom. Izmene važe dok traje scena.
+5. **F2** otvara opšte parametre. Možeš direktno da pređeš iz F2 u F3 i obrnuto. **Vrati početni poligon** menja samo teren i prepreke. **Vrati početne vrednosti** u F2 vraća opšta podešavanja. Ako lik zauzima mesto prepreke, pomeri lika pre vraćanja poligona.
+
+### Prolaz u zidu
+
 1. Odmah na početku pritisni **F4** ili klikni **Otvori prolaz** pored menija. Pogledaj koliko se Razielov konus pruža kroz sredinu zida.
 2. Desnim klikom pošalji Kaina na tlo nekoliko polja iza prolaza. Dok još prilazi pritisni **F4**. Kain obilazi zid. Ponovi F4 dok je još ispred njega i proveri da li ponovo bira kraći put. Zatvaranje preko lika u otvoru je odbijeno.
-3. Za drugu probu počni sa oba lika na istoj strani. Pritisni **3** i u **F2 → Prolaz** uključi **Otvoren prolaz** i **Zid do ivica mape**. Stavi **Širina otvora** na **0,95 m**. Zatvori panel i klikni na tlo nekoliko polja sa druge strane. Kain može da prođe, saputniku treba širi prolaz. Povećaj otvor na **1,40 m** i izdaj novu naredbu.
-4. Probaj i zatvaranje dugačkog zida pre nego što lik stigne do prolaza. Ako nema obilaska, lik staje i gubi preostale naredbe iz reda Shift. Za ostale probe vrati početne vrednosti u F2.
+3. Za drugu probu počni sa oba lika na istoj strani. Pritisni **3** i u **F3 → Zid → Prolaz** uključi **Otvoren prolaz** i **Zid do ivica mape**. Stavi **Širina otvora** na **0,95 m**. Zatvori panel i klikni na tlo nekoliko polja sa druge strane. Kain može da prođe, saputniku treba širi prolaz. Povećaj otvor na **1,40 m** i izdaj novu naredbu.
+4. Probaj i zatvaranje dugačkog zida pre nego što lik stigne do prolaza. Ako nema obilaska, lik staje i gubi preostale naredbe iz reda Shift. Za ostale probe vrati početni poligon u F3.
 
 ### Kamera i kretanje
 
@@ -23,13 +30,15 @@ Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje n
 2. Drži **Alt** pre pritiska srednjeg tastera. Vuci levo i desno za okretanje, gore i dole za nagib. Isti pogled možeš da namestiš preko **F2 → Kamera · pogled**. Klikni **Vrati pogled** ili pritisni **Home** da vratiš početni pravac, nagib i zum oko Kaina. Ostali parametri ostaju kako si ih podesio.
 3. Pritisni **3** i pokaži na slobodno tlo. Uporedi krugove pod nogama i na odredištima **K** i **S**. U **F2 → Krugovi na tlu** promeni poluprečnik jednog lika i probaj nagibe 30° i 75°. Povećanje poluprečnika traži i više slobodnog prostora.
 4. Klikni desnim tasterom na zid, zatim na vidljivo tlo sa druge strane. Za sprint klikni dvaput. Probaj oba kraja, **S** za zaustavljanje i **Shift + desni klik** za sledeće odredište. Stražar može da vidi lika tokom obilaska iako je cilj u zaklonu.
-5. U **F2 → Navigacija** uključi **Raspored prati ugao zida**. Sa oba lika izabrana pokaži slobodno tlo. Položaji K i S prate početnih +40°. U **Visoki zid** promeni ugao, pa klikni na broj da vratiš +40°. Pritisak na Home vraća samo kameru. Promena veličine prozora zadržava izabrani ugao kamere.
+5. U **F2 → Navigacija** uključi **Raspored prati ugao zida**. Sa oba lika izabrana pokaži slobodno tlo. Položaji K i S prate početnih +45°. U **F3 → Zid** promeni ugao, pa klikni na broj da vratiš +45°. Pritisak na Home vraća samo kameru. Promena veličine prozora zadržava izabrani ugao kamere.
 
-**F3** uključuje brojače. U samostalnoj igri pod Windowsom pogledaj poslednji red ako kamera stane dok držiš srednji taster. „Dole“ znači pritisnut, „gore“ znači otpušten. Ponovni **F3** sklanja prikaz.
+**F8** uključuje brojače. U samostalnoj igri pod Windowsom pogledaj poslednji red ako kamera stane dok držiš srednji taster. „Dole“ znači pritisnut, „gore“ znači otpušten. Ponovni **F8** sklanja prikaz.
 
-U **F2 → Kamera · miš** možeš da isključiš **Drži G umesto srednjeg**. Klizač **Spoji kratke prekide** počinje na 100 ms. Kad prozor prijavi otpuštanje srednjeg tastera, kamera staje i kratko čeka pre vraćanja pokazivača. Na 0 ms vraća se odmah. Isključi **Prevlačenje bez ivice** za uvek vidljiv pokazivač i direktno otpuštanje.
+U **F2 → Kamera · miš** možeš da isključiš **Drži G umesto srednjeg**. Klizač **Spoji kratke prekide** počinje na 100 ms. Kad prozor prijavi otpuštanje srednjeg tastera, kamera staje i kratko čeka pre vraćanja pokazivača. Na 0 ms vraća se odmah. Podesi **Veličinu sidra** od 60 do 180%. Opcija **Bez ivice i sidra** vraća prethodno relativno pomeranje. Njegova brzina se podešava zasebno.
 
 ### Poređenje sa Sight 11
+
+Za ove starije kontrolne probe koristi **F6** na [navigation.tscn](game/navigation.tscn), sa zidom na +40° i prethodnim rasporedom kontrola prepreka u F2.
 
 **Za poređenje visina** pritisni **3**, zatim **Space** da obojica čučnu. U **F2 → Visoki zid** spusti visinu na 0 m. U **Družina → Visina saputnika** pomeri klizač sa 138% na 100% pa nazad. U **Percepcija** pored klizača **Uticaj visine** videćeš granice u metrima po redosledu selekcije. Prebaci na 0% za poređenje sa prethodnom verzijom ili na 100% za srazmernu promenu.
 
@@ -62,13 +71,15 @@ Otvori **F2 → Ekran i ivice** za podešavanje brzine i odziva. U ovoj probi i 
 
 Klikni desnim tasterom na tlo, pa brzo dvaput na drugo mesto. Dva prstena potvrđuju sprint. Pritisni **F2** ili otvori **Parametri** u gornjem desnom uglu. U grupi **Kretanje** promeni sprint sa 150% na 140% i uporedi brzine. Otvori **Percepciju** i pomeri klizač za ugao vida dok Raziel osmatra. Klik na vrednost pored klizača vraća samo taj parametar. Zatvaranje panela čuva izmene do izlaska iz igre.
 
-### Proba zaklona
+### Proba zaklona u kontrolnoj sceni
 
 1. Desnim klikom pošalji Kaina na tamno tlo između dva niza lukova, nekoliko polja levo od zida.
 2. Na početnim vrednostima pomeri ga nagore među lukove. Čim se pojavi **?**, vrati ga u zaklon. Oznaka nestaje, a narandžasta zona počinje da se povlači.
 3. Probaj isto s donje strane, ovaj put sačekaj crveni **!**. Čučanj na otvorenom posle potvrde ne prekida praćenje. Potpun zaklon prekida ga odmah.
 
 Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj međutačke uz Shift. Stvarno nedostupan cilj prekida preostale naloge tog lika. Drugi član može da nastavi.
+
+## Komande u poligonu
 
 | Radnja | Kontrola |
 | --- | --- |
@@ -78,6 +89,9 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 | Sprint i dodavanje sprint deonice | Desni dvoklik i Shift + desni dvoklik |
 | Meni i izlaz iz igre | F1 ili dugme Meni, zatim Izađi iz igre i potvrda |
 | Panel sa parametrima | F2 ili dugme Parametri, Esc za zatvaranje |
+| Uređivanje prepreka | F3 ili dugme Poligon, prevlačenje levim tasterom |
+| Otvaranje i zatvaranje prolaza | F4 |
+| Brojači srednjeg tastera | F8 |
 | Zaustavljanje i pražnjenje reda | S |
 | Promena stava | Space |
 | Prikaz konusa | V |
@@ -91,6 +105,7 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 
 ## Dokumentacija
 
+- [Poligon, sidro, provere i obnova](docs/Poligon01.md) i [kontrolne vrednosti za Poligon 01](docs/Poligon01.sha256).
 - [Prolaz, putanje, zaklon i obnova](docs/Navigation02.md) i [kontrolne vrednosti za Navigation 02](docs/Navigation02.sha256).
 - [Pregled aktivnih modula, rezultati i obnova](docs/Architecture04.md) i [kontrolne vrednosti za Architecture 04](docs/Architecture04.sha256).
 - [Prevlačenje bez najave na tlu](docs/Camera04.md) i [kontrolne vrednosti za Camera 04](docs/Camera04.sha256).
