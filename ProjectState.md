@@ -1,14 +1,22 @@
 # Bliss · stanje projekta
 
+## 25. decembar 2026. · Prihvaćen Poligon 01 · primopredaja
+
+**Polazna tačka.** Dizajner je potvrdio da tražene izmene rade. Grana `main` je napredovala od Architecture 03 `ee35d6ea` preko vrha `experiment/course-01` na `3b49c4b6` bez prepisivanja istorije. Oznaka `poligon-01` pripada implementaciji `b8f568d2679519637403361ce9d7547c0f3ac9de`, Godot 4.8, [course.tscn](game/course.tscn). Kasniji zapisi menjaju samo dokumentaciju. [Primopredaja](docs/Primopredaja.md) povezuje prihvaćeno ponašanje, pitanja 1–57, otvorene ideje i poruku za novi čet.
+
+**Obnova.** Provereni su [svih 86 ulaza igre](docs/Poligon01.sha256) i svih 449 fajlova raspakovane lokalne arhive. Svih 160 fajlova u `source/` odgovara commitu `3b49c4b6`. [Izdanje i merenja](docs/Poligon01.md) ostaju nepromenjeni. Tačne putanje, merenja i ograničenja su u zapisu ispod.
+
+**Sledeće, po odobrenju.** [Proveriti pogled pri kretanju jednog posmatrača](docs/Primopredaja.md#predlog-prve-provere) pored jednog zida. Postoji rizik da se senka računa iz prethodnog položaja. Uporediti kontakt sa nezavisnim zracima, najavom i prikazom u oba smera. Patroliranje ostaje za kasniji korak.
+
 ## 25. decembar 2026. · Poligon 01 · sidro i raspored prepreka
 
-**[Igriva proba](README.md#prvi-prolaz)** za Godot 4.8, [course.tscn](game/course.tscn), grana `experiment/course-01` od Navigation 02 `4bd19d1a`. Implementacija `b8f568d2`. [Pregled i obnova](docs/Poligon01.md), [86 ulaza](docs/Poligon01.sha256), lokalni paket i dokazi u `../Arhiva Codex/Poligon-01_2026-12-25/release/`. Na `main` ostaje Architecture 03 `ee35d6ea`.
+**[Igriva proba](README.md#prvi-prolaz)** za Godot 4.8, [course.tscn](game/course.tscn), grana `experiment/course-01` od Navigation 02 `4bd19d1a`. Implementacija `b8f568d2`. [Pregled i obnova](docs/Poligon01.md), [86 ulaza](docs/Poligon01.sha256), lokalni paket i dokazi u `../Arhiva Codex/Poligon-01_2026-12-25/release/`.
 
 **Cilj** je zadržati uhvaćenu površinu ispod miša do ivice prozora i olakšati izmenu zaklona. Prethodni režim je centrirao kursor. Sada je početni gest vezan za piksel i prvi pogodak na geometriji. F2 otvara opšte parametre, F3 uređuje po jedan zid, stub i stenu, uz liticu. F4 menja prolaz, F8 prikazuje miš. Ugao prema Kainu je 40°, prema sredini zida 45° na tlu. Ugao zida je 45°.
 
 **Provere** su potvrdile da je za ortografsku kameru dovoljan jedan početni zrak. Prošlo je po 490 provera u pet veličina prozora i 481 bez prikaza, uz izmereno odstupanje sidra ispod 0,001 px. Izbor i otpuštanje se razlikuju od prevlačenja. Odvojeni upis dve koordinate nije pogodan za prevlačenje. Novi položaj se proverava kao celina. Podlogu određuje sredina prepreke, pa veoma dugačak zid preko ivice može delom da viri iz terena.
 
-**Sledeće** je ručna proba srednjeg tastera preko zida, portreta i ivice prozora uz F8, zatim poređenje sa G. Simulacija ne utvrđuje zašto je fizičko držanje ranije prekidano. Posle dizajnerove ocene ostaje predlog da proverimo senku pri kretanju jednog posmatrača pre uvođenja patroliranja.
+**Ishod.** Dizajner je prihvatio ponašanje poligona. Uzrok ranijih prekida fizičkog držanja ostaje neutvrđen. Ako se ponove, uporediti duže prevlačenje srednjim tasterom i G preko zida, portreta i ivice prozora uz F8.
 
 ## 25. decembar 2026. · Navigation 02 · prolaz tokom kretanja
 

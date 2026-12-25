@@ -33,7 +33,7 @@ Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Ra
 | **Konus otkrivanja** | Detection cone | Unutrašnja obojena površina koja raste i opada. |
 | **Front otkrivanja** | Detection front | Pokretni luk na ivici unutrašnjeg konusa. |
 | **Domet otkrivanja** | Detection radius | Trenutno rastojanje fronta od stražara. |
-| **Otisak jedinice** | Footprint | Krug koji telo zauzima na podu. Veličinu određuje fizičko telo. Zeleni krug selekcije je širi. |
+| **Otisak jedinice** | Footprint | Krug koji telo zauzima na podu. Veličinu određuje fizičko telo. Sredina linije kruga selekcije prati taj poluprečnik. |
 | **Dodir** | Contact | Prvi presek fronta sa vidljivim delom mete. Za grudi se računa i dodir sa strane unutar otiska. |
 | **Brzina širenja** | Expansion speed | Koliko metara u sekundi front napreduje dok je meta vidljiva stražaru. |
 | **Brzina opadanja** | Decay speed | Koliko metara u sekundi front gubi posle izlaska. |
@@ -47,7 +47,7 @@ Zamisli da je Kain u **daljoj zoni sa lukovima**. Dok je iznad Raziela **?**, Ra
 | **Mirno** (idle) | Zlatni vidni konus | Meta je skrivena ili van vidnog polja, a preostali domet je nula. |
 | **Uočavanje** (acquiring) | Upitnik | Meta je vidljiva i front joj se približava. |
 | **Potvrđeno otkrivanje** (detected) | Crveni uzvičnik i ceo crveni konus | Kad front dotakne metu, puna zona i lukovi pocrvene. Sam čučanj u daljoj zoni više ne skriva potvrđenu metu. Stvaran zaklon koji prekine sve linije pogleda prekida i potvrdu. |
-| **Opadanje** (decaying) | Front se povlači | Meta se prikrila pre potvrde ili izašla iz vidnog polja. Ako opet postane vidljiva, front nastavlja od preostalog dometa. Povratak u čučnju samo kroz dalju zonu ne otkriva metu. |
+| **Opadanje** (decaying) | Front se povlači | Meta se prikrila pre potvrde ili izašla iz vidnog polja. Ako opet postane vidljiva, front nastavlja od preostalog dometa. Povratak u čučnju samo kroz dalju zonu ne otkriva metu. Potraga za izgubljenom metom tek je u planu. |
 
 Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do granice zona stiže za **1,5 s**, a do kraja za **3 s**. Opada **1,5 m/s**, od punog dometa do nule za **10 s**. Kainov otisak ima poluprečnik **0,4 m**. Ako stoji na osi na 10,4 m od stražara, front iz mirovanja prelazi 10 m do njegovog otiska za 2 s. Ako ustane dok preostali konus već doseže njegov otisak, odmah je otkriven.
 
@@ -64,7 +64,8 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 | **Obilazak** | Detour | Kad zid prepreči direktan put, lik može da skrene oko njegovog kraja. Igrač sam bira kako da izbegne pogled stražara. |
 | **Oznaka klika** | Move ping | Jedan prsten za obično odredište, dva za sprint. |
 | **Sprint** | Sprint | Brz desni dvoklik ubrzava jedan nalog. Na početnim podešavanjima Kain trči 3,84 m/s. Iz čučnja ustaje na početku prihvaćenog sprinta. |
-| **Parametri** | Live tuning | F2 otvara i zatvara grupe klizača i prekidača. Važe do izlaska iz igre. |
+| **Parametri** | Live tuning | F2 otvara opšte klizače i prekidače. Izmene važe do ponovnog učitavanja scene. |
+| **Poligon** | Obstacle course | F3 uređuje zid, stub, stenu i liticu. F4 menja prolaz u zidu. Vraćanje početnog poligona odvojeno je od vraćanja parametara F2. |
 | **Red komandi** | Command queue | Shift + desni klik dodaje sledeći nalog. S prekida kretanje i prazni red. |
 | **Putna tačka** | Waypoint | Odredište jednog naloga. |
 | **Zastavica** | Waypoint pennant | Mala numerisana oznaka putne tačke. Broj 1 je trenutno odredište. |
@@ -81,7 +82,8 @@ Raziel ima ugao vida **44°** i domet **15 m**. Front prelazi **5 m/s**. Do gran
 | **Okretanje** | Turning | Promena smera u koji je Kain okrenut. |
 | **Animacija kretanja** | Locomotion | Mirovanje, okretanje, hod ili trčanje u zavisnosti od kretanja. |
 | **Prelaz animacije** | Animation blend | Postepena promena poze pri prelasku, recimo iz hoda u trčanje. |
-| **Pomeranje kamere** | Pan | Prevlačenje pritisnutim srednjim tasterom. |
+| **Pomeranje kamere** | Pan | Drži srednji taster ili G. Sidro prati uhvaćenu tačku do ivice prozora. F8 prikazuje brojače i stanje miša. |
+| **Rotacija i nagib** | Orbit and tilt | Drži Alt pa pritisni srednji taster. Vuci levo ili desno za okretanje, gore ili dole za nagib. |
 | **Zum** | Zoom | Točkić približava ili udaljava prikaz. |
 | **Vraćanje kadra** | Recenter | Home vraća početni kadar oko Kaina. |
 

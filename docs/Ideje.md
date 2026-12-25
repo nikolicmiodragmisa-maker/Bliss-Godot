@@ -7,7 +7,7 @@ Ovde čuvamo predloge za kasniji razgovor. Uz svaku ideju beležimo ko ju je pre
 ### Dogovoreni smer
 
 - Prohodnost se menja tokom igre. Raspoloživi prolazi zavise i od trenutnih mogućnosti konkretnog lika. [Pravila kretanja i kamere](Architecture.md#kretanje-i-kamera) ostaju polazište. Ručni skok ostaje zasebna komanda. Igrač bira kako da izbegne pogled stražara.
-- Pri grupnom kliku tražimo dovoljno prostora za svakog člana. Diskretno pokazati gde bi ko stao. Oblik rasporeda i izgled oznaka tek treba isprobati.
+- Pri grupnom kliku tražimo dovoljno prostora za svakog člana. Diskretno pokazati gde bi ko stao. Krugovi K i S u [sadašnjem poligonu](../README.md#kamera-i-kretanje) pokazuju otisak svakog lika na tlu. Veća grupa ostaje za probu.
 - Odredište pamti izabranu površinu i tačku na njoj. Most i staza ispod njega imaju različita odredišta. Širina tela, visina, stav, oslonac i prostor potreban za radnju utiču na prolaz. Ograničenje običnog hoda ne određuje visinu prepreke za skok.
 
 ### Ideje dizajnera
@@ -37,9 +37,9 @@ Ovde čuvamo predloge za kasniji razgovor. Uz svaku ideju beležimo ko ju je pre
 
 ### Šta proveriti kada dođe na red
 
-**Prva proba navigacije.** Jedan nalog može imati više skretanja. U odvojenim probama tokom obilaska zida pomeri prepreku, naredi Stop ili pošalji novi cilj. Promena prepreke traži proveru preostalog puta do istog cilja. Stop i novi klik bez Shift prekidaju stari nalog. Proveriti da se svaki nalog završi samo jednom i da obilazak ne preskoči zadatu Shift tačku. Kada obilazak ne postoji, prijaviti neuspeh i igraču i logici koja vodi NPC-a. Ostaje otvorena sudbina kasnijih Shift tačaka.
+**Već provereno.** [Navigacija](Navigation02.md) čuva odredište pri obilasku. Stop ili klik bez Shift prekida prethodni nalog. Zatvaranje jedinog puta briše ostatak reda za pogođenog lika. U [Poligonu 01](Poligon01.md) možeš pomerati prepreke tokom kretanja. Ostaje da budući NPC ume da reaguje na neuspeh sopstvenog naloga.
 
-**Promena sveta.** Razlikovati promenu puta ispred lika od gubitka oslonca pod likom koji miruje. Kada kamen promeni mesto, uskladiti prolaz, sudar, vid i pogođene likove. Ako su dva lika istovremeno posegnula za istim predmetom, predmet i dalje postoji samo jednom. Ako je neko u vratima prilikom zatvaranja, odlučiti da li vrata čekaju, potiskuju ili povređuju.
+**Promena sveta.** Razlikovati promenu puta ispred lika od gubitka oslonca pod likom koji miruje. Kada kamen promeni mesto, uskladiti prolaz, sudar, vid i pogođene likove. Ako su dva lika istovremeno posegnula za istim predmetom, predmet i dalje postoji samo jednom. U poligonu se otvor u zidu ne zatvara preko lika. Za buduća vrata odlučiti da li čekaju, potiskuju ili povređuju.
 
 **Znanje i komande.** Pregled rute koji sam zaobiđe skrivenu zamku može da oda njenu lokaciju. Predlog je da neotkrivena opasnost ne utiče na izbor puta. Istražiti kako običan klik i izbor sposobnosti razdvajaju prilazak predmetu, podizanje i bacanje. Stražar koji izgubi pogled može da traži poslednje poznato mesto bez dobijanja skrivenog položaja mete.
 

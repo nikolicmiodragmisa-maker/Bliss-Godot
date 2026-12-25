@@ -1,12 +1,12 @@
 # Bliss · Poligon 01
 
-Prototip za **Godot 4.8**, grana `experiment/course-01`. [Nova scena](game/course.tscn) nasleđuje [Navigation 02](docs/Navigation02.md). Kain je dole levo od Raziela, a između njih su zid, stub i stena. Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
+Prototip za **Godot 4.8**, grana `main`. [Početna scena](game/course.tscn) nasleđuje [Navigation 02](docs/Navigation02.md). Kain je dole levo od Raziela, a između njih su zid, stub i stena. Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
 
-Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
+Pre nastavka pročitaj [stanje projekta](ProjectState.md) i [primopredaju sa odlukama o igri](docs/Primopredaja.md). Prihvaćena verzija ima oznaku `poligon-01` na commitu igre `b8f568d2`. Na grani `main` su i [uputstvo za obnovu](docs/Poligon01.md#obnova) i [kontrolne vrednosti](docs/Poligon01.sha256), dodati naknadno.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/course-01`. U Godot Project Manageru izaberi **Import**, otvori [game/project.godot](game/project.godot) i sačekaj uvoz modela i tekstura.
+1. Posle kloniranja koristi granu `main`. U Godot Project Manageru izaberi **Import**, otvori [game/project.godot](game/project.godot) i sačekaj uvoz modela i tekstura.
 2. Pritisni **F5** za poligon. Kain je izabran. Za prethodni raspored otvori [navigation.tscn](game/navigation.tscn) i pritisni **F6**. [wall.tscn](game/wall.tscn) i [watch.tscn](game/watch.tscn) ostaju kontrolne scene.
 
 ## Prvi prolaz
@@ -122,9 +122,9 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 - [Visina, pogled i rezultati](docs/Sight08.md) i [kontrolne vrednosti za Sight 08](docs/Sight08.sha256).
 
 - [Stanje projekta](ProjectState.md) beleži granice ove verzije, rezultate provera i predlog sledećeg koraka.
-- [Pregled arhitekture](docs/Architecture02.md) pokazuje koji delovi podržavaju nove likove i šta treba proveriti pre prvog zida.
+- [Pregled arhitekture](docs/Architecture02.md) beleži stanje pre [prve provere visokog zida](docs/Sight07.md).
 - [Pojmovnik](docs/Pojmovnik.md) objašnjava zone, uočavanje, komande i kretanje.
-- [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. U sceni su dve jedinice za proveru vidljivosti. Borba i okupljanje družine tek su u planu.
+- [Odluke o igri](docs/Architecture.md) i [istraživanje prekida napada](docs/CombatTiming.md) opisuju planove za buduće verzije. U poligonu Raziel posmatra Kaina i probnog saputnika. Borba i okupljanje družine tek su u planu.
 - Kontrolne vrednosti za [Camera 01](docs/Camera01.sha256), [Sprint 01](docs/Sprint01.sha256), [Sight 07](docs/Sight07.sha256), [Architecture 03](docs/Architecture03.sha256) i [prvobitni Sight 06](docs/Sight06.sha256) računaju se od korena repozitorijuma.
 
 ## Povratak na Sight 06

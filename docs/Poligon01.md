@@ -31,9 +31,11 @@ F2 i F3 dele [kontrole](../game/tuning_panel.gd) i imaju odvojeno vraćanje vred
 | Držanje na četiri površine uz pomeranje do ivica, preko dugmeta i portreta, rotacija i zum, kratki prekidi, granica mape | Najveće izmereno odstupanje od očekivanog piksela ispod 0,001 px |
 | Kontrolna scena sa izvornim rasporedom | 440 provera arhitekture, 5.130 putanja i 640 prolazaka kroz različite otvore |
 
-Kontrolne probe koje koriste stare koordinate otvaraju izričito `navigation.tscn`. [Proba prethodnog režima držanja](../tests/drag_hold.gd) i [slobodne kamere](../tests/free_camera.gd) dopunjuju probu sidra. Stari test sa objektom koji se oslobodi pre ulaska u stablo otkrio je neoslobođen pokazivač. Kreiranje pokazivača sada čeka ulazak u stablo. Automatizovane probe ne upravljaju fizičkim mišem i ne potvrđuju kvalitet kontakta tastera. U samostalnoj igri treba proveriti duže prevlačenje fizičkim mišem i uporediti ga sa G uz F8.
+Kontrolne probe koje koriste stare koordinate otvaraju izričito `navigation.tscn`. [Proba prethodnog režima držanja](../tests/drag_hold.gd) i [slobodne kamere](../tests/free_camera.gd) dopunjuju probu sidra. Stari test sa objektom koji se oslobodi pre ulaska u stablo otkrio je neoslobođen pokazivač. Kreiranje pokazivača sada čeka ulazak u stablo. Automatizovane probe ne upravljaju fizičkim mišem i ne potvrđuju kvalitet kontakta tastera. Dizajner je posle igranja potvrdio da tražene izmene rade. Ako se prekid ponovi, uporediti dugo držanje srednjeg tastera i G uz F8.
 
 ## Obnova
+
+Prihvaćena oznaka `poligon-01` označava tačan commit igre. [Spisak ulaza](Poligon01.sha256) i ovaj dokument dodati su u narednom commitu `3b49c4b6` na putu do `main`. Izvori igre i testovi su isti. Arhiva izdanja sadrži tadašnju dokumentaciju. Za kasnije odluke vidi [primopredaju](Primopredaja.md).
 
 Izdanje je u `../Arhiva Codex/Poligon-01_2026-12-25/release/` u odnosu na koren repozitorijuma. Proveriti `SHA256SUMS.txt`, raspakovati `Bliss-Poligon-01.zip` u prazan direktorijum, proveriti `manifest.json` i u direktorijumu `source/` proveriti [spisak ulaza](Poligon01.sha256) pre uvoza. Pokretač `Isprobaj Poligon 01.cmd` koristi `build-b/Sight.pck` i lokalni Godot iz Downloads ili promenljive `BLISS_GODOT`. Izvršni program Godota je spoljna zavisnost.
 
