@@ -1,16 +1,23 @@
-# Bliss · Architecture 04
+# Bliss · Navigation 02
 
-Prototip za **Godot 4.8**. Grana `experiment/architecture-04` nastavlja [Camera 04](docs/Camera04.md). Zid počinje pod **+40°** u svetu. Kamera ostaje na rotaciji 0°, nagibu 56° i zumu 100%. [Pregled arhitekture i rezultati](docs/Architecture04.md) objašnjavaju šta je provereno i koje su granice ove scene.
+Prototip za **Godot 4.8**. Grana `experiment/navigation-02` nastavlja [Architecture 04](docs/Architecture04.md). Zid ostaje pod **+40°**, uz početnu kameru na 0° / 56° / 100%. Novost je [prolaz koji možeš da menjaš tokom kretanja](docs/Navigation02.md).
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md). Grana `main` ostaje na Architecture 03.
 
 ## Otvaranje
 
-1. Posle kloniranja izaberi granu `experiment/architecture-04` i u Godot Project Manageru izaberi **Import**.
+1. Posle kloniranja izaberi granu `experiment/navigation-02` i u Godot Project Manageru izaberi **Import**.
 2. Otvori [game/project.godot](game/project.godot) i sačekaj da Godot uveze modele i teksture.
 3. Pritisni **F5** za glavnu scenu [navigation.tscn](game/navigation.tscn). Kain je već izabran. Za poređenje otvori [wall.tscn](game/wall.tscn) za prethodni raspored ili [watch.tscn](game/watch.tscn) za otvoreno polje i pritisni **F6**.
 
 ## Prvi prolaz
+
+1. Odmah na početku pritisni **F4** ili klikni **Otvori prolaz** pored menija. Pogledaj koliko se Razielov konus pruža kroz sredinu zida.
+2. Desnim klikom pošalji Kaina na tlo nekoliko polja iza prolaza. Dok još prilazi pritisni **F4**. Kain obilazi zid. Ponovi F4 dok je još ispred njega i proveri da li ponovo bira kraći put. Zatvaranje preko lika u otvoru je odbijeno.
+3. Za drugu probu počni sa oba lika na istoj strani. Pritisni **3** i u **F2 → Prolaz** uključi **Otvoren prolaz** i **Zid do ivica mape**. Stavi **Širina otvora** na **0,95 m**. Zatvori panel i klikni na tlo nekoliko polja sa druge strane. Kain može da prođe, saputniku treba širi prolaz. Povećaj otvor na **1,40 m** i izdaj novu naredbu.
+4. Probaj i zatvaranje dugačkog zida pre nego što lik stigne do prolaza. Ako nema obilaska, lik staje i gubi preostale naredbe iz reda Shift. Za ostale probe vrati početne vrednosti u F2.
+
+### Kamera i kretanje
 
 1. Pritisni **3**. Drži srednji taster preko Kaina i prevuci pogled kroz konus. Oznake odredišta i kartica izloženosti nestaju dok vučeš. Krugovi pod nogama ostaju. Pusti i ponovo pomeri miš da vratiš najavu. Probaj isto držeći samo **G** uz pokret miša.
 2. Drži **Alt** pre pritiska srednjeg tastera. Vuci levo i desno za okretanje, gore i dole za nagib. Isti pogled možeš da namestiš preko **F2 → Kamera · pogled**. Klikni **Vrati pogled** ili pritisni **Home** da vratiš početni pravac, nagib i zum oko Kaina. Ostali parametri ostaju kako si ih podesio.
@@ -84,6 +91,7 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 
 ## Dokumentacija
 
+- [Prolaz, putanje, zaklon i obnova](docs/Navigation02.md) i [kontrolne vrednosti za Navigation 02](docs/Navigation02.sha256).
 - [Pregled aktivnih modula, rezultati i obnova](docs/Architecture04.md) i [kontrolne vrednosti za Architecture 04](docs/Architecture04.sha256).
 - [Prevlačenje bez najave na tlu](docs/Camera04.md) i [kontrolne vrednosti za Camera 04](docs/Camera04.sha256).
 - [Držanje srednjeg tastera i provere](docs/Camera03.md) i [kontrolne vrednosti za Camera 03](docs/Camera03.sha256).

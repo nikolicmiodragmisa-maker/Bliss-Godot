@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 25. decembar 2026. · Navigation 02 · prolaz tokom kretanja
+
+**[Igriva proba](README.md#prvi-prolaz)** za Godot 4.8, [navigation.tscn](game/navigation.tscn). Grana `experiment/navigation-02` polazi od Architecture 04 `cae20ffd`, implementacija `1a401aaa`. [Pregled i obnova](docs/Navigation02.md), [81 ulaz](docs/Navigation02.sha256). Dokazi i paket su u `../Arhiva Codex/Navigation-02_2026-12-25/final/`. Na `main` ostaje Architecture 03 `ee35d6ea` do odluke dizajnera.
+
+**Cilj** je proveriti da li jedna izmena zida može istovremeno da promeni putanju, zaklon i najavu. F4 otvara prolaz. F2 → Prolaz menja širinu i produžava zid do ivica mape. Na 0,95 m prolazi Kain, a saputniku treba obilazak. Zatvaranje preko lika je odbijeno. Uzak otvor je zahtevao dodatne prilazne tačke u sredini. Samo uglovi zida nisu bili dovoljni.
+
+Prošlo je 640 novih i 5.130 ranijih putanja, 3.228 poređenja sa fizičkim zracima i 18.994 nova uzorka prikaza. Pri otvorenom prolazu i 100 posmatrača u kadru P95 je 13,01 ms u jednoj seriji od 180 kadrova. Sa 10 u kadru i 490 udaljenih je 9,45 ms. Jedan test srednjeg tastera imao je prekide uz više prozora. Tri zasebna ponavljanja prošla su bez greške. Uzrok i fizički miš ostaju neprovereni.
+
+**Dalje** dizajner proverava osećaj pri zatvaranju i najavu za dva lika. Sledeća predložena proba je pomeranje jednog posmatrača duž zida uz poređenje senke sa fizičkim zracima pre patroliranja. Čeka se odluka dizajnera.
+
 ## 24/25. decembar 2026. · Architecture 04 · ugao građevina i pregled
 
 **[Igriva proba za dizajnera](README.md#prvi-prolaz)** na Godotu 4.8, [navigation.tscn](game/navigation.tscn), grana `experiment/architecture-04` od Camera 04 `9352cf8f`, implementacija `6dfb4433`. [Pregled, merenja i obnova](docs/Architecture04.md), [81 ulaz](docs/Architecture04.sha256). Paket i dokazi u `../Arhiva Codex/Architecture-04_2026-12-24/final/`. Glavna grana ostaje na `ee35d6ea` do odluke dizajnera.
