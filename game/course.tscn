@@ -4,6 +4,7 @@
 
 [node name="Course" instance=ExtResource("base")]
 course = true
+graybox = true
 
 [node name="View" parent="." index="1"]
 position = Vector3(6.051751100639927, 17.35, 5.775837883476338)

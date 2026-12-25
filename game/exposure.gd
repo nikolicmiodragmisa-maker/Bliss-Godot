@@ -19,6 +19,7 @@ var pointer := Vector2(-1, -1)
 var _returned := Vector2(-1, -1)
 var _pixel := Vector2(-1, -1)
 var _slots: Array[Rect2] = []
+var commands_rect := Rect2()
 var _pressed := -1
 var _paint := []
 var targets: Array[Vector3] = []
@@ -266,6 +267,12 @@ func _draw() -> void:
 	if p.y + size_px.y > bounds.y - 58:
 		p.y = _pixel.y - size_px.y - 10
 	p = p.clamp(Vector2(4,4), (bounds - size_px - Vector2(4,4)).max(Vector2(4,4)))
+	if commands_rect.has_area() and commands_rect.intersects(Rect2(p, size_px)):
+		var left := _pixel.x - size_px.x - margin
+		if left >= 4 and left + size_px.x < commands_rect.position.x:
+			p.x = left
+		else:
+			p.y = maxf(4, commands_rect.position.y - size_px.y - 8)
 	draw_circle(_pixel, 5, INK, false, 3, true)
 	draw_circle(_pixel, 5, PALE, false, 1, true)
 	_plate(Rect2(p, size_px), INK, Color("425966"))

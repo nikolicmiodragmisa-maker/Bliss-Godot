@@ -42,6 +42,7 @@ class Waypoint:
 		movement_changed.emit()
 
 var active_order := 0
+var holding := false
 var blocked := false
 var navigation := WalkSpace.new()
 var support: WalkSpace.Goal
@@ -119,6 +120,7 @@ func move_to(point: Vector3, append := false) -> int:
 	return move_on(target, append)
 
 func move_on(target: WalkSpace.Goal, append := false) -> int:
+	holding = false
 	_sequence += 1
 	var id := _sequence
 	if append and active_order:
@@ -175,6 +177,7 @@ func _start_leg() -> void:
 		_heading = atan2(-direction.x, -direction.z)
 
 func stop() -> void:
+	holding = false
 	blocked = false
 	failure = &""
 	_end(&"stopped")

@@ -2,6 +2,7 @@ shader_type spatial;
 
 // Dressed stone. Keep the silhouette flush with the collision box.
 uniform float courses = 3.0;
+uniform bool graybox = false;
 varying vec3 side;
 
 void vertex() {
@@ -21,6 +22,6 @@ void fragment() {
 	vec3 stone = mix(vec3(0.33, 0.32, 0.29), vec3(0.41, 0.39, 0.35), tone);
 	float light = top ? 1.18 : mix(1.05, 0.56, face.y);
 	float band = smoothstep(0.03, 0.08, min(face.x, 1.0 - face.x));
-	ALBEDO = stone * mix(0.36, 1.0, bevel) * light * (0.95 + 0.1 * grain) * (1.12 - 0.12 * band);
+	ALBEDO = graybox ? vec3(0.34, 0.37, 0.40) : stone * mix(0.36, 1.0, bevel) * light * (0.95 + 0.1 * grain) * (1.12 - 0.12 * band);
 	ROUGHNESS = 0.92;
 }

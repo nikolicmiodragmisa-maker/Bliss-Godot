@@ -353,6 +353,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not menu_open:
 		var code: Key = event.keycode if event.keycode in VIEW_KEYS else event.physical_keycode
 		if code in VIEW_KEYS:
+			# Releases still clear a held key when Alt was released first.
+			if code in [KEY_Q, KEY_E] and _view.get_parent().course and event.pressed and not event.alt_pressed:
+				return
 			if event.pressed:
 				_held[code] = true
 			else:

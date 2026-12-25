@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 
-config/name="Bliss - Poligon 01"
+config/name="Bliss - Komande 01"
 run/main_scene="res://course.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

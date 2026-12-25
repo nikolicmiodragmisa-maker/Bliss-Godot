@@ -14,6 +14,7 @@ extends "res://tuning_ui.gd"
 
 var passage_button: Button
 var course
+var commands
 var _opening_course := false
 
 func _layout() -> void:
@@ -22,6 +23,8 @@ func _layout() -> void:
 		passage_button.visible = not menu.visible and not drawer.visible and get_viewport().get_visible_rect().size.x >= 540
 	if course:
 		course.layout()
+	if commands:
+		commands.layout()
 
 func _show_passage() -> void:
 	_notice_until = 0
@@ -124,6 +127,11 @@ func _ready() -> void:
 
 	group("Komande")
 	var field := get_parent()
+	if field.course:
+		commands = preload("res://command_grid.gd").new()
+		add_child(commands)
+		switch(commands, "enabled", "Prikaži komande")
+		slider(commands, "cell_size", "Veličina dugmadi", 38, 72, 2, "%.0f px")
 	slider(field, "double_click_ms", "Razmak klikova", 100, 650, 5, "%.0f ms")
 	slider(field, "double_click_pixels", "Pomeraj kursora", 1, 64, 1, "%.0f px")
 	slider(field, "double_click_metres", "Razmak na tlu", 0.05, 2, 0.05, "%.2f m")
@@ -161,7 +169,8 @@ func _ready() -> void:
 
 	group("Kamera · pogled")
 	_button(current, "Vrati pogled   ·   Home", MINT).pressed.connect(camera.return_home)
-	slider(camera, "yaw_deg", "Rotacija   ·   Q / E", -180, 180, 0.1, "%.1f°")
+	var rotation_keys := "Rotacija   ·   Alt + Q / E" if field.course else "Rotacija   ·   Q / E"
+	slider(camera, "yaw_deg", rotation_keys, -180, 180, 0.1, "%.1f°")
 	slider(camera, "tilt_deg", "Nagib   ·   PgUp / PgDn", camera.MIN_TILT, camera.MAX_TILT, 0.1, "%.1f°")
 	slider(camera, "zoom", "Zum", 50, 200, 1, "%.0f %%", 100.0)
 	group("Kamera · miš")
@@ -179,10 +188,12 @@ func _ready() -> void:
 	slider(camera, "zoom_step", "Korak točkića", 1.02, 1.5, 0.01, "%.2f ×")
 	group("Kamera · tastatura")
 	slider(screen, "key_speed", "Strelice", 1, 40, 0.5, "%.1f m/s")
-	slider(screen, "yaw_speed", "Rotacija   ·   Q / E", 10, 300, 5, "%.0f °/s")
+	slider(screen, "yaw_speed", rotation_keys, 10, 300, 5, "%.0f °/s")
 	slider(screen, "tilt_speed", "Nagib   ·   PgUp / PgDn", 5, 150, 5, "%.0f °/s")
 	slider(screen, "zoom_speed", "Zum   ·   + / −", 0.1, 4, 0.1, "%.1f kor/s")
 	group("Svetlo")
+	if field.course:
+		switch(field, "graybox", "Jednobojne prepreke")
 	slider($"../Sun", "light_energy", "Sunčeva svetlost", 0, 2, 0.01, "%.2f")
 	slider(camera.environment, "ambient_light_energy", "Ambijentalno svetlo", 0, 2, 0.01, "%.2f")
 	slider(camera.environment, "tonemap_exposure", "Ekspozicija", 0.2, 2, 0.01, "%.2f")
@@ -260,6 +271,10 @@ func _show_panel(active: Control) -> void:
 
 func _input(event: InputEvent) -> void:
 	if course and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE and get_parent().choosing_destination:
+			get_parent().choosing_destination = false
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_F3 and not menu.visible:
 			toggle_course()
 			get_viewport().set_input_as_handled()

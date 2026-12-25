@@ -109,7 +109,7 @@ func inspect() -> void:
 	var controls := {}
 	for e in ui.entries:
 		controls[e.key] = e.control
-	check(ui.entries.size()==125 and controls.size()==125, "Unique controls " + str([controls.size(),ui.entries.size()]))
+	check(ui.entries.size()==128 and controls.size()==128, "Unique controls " + str([controls.size(),ui.entries.size()]))
 	controls.wall_angle.value = 13
 	controls.passage_width.value = 0.95
 	check(absf(wall.wall_angle-13)<0.01 and absf(wall.passage_width-0.95)<0.001,"F3 parameters live")

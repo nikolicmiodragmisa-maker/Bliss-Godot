@@ -109,6 +109,8 @@ var _was_detected := false
 var _edge: Vector2
 var _shadow: WallShadow
 var _second_shadow: WallShadow
+var _wall_origin: Vector2
+var _paint_origin: Vector2
 var _local_sight := Basis.IDENTITY
 var _previous_sight := Basis.IDENTITY
 ## World-space bearing. The optional decal only receives a copy of this pose.
@@ -140,6 +142,7 @@ func _ready() -> void:
 func refresh_wall(visual_height := -1.0) -> void:
 	if visual_height >= 0.0:
 		_wall_height = visual_height
+	_wall_origin = Vector2(global_position.x, global_position.z)
 	_shadow = WallShadow.new(global_position, wall) if wall and not wall.disabled else null
 	_second_shadow = WallShadow.new(global_position, second_wall) if is_instance_valid(second_wall) and not second_wall.disabled else null
 	if _shadow and _wall_height >= 0.0:
@@ -148,17 +151,39 @@ func refresh_wall(visual_height := -1.0) -> void:
 			_second_shadow.top = _shadow.top
 	if _material:
 		if _shadow:
-			var planes := _shadow.planes.duplicate()
-			var back := _shadow.back.duplicate()
-			if _second_shadow:
-				planes.append_array(_second_shadow.planes)
-				back.append_array(_second_shadow.back)
-			planes.resize(8)
-			back.resize(8)
-			_material.set_shader_parameter("wall_planes", planes)
-			_material.set_shader_parameter("wall_back", back)
+			_paint_wall(_wall_origin, _shadow, _second_shadow)
 			_material.set_shader_parameter("wall_top", _shadow.top)
 		_material.set_shader_parameter("wall_count", int(_shadow != null) + int(_second_shadow != null))
+
+func _sync_wall_origin() -> void:
+	# Height is sliced separately per ray. Rotation alone changes no wall plane.
+	if _shadow and _wall_origin != Vector2(global_position.x, global_position.z):
+		refresh_wall()
+
+func _paint_wall(origin: Vector2, first: WallShadow, second: WallShadow) -> void:
+	_paint_origin = origin
+	var planes := first.planes.duplicate()
+	var back := first.back.duplicate()
+	if second:
+		planes.append_array(second.planes)
+		back.append_array(second.back)
+	planes.resize(8)
+	back.resize(8)
+	_material.set_shader_parameter("wall_planes", planes)
+	_material.set_shader_parameter("wall_back", back)
+
+func _interpolate_wall() -> void:
+	# A frame between ticks has its own cone apex. Keep this projection
+	# separate from the two shadows used by the simulation and cursor.
+	var pos := get_global_transform_interpolated().origin
+	var origin := Vector2(pos.x, pos.z)
+	if origin == _paint_origin:
+		return
+	if origin == _wall_origin:
+		_paint_wall(origin, _shadow, _second_shadow)
+	else:
+		_paint_wall(origin, WallShadow.new(pos, wall),
+			WallShadow.new(pos, second_wall) if _second_shadow else null)
 
 # Both jambs share their base and top but each has a separate silhouette.
 func _covered_by_wall(start_y: float, end_y: float, point: Vector2) -> bool:
@@ -253,6 +278,7 @@ func _sync_sector() -> void:
 ## Smallest sector radius that touches the circular footprint, in metres.
 ## Infinity means no amount of radial growth could reach it at this bearing.
 func first_touch(point: Vector3, radius: float) -> float:
+	_sync_wall_origin()
 	return _touch(point, radius, sight_basis)
 
 func _touch(point: Vector3, radius: float, facing: Basis, use_wall := true) -> float:
@@ -413,6 +439,7 @@ func preview_levels(member: Unit) -> Vector3:
 ## The cursor estimates risk at the current stance. It may legitimately
 ## say "Skriven" on a painted arc where standing would expose the unit.
 func preview_at(point: Vector3, member: Unit) -> bool:
+	_sync_wall_origin()
 	var offset := sight_basis.inverse() * (point - global_position)
 	var distance := Vector2(offset.x, offset.z).length()
 	if distance > (crouch_reach(member) if _limited(member) else reach) + MARGIN or absf(offset.x) * _edge.x + offset.z * _edge.y > MARGIN:
@@ -481,6 +508,7 @@ func _distant_idle() -> bool:
 	return not rect.grow(radius * span / view.size).has_point(view.unproject_position(global_position))
 
 func _physics_process(delta: float) -> void:
+	_sync_wall_origin()
 	ray_count = 0
 	visible_parts = 0
 	if _lines and draw_rays:
@@ -564,6 +592,8 @@ func _process(_delta: float) -> void:
 				extent = _previous_front
 	var next := _classify(touch, extent)
 	if _material and cone_visible:
+		if _shadow:
+			_interpolate_wall()
 		_material.set_shader_parameter("front", reach if next == State.DETECTED else extent)
 	if next != _displayed:
 		_show_state(next)

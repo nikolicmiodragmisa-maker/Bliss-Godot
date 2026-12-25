@@ -10,7 +10,19 @@ signal edit_rejected(message: String)
 var navigation := WalkSpace.new()
 @export var routed := false
 @export var course := false
+@export var graybox := false:
+	set(value):
+		graybox = value
+		if not is_node_ready() or not course:
+			return
+		for piece in [$Wall/Masonry, $Wall/SecondMasonry, $Ledge/Rock]:
+			piece.material_override.set_shader_parameter("graybox", value)
+		for prop in [$Cover/Column/Stone, $Cover/Boulder/Stone]:
+			var surface: StandardMaterial3D = prop.material_override
+			surface.vertex_color_use_as_albedo = not value
+			surface.albedo_color = Color("9da3a9") if value else Color.WHITE
 var editing := false
+var choosing_destination := false
 var pick_solids := true
 var _last_marker: Vector3
 var show_slots := true
@@ -123,6 +135,7 @@ func _ready() -> void:
 		navigation.configure([$Wall/Collision, $Wall/Second, $Cover/Column/Solid,
 			$Cover/Boulder/Solid, $Ledge/Lip/Collision], [$Wall])
 	if course:
+		graybox = graybox
 		$Ledge.terrain_changed.connect(_resettle)
 	if has_node("Exposure"):
 		$Exposure.watch(actor)
@@ -229,9 +242,11 @@ func preview_units() -> Array[Unit]:
 	return selected
 
 func request_slot(slot: int) -> void:
+	choosing_destination = false
 	_requests.append(select_slot.bind(slot))
 
 func cancel_drag() -> void:
+	choosing_destination = false
 	# Clear the click pair in input order, including moves still waiting
 	# for the next physics tick when the window loses focus.
 	_requests.append(_break_pair)
@@ -256,6 +271,16 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if editing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		return
+	if choosing_destination and event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		choosing_destination = false
+		if event.button_index == MOUSE_BUTTON_LEFT and not event.canceled:
+			# A targeted order must never turn an earlier right click into a sprint.
+			_requests.append(_break_pair)
+			_request_move(event)
+			_requests.append(_break_pair)
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and _dragging:
 		var rect := Rect2(_start, event.position - _start).abs()
@@ -284,31 +309,62 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not hits.is_empty() or not event.shift_pressed:
 				_requests.append(_choose.bind(hits, event.shift_pressed))
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		var ray := view.ray_at(event.position, FLOOR)
-		if ray:
-			# Timestamp at input, even when both clicks land before one physics step.
-			_requests.append(_move.bind(ray, event.shift_pressed, event.position, Time.get_ticks_msec()))
+		_request_move(event)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		# Dispatch in the same order as clicks, including on non-Latin layouts.
+		var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
 		if routed and event.keycode == KEY_F4:
 			$Wall.toggle_passage()
 		elif event.keycode in [KEY_1, KEY_2, KEY_3]:
 			request_slot(event.keycode - KEY_1 + 1)
-		elif event.keycode == KEY_S or event.physical_keycode == KEY_S:
-			_requests.append(_stop)
-		elif event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE:
-			_requests.append(_toggle_sneak)
+		elif code in [KEY_S, KEY_SPACE]:
+			command(code)
+		elif course and code in [KEY_C, KEY_D, KEY_X, KEY_Z] and not (event.alt_pressed or event.ctrl_pressed or event.meta_pressed):
+			if editing and code != KEY_C:
+				return
+			command(code)
 		else:
 			return
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
+func _request_move(event: InputEventMouseButton) -> void:
+	var ray := view.ray_at(event.position, FLOOR)
+	if ray:
+		_requests.append(_move.bind(ray, event.shift_pressed, event.position, Time.get_ticks_msec()))
+
+func command(code: Key) -> void:
+	var aiming := choosing_destination
+	choosing_destination = false
+	match code:
+		KEY_D:
+			# A portrait or number key may have queued a selection this frame.
+			if not _dragging and not $View/Screen.dragging and not $View/Screen.panel_open \
+					and (not selected.is_empty() or not _requests.is_empty()):
+				choosing_destination = not aiming
+		KEY_C:
+			if not aiming:
+				_requests.append(_stop)
+		KEY_S:
+			_requests.append(_stop)
+		KEY_X:
+			_requests.append(_hold)
+		KEY_Z, KEY_SPACE:
+			_requests.append(_toggle_sneak)
+
+func _hold() -> void:
+	_stop()
+	for unit in selected:
+		unit.holding = true
+
 func _physics_process(_delta: float) -> void:
 	# A click, a shift-click and Stop can all arrive before the next fixed step.
 	for request in _requests:
 		request.call()
 	_requests.clear()
+	if selected.is_empty():
+		choosing_destination = false
 
 func _sync_movement() -> void:
 	if partner_on:
