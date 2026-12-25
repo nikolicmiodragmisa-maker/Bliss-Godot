@@ -1,6 +1,17 @@
 # Bliss · Poligon 01
 
-Prototip za **Godot 4.8**, grana `main`. [Početna scena](game/course.tscn) nasleđuje [Navigation 02](docs/Navigation02.md). Kain je dole levo od Raziela, a između njih su zid, stub i stena. Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
+**Bliss** je taktički prototip u Godotu 4.8. Vodi Kaina i saputnika kroz poligon, koristi zaklon i pronađi put mimo Razielovog pogleda.
+
+![Kain i saputnik na obodu Razielovog vidnog polja, sa zidom, stubom i stenom između njih](docs/slike/poligon-vid.png)
+
+*Poligon 01 · Upitnik iznad Raziela znači da je počeo da primećuje nekoga. Još imaš vremena da se skloniš iza prepreke.*
+
+| Poligon 01 · Uređivanje zaklona | Komande 01 · Probna verzija |
+| --- | --- |
+| [![Izabran zid sa kontrolama za ugao, dužinu i visinu](docs/slike/poligon-zid.png)](docs/slike/poligon-zid.png) | [![Izbor odredišta i panel komandi u donjem desnom uglu](docs/slike/komande-izbor.png)](docs/slike/komande-izbor.png) |
+| Otvori **F3**, pomeri zid i pogledaj kako se menja vidljivo područje. | Pritisni **D** i pokaži na tlo. Oznaka uz kursor procenjuje da li bi Kain tamo bio skriven. [Otvori probnu granu](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/experiment/commands-01). |
+
+Na grani `main` je **Poligon 01**. [Početna scena](game/course.tscn) nasleđuje [Navigation 02](docs/Navigation02.md). Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md) i [primopredaju sa odlukama o igri](docs/Primopredaja.md). Prihvaćena verzija ima oznaku `poligon-01` na commitu igre `b8f568d2`. Na grani `main` su i [uputstvo za obnovu](docs/Poligon01.md#obnova) i [kontrolne vrednosti](docs/Poligon01.sha256), dodati naknadno.
 

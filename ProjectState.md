@@ -1,5 +1,9 @@
 # Bliss · stanje projekta
 
+## 25. decembar 2026. · Slike za pregled na GitHubu
+
+Na grani `main` od `58fafab3` [pregled igre](README.md) prikazuje dve slike prihvaćenog Poligona 01 (`b8f568d2`) i posebno označenu sliku probnih [Komandi 01](https://github.com/nikolicmiodragmisa-maker/Bliss-Godot/tree/experiment/commands-01) (`c718b1d2`). Sve tri slike odgovaraju kontrolnim vrednostima svojih izdanja. Igrivi fajlovi i oznake ostaju isti. Prva provera pokretnog posmatrača završena je na probnoj grani, gde se čeka ocena dizajnera.
+
 ## 25. decembar 2026. · Prihvaćen Poligon 01 · primopredaja
 
 **Polazna tačka.** Dizajner je potvrdio da tražene izmene rade. Grana `main` je napredovala od Architecture 03 `ee35d6ea` preko vrha `experiment/course-01` na `3b49c4b6` bez prepisivanja istorije. Oznaka `poligon-01` pripada implementaciji `b8f568d2679519637403361ce9d7547c0f3ac9de`, Godot 4.8, [course.tscn](game/course.tscn). Kasniji zapisi menjaju samo dokumentaciju. [Primopredaja](docs/Primopredaja.md) povezuje prihvaćeno ponašanje, pitanja 1–57, otvorene ideje i poruku za novi čet.
