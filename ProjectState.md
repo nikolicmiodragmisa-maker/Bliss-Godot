@@ -1,5 +1,15 @@
 # Bliss · stanje projekta
 
+## 25. decembar 2026. · Komande 01 · proba za dizajnera
+
+**Verzija.** Godot 4.8, [course.tscn](game/course.tscn), grana `experiment/commands-01` od `main` na `58fafab3`. Implementacija `c718b1d2`. [Proba, merenja i obnova](docs/Komande01.md), [88 ulaza](docs/Komande01.sha256), paket i dokazi u `../Arhiva Codex/Komande-01_2026-12-25/final/`. Prihvaćeni Poligon 01 ostaje na `main`.
+
+**Cilj.** Isprobati [panel komandi](game/command_grid.gd) i jednobojne prepreke. [Komande](tests/commands.gd) su prošle po 118 provera u četiri prozora i 116 bez prikaza. U malom prozoru poruke su se preklapale, pa procena izloženosti sada ostavlja mesto i za uputstvo iznad ikona. Za proveru dizajnera ostaju [raspored i prečice](README.md#probaj-komande).
+
+**Pokretni posmatrač.** [Jedan zid i nepomična meta](tests/moving_sight.gd) potvrdili su da se senka zadržavala na starom položaju. [Osvežavanje](game/sentry.gd) je prvi kontakt pomerilo sa koraka 34 na 52. Odstupanja su pala sa 174 na 0, uključujući povratak i skriveni konus. Prošlo je 39.836 poređenja piksela i provera ivice u 23 međukadra. Kretanje postoji samo u testu.
+
+**Dalje, po odluci dizajnera.** Proveriti isti zid sa pokretnom metom i posmatračem u oba smera, uključujući vreme prikaza oznaka ? i !. Patrola, napad i magije imaju rezervisana mesta. [Poziv u pomoć](docs/Ideje.md) ostaje predlog.
+
 ## 25. decembar 2026. · Prihvaćen Poligon 01 · primopredaja
 
 **Polazna tačka.** Dizajner je potvrdio da tražene izmene rade. Grana `main` je napredovala od Architecture 03 `ee35d6ea` preko vrha `experiment/course-01` na `3b49c4b6` bez prepisivanja istorije. Oznaka `poligon-01` pripada implementaciji `b8f568d2679519637403361ce9d7547c0f3ac9de`, Godot 4.8, [course.tscn](game/course.tscn). Kasniji zapisi menjaju samo dokumentaciju. [Primopredaja](docs/Primopredaja.md) povezuje prihvaćeno ponašanje, pitanja 1–57, otvorene ideje i poruku za novi čet.

@@ -1,13 +1,21 @@
-# Bliss · Poligon 01
+# Bliss · Komande 01
 
-Prototip za **Godot 4.8**, grana `main`. [Početna scena](game/course.tscn) nasleđuje [Navigation 02](docs/Navigation02.md). Kain je dole levo od Raziela, a između njih su zid, stub i stena. Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
+Proba za **Godot 4.8** na grani `experiment/commands-01`. [Početna scena](game/course.tscn) zadržava raspored Poligona 01. Kain je dole levo od Raziela, a između njih su zid, stub i stena. Kamera počinje na rotaciji 0°, nagibu 56° i zumu 100%.
 
 Pre nastavka pročitaj [stanje projekta](ProjectState.md) i [primopredaju sa odlukama o igri](docs/Primopredaja.md). Prihvaćena verzija ima oznaku `poligon-01` na commitu igre `b8f568d2`. Na grani `main` su i [uputstvo za obnovu](docs/Poligon01.md#obnova) i [kontrolne vrednosti](docs/Poligon01.sha256), dodati naknadno.
 
 ## Otvaranje
 
-1. Posle kloniranja koristi granu `main`. U Godot Project Manageru izaberi **Import**, otvori [game/project.godot](game/project.godot) i sačekaj uvoz modela i tekstura.
+1. Za probu izaberi `experiment/commands-01`, a za prihvaćenu verziju `main`. U Godot Project Manageru izaberi **Import**, otvori [game/project.godot](game/project.godot) i sačekaj uvoz modela i tekstura.
 2. Pritisni **F5** za poligon. Kain je izabran. Za prethodni raspored otvori [navigation.tscn](game/navigation.tscn) i pritisni **F6**. [wall.tscn](game/wall.tscn) i [watch.tscn](game/watch.tscn) ostaju kontrolne scene.
+
+## Probaj komande
+
+U donjem desnom uglu pređi mišem preko ikona. Klikni na strelicu **D**, pa levim tasterom na tlo. Drži **Shift** pri izboru sledećeg odredišta da ga dodaš u red. Desni klik ostaje prečica za kretanje. Dok biraš cilj, desni klik, **C** ili **Esc** otkazuju samo izbor. **S** uvek zaustavlja izabrane likove.
+
+Probaj **3**, zatim **X**. Štit pokazuje da obojica drže položaj. Izaberi **1** i pošalji Kaina na drugo mesto. Pritisni **2** i proveri da saputniku štit i dalje svetli. **Z** menja stav, a **V** uključuje i skriva konus. **Q W E R** čekaju magije, **A** napad i **F** patrolu. Te komande još ne izdaju naloge.
+
+U **F2 → Komande** možeš da sakriješ panel i promeniš veličinu dugmadi. U **F2 → Svetlo** isključi **Jednobojne prepreke** za raniji izgled. Za pokret posmatrača postoji [izdvojena provera](docs/Komande01.md). U igrivom poligonu Raziel ostaje na mestu.
 
 ## Prvi prolaz
 
@@ -85,18 +93,19 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 | --- | --- |
 | Izbor lika | Levi klik, dodavanje uz Shift ili okvir levim tasterom |
 | Kain, saputnik, obojica | 1, 2, 3 ili klik na odgovarajuće polje |
-| Kretanje i dodavanje tačke | Desni klik i Shift + desni klik |
+| Kretanje i dodavanje tačke | Desni klik ili D pa levi klik. Shift dodaje tačku |
 | Sprint i dodavanje sprint deonice | Desni dvoklik i Shift + desni dvoklik |
 | Meni i izlaz iz igre | F1 ili dugme Meni, zatim Izađi iz igre i potvrda |
 | Panel sa parametrima | F2 ili dugme Parametri, Esc za zatvaranje |
 | Uređivanje prepreka | F3 ili dugme Poligon, prevlačenje levim tasterom |
 | Otvaranje i zatvaranje prolaza | F4 |
 | Brojači srednjeg tastera | F8 |
-| Zaustavljanje i pražnjenje reda | S |
-| Promena stava | Space |
+| Zaustavljanje i pražnjenje reda | S ili C dok ne biraš cilj |
+| Držanje položaja do nove naredbe kretanja ili prekida | X |
+| Promena stava | Z ili Space |
 | Prikaz konusa | V |
 | Pomeranje kamere | Drži srednji taster ili G i vuci mišem, strelice ili ivice ekrana |
-| Okretanje oko centra pogleda | Alt + srednji taster ili Alt + G, vuci levo i desno. Može i Q / E |
+| Okretanje oko centra pogleda | Alt + srednji taster ili Alt + G, vuci levo i desno. Alt + Q / E u poligonu, Q / E u kontrolnim scenama |
 | Nagib kamere | Alt + srednji taster ili Alt + G, vuci gore i dole. Može i Page Up / Page Down |
 | Zum | Točkić oko pokazivača ili + / − oko centra |
 | Početni pogled oko Kaina | Home ili Meni → Vrati kameru |
@@ -105,6 +114,7 @@ Kain bira prolaz oko zida prema dužini puta. Za prilaz iz zaklona sam zadaj me�
 
 ## Dokumentacija
 
+- [Komande, senka u pokretu i obnova](docs/Komande01.md) i [kontrolne vrednosti za Komande 01](docs/Komande01.sha256).
 - [Poligon, sidro, provere i obnova](docs/Poligon01.md) i [kontrolne vrednosti za Poligon 01](docs/Poligon01.sha256).
 - [Prolaz, putanje, zaklon i obnova](docs/Navigation02.md) i [kontrolne vrednosti za Navigation 02](docs/Navigation02.sha256).
 - [Pregled aktivnih modula, rezultati i obnova](docs/Architecture04.md) i [kontrolne vrednosti za Architecture 04](docs/Architecture04.sha256).

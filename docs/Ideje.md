@@ -2,6 +2,18 @@
 
 Ovde čuvamo predloge za kasniji razgovor. Uz svaku ideju beležimo ko ju je predložio, šta bi igrač mogao da uradi i šta još treba odlučiti. Kada dizajner prihvati pravilo, preneti ga u [odluke o igri](Architecture.md) i ovde ostaviti vezu. Za igrivo ponašanje i dokaze pogledati [stanje projekta](../ProjectState.md).
 
+## Poziv u pomoć koji igrač može da spreči · 25. decembar 2026.
+
+**Ideja dizajnera.** Kada jedan stražar potvrdi da je video metu, ostali ne saznaju automatski za nju. Odvojiti [lično otkrivanje i potragu](Architecture.md#vid-uzbuna-i-izviđanje) od prenošenja uzbune. Igrač može da prekine poziv čak i kada ga je stražar već opazio. Ovo još nije uvedeno u igru.
+
+| Mogući signal | Ko bi mogao da reaguje | Šta bi igrač mogao da spreči |
+| --- | --- | --- |
+| Kratak zvižduk ili povik | Nekoliko najbližih koji čuju poziv | Ometi stražara pre nego što se oglasi. |
+| Rog kod posebnog stražara | Veća grupa u dometu zvuka | Onesposobi nosioca dok podiže rog. |
+| Signalna vatra | Udaljeni saveznici koji vide plamen sa drugog položaja | Presretni glasnika dok trči do ložišta ili prekini paljenje. |
+
+**Za odluku.** Ko ume da pošalje koji signal, koliko traje priprema i kako je igrač prepoznaje? Da li se prenosi samo mesto poziva ili i poslednji poznati položaj mete? Da li primalac sme dalje da prenese uzbunu? Domet zvuka i vidljivost vatre proveriti zasebno. Redosled i jačina signala još su otvoreni.
+
 ## Svet koji se menja · 24. decembar 2026.
 
 ### Dogovoreni smer
