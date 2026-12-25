@@ -26,6 +26,7 @@ var _edited_frame := -1
 var rotate_group := true
 var _query := PhysicsShapeQueryParameters3D.new()
 var _solids: Array = []
+var _passages: Array = []
 var _routes := {}
 var formation_axis := Vector3.BACK
 var diagonal_group := false
@@ -39,14 +40,18 @@ var clearance := 0.015:
 		clearance = value
 		changed()
 
-func configure(solids: Array) -> void:
+func configure(solids: Array, passages: Array = []) -> void:
 	_solids = solids
+	_passages = passages
 	changed()
 
 func _route(unit) -> Route:
 	var radius: float = unit.footprint_radius
 	if not _routes.has(radius):
-		_routes[radius] = Route.new(_solids, radius + clearance)
+		var route := Route.new(_solids, radius + clearance)
+		for passage in _passages:
+			route.corners.append_array(passage.approach_points(radius + clearance))
+		_routes[radius] = route
 	return _routes[radius]
 
 func routes_enabled() -> bool:
@@ -121,6 +126,12 @@ func _available(unit, goal: Goal, plan: Dictionary) -> StringName:
 	for other in plan:
 		if plan[other].problem == &"" and goal.point.distance_to(plan[other].point) + 0.00001 < unit.footprint_radius + other.footprint_radius:
 			return &"occupied"
+	# A full partition can leave a valid floor point on an unreachable
+	# island. Test each snap candidate before choosing the closest one.
+	if routes_enabled() and not settling():
+		for passage in _passages:
+			if passage.span_map and passage.visible and path(unit, goal) == null:
+				return &"blocked"
 	return &""
 
 func _floor_limit(unit, hit: Dictionary, wanted: Vector3) -> Vector3:

@@ -1,6 +1,7 @@
 shader_type spatial;
 
 // Dressed stone. Keep the silhouette flush with the collision box.
+uniform float courses = 3.0;
 varying vec3 side;
 
 void vertex() {
@@ -10,7 +11,7 @@ void vertex() {
 void fragment() {
 	bool top = side.y > 0.5;
 	vec2 face = fract(UV * vec2(3.0, 2.0));
-	vec2 tile = top ? vec2(1.0, 3.0) : vec2(side.x > 0.5 ? 3.0 : 1.0, 7.0);
+	vec2 tile = top ? vec2(1.0, courses) : vec2(side.x > 0.5 ? courses : 1.0, 7.0);
 	vec2 block = face * tile;
 	float tone = fract(dot(floor(block), vec2(0.37, 0.62)));
 	vec2 seam = min(fract(block), 1.0 - fract(block)) / max(fwidth(block), vec2(0.0001));

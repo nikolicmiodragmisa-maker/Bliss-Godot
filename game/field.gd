@@ -116,7 +116,9 @@ func _ready() -> void:
 	actor.navigation = navigation
 	actor.movement_changed.connect(_sync_movement)
 	if routed:
-		navigation.configure([$Wall/Collision, $Cover/Column/Solid, $Cover/Boulder/Solid, $Ledge/Lip/Collision])
+		$Wall.layout_changed.connect(_wall_changed)
+		navigation.configure([$Wall/Collision, $Wall/Second, $Cover/Column/Solid,
+			$Cover/Boulder/Solid, $Ledge/Lip/Collision], [$Wall])
 	if has_node("Exposure"):
 		$Exposure.watch(actor)
 	members.append(actor)
@@ -221,6 +223,13 @@ func cancel_drag() -> void:
 	_dragging = false
 	box.hide()
 
+func _wall_changed() -> void:
+	# A click before the edit may still be queued. Never upgrade it after
+	# the surface under the cursor changed. Preserve a sprint in progress.
+	_break_pair()
+	if not _requests.is_empty():
+		_requests.append(_break_pair)
+
 func _break_pair() -> void:
 	_last_move = 0
 
@@ -264,7 +273,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_requests.append(_move.bind(ray, event.shift_pressed, event.position, Time.get_ticks_msec()))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		# Dispatch in the same order as clicks, including on non-Latin layouts.
-		if event.keycode in [KEY_1, KEY_2, KEY_3]:
+		if routed and event.keycode == KEY_F4:
+			$Wall.toggle_passage()
+		elif event.keycode in [KEY_1, KEY_2, KEY_3]:
 			request_slot(event.keycode - KEY_1 + 1)
 		elif event.keycode == KEY_S or event.physical_keycode == KEY_S:
 			_requests.append(_stop)

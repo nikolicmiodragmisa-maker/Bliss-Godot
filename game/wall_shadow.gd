@@ -85,7 +85,7 @@ func covers(offset: Vector2, margin: float) -> bool:
 
 ## The ordinary closest point is hidden. For a disk outside the solid,
 ## the next possible contact is the chord at an exposed silhouette ray.
-func exposed_touch(center: Vector2, radius: float, forward: Vector2, edge: Vector2, margin: float) -> float:
+func exposed_touch(center: Vector2, radius: float, forward: Vector2, edge: Vector2, margin: float, other = null) -> float:
 	var nearest := INF
 	for ray in rays:
 		var along := ray.dot(center)
@@ -97,7 +97,7 @@ func exposed_touch(center: Vector2, radius: float, forward: Vector2, edge: Vecto
 		var clearance := ray.dot(forward) * edge.y - absf(ray.cross(forward)) * edge.x
 		if along * clearance > margin:
 			var candidate := along - sqrt(radius * radius - side * side)
-			if candidate < nearest:
+			if candidate < nearest and (not other or not other.covers(ray * candidate, margin)):
 				nearest = candidate
 				exposed = ray * candidate
 	if _begin > 0.0 or _end < 1.0:
@@ -105,14 +105,14 @@ func exposed_touch(center: Vector2, radius: float, forward: Vector2, edge: Vecto
 		# edges. The disk may emerge there without crossing either side.
 		if _begin > 0.0:
 			for plane in back:
-				nearest = _crossing(plane, _begin, center, radius, forward, edge, margin, nearest)
+				nearest = _crossing(plane, _begin, center, radius, forward, edge, margin, nearest, other)
 		if _end < 1.0:
 			for i in range(2, 4):
-				nearest = _crossing(planes[i], _end, center, radius, forward, edge, margin, nearest)
+				nearest = _crossing(planes[i], _end, center, radius, forward, edge, margin, nearest, other)
 	return nearest
 
 func _crossing(plane: Vector3, t: float, center: Vector2, radius: float,
-		forward: Vector2, edge: Vector2, margin: float, best: float) -> float:
+		forward: Vector2, edge: Vector2, margin: float, best: float, other) -> float:
 	var normal := Vector2(plane.x, plane.y)
 	var c := plane.z / t
 	var distance := normal.dot(center) + c
@@ -138,7 +138,7 @@ func _crossing(plane: Vector3, t: float, center: Vector2, radius: float,
 	if hi - lo <= margin:
 		return best
 	var point := origin + u * clampf(0.0, lo, hi)
-	if point.length_squared() < best * best:
+	if point.length_squared() < best * best and (not other or not other.covers(point, margin)):
 		exposed = point
 		return point.length()
 	return best

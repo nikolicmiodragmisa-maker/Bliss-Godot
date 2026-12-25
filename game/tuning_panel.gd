@@ -12,9 +12,31 @@ extends "res://tuning_ui.gd"
 @onready var walk_base: CollisionShape3D = $"../Wall/WalkBase/Collision"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
 
+var passage_button: Button
+
+func _layout() -> void:
+	super._layout()
+	if passage_button:
+		passage_button.visible = not menu.visible and not drawer.visible and get_viewport().get_visible_rect().size.x >= 540
+
+func _show_passage() -> void:
+	_notice_until = 0
+	passage_button.disabled = not wall.visible
+	passage_button.text = "  Zatvori prolaz    F4  " if wall.passage_open else "  Otvori prolaz    F4  "
+	if drawer.visible:
+		_refresh()
+
 func _ready() -> void:
 	get_parent().edit_rejected.connect(notice)
 	build()
+	if get_parent().routed:
+		passage_button = _button(self, "", MINT, 15)
+		passage_button.position = Vector2(140, 14)
+		passage_button.custom_minimum_size = Vector2(180, 38)
+		passage_button.pressed.connect(wall.toggle_passage)
+		wall.layout_changed.connect(_show_passage)
+		_show_passage()
+		_layout()
 	group("Kretanje", true)
 	slider(unit, "speed", "Osnovna brzina", 0.5, 6, 0.01, "%.2f m/s")
 	slider(unit, "sprint_speed_ratio", "Sprint", 100, 200, 1, "%.0f %%", 100.0)
@@ -22,6 +44,12 @@ func _ready() -> void:
 	slider(unit, "turn_half_life", "Poluvreme okreta", 1, 1000, 1, "%.0f ms", 1000.0)
 	switch(get_parent(), "allow_sprint", "Sprint na dvoklik")
 
+	if get_parent().routed:
+		group("Prolaz")
+		switch(wall, "passage_open", "Otvoren prolaz   ·   F4")
+		slider(wall, "passage_width", "Širina otvora", 0.3, 2.3, 0.01, "%.2f m")
+		switch(wall, "span_map", "Zid do ivica mape")
+		_label(current, "Poluprečnici su u grupi Krugovi na tlu.", MUTED, 12)
 	group("Percepcija")
 	slider(observer, "reach", "Domet vida", 0.1, 32, 0.1, "%.1f m")
 	slider(observer, "angle_degrees", "Ugao vida", 1, 180, 0.1, "%.1f°")
@@ -221,6 +249,7 @@ func restore_defaults() -> void:
 	# Restore the whole box before checking whether it can be enabled.
 	# Never move the actor to resolve an overlap.
 	wall_on = false
+	wall.passage_open = false
 	cover.column_on = false
 	cover.rock_on = false
 	get_parent().partner_on = false

@@ -8,9 +8,9 @@ uniform vec2 edge;
 uniform float margin;
 uniform bool detected;
 uniform float strength = 1.0;
-uniform bool has_wall = false;
-uniform vec3 wall_planes[4];
-uniform vec3 wall_back[4];
+uniform int wall_count = 0;
+uniform vec3 wall_planes[8];
+uniform vec3 wall_back[8];
 uniform float wall_top;
 uniform float eye_y;
 uniform vec2 slopes;
@@ -66,7 +66,7 @@ bool obstructed(vec3 start, vec3 delta, int first, int count) {
 
 // Positive when a ray to this part of a standing or crouching unit
 // clears every box plane. Sample on the actual floor under this decal.
-float clearance(float target_y, float radius, float sides) {
+float clearance(float target_y, float radius, vec2 sides) {
 	float height = target_y - eye_y;
 	float gap = min(slopes.x * radius - height, slopes.y * radius + height);
 	if (shelf.x > 0.0 && abs(from_apex.x) > 0.00001) {
@@ -75,16 +75,19 @@ float clearance(float target_y, float radius, float sides) {
 			gap = min(gap, mix(eye_y, target_y, t) - shelf.x - margin);
 		}
 	}
-	if (has_wall && min(eye_y, target_y) <= wall_top) {
+	if (wall_count > 0 && min(eye_y, target_y) <= wall_top) {
 		float end_t = target_y > wall_top ? (wall_top - eye_y) / max(height, 0.000001) : 1.0;
-		vec3 p = vec3(from_apex, 1.0 / max(end_t, 0.000001));
-		float bound = max(sides, max(dot(wall_planes[2], p), dot(wall_planes[3], p)));
-		if (eye_y > wall_top) {
-			p.z = -height / max(eye_y - wall_top, 0.000001);
-			bound = max(bound, max(max(dot(wall_back[0], p), dot(wall_back[1], p)),
-				max(dot(wall_back[2], p), dot(wall_back[3], p))));
+		for (int i = 0; i < wall_count; i++) {
+			int k = 4 * i;
+			vec3 p = vec3(from_apex, 1.0 / max(end_t, 0.000001));
+			float bound = max(sides[i], max(dot(wall_planes[k+2], p), dot(wall_planes[k+3], p)));
+			if (eye_y > wall_top) {
+				p.z = -height / max(eye_y - wall_top, 0.000001);
+				bound = max(bound, max(max(dot(wall_back[k], p), dot(wall_back[k+1], p)),
+					max(dot(wall_back[k+2], p), dot(wall_back[k+3], p))));
+			}
+			gap = min(gap, bound - margin);
 		}
-		gap = min(gap, bound - margin);
 	}
 	if (gap > 0.0 && (column_faces + rock_faces) > 0) {
 		vec3 start = vec3(apex.x, eye_y, apex.z);
@@ -95,7 +98,7 @@ float clearance(float target_y, float radius, float sides) {
 	return gap;
 }
 
-float exposure(vec3 body, float floor_y, float radius, float sides) {
+float exposure(vec3 body, float floor_y, float radius, vec2 sides) {
 	float head = clearance(floor_y + body.x, radius, sides);
 	float chest = clearance(floor_y + body.y, radius, sides);
 	float legs = clearance(floor_y + body.z, radius, sides);
@@ -108,7 +111,10 @@ void fragment() {
 	float side = -ground.y * edge.y - abs(ground.x) * edge.x;
 	float inset = min(reach - radius, side) + margin;
 	float floor_y = max(apex.y - 0.001, 0.0);
-	float sides = max(dot(wall_planes[0].xy, from_apex), dot(wall_planes[1].xy, from_apex));
+	vec2 sides = vec2(0.0);
+	for (int i = 0; i < wall_count; i++) {
+		sides[i] = max(dot(wall_planes[i*4].xy, from_apex), dot(wall_planes[i*4+1].xy, from_apex));
+	}
 	// A sightline is a planning aid. Posture never shortens the painted
 	// reach. A real wall, crest, pillar or rock can still interrupt it.
 	float a = exposure(levels, floor_y, radius, sides);

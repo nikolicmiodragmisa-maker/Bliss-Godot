@@ -20,7 +20,7 @@ func _run() -> void:
 	print("CPU ", OS.get_processor_name(), " GPU ", RenderingServer.get_video_adapter_name())
 	if args.size() == 2 and args[1] == "queries":
 		_queries()
-	elif args.size() == 4 and args[3] in ["active", "sleep", "skin_off", "display_off", "frozen_pose", "passive", "hidden", "no_cone", "drawer", "navigation"]:
+	elif args.size() == 4 and args[3] in ["active", "sleep", "skin_off", "display_off", "frozen_pose", "passive", "hidden", "no_cone", "drawer", "navigation", "passage"]:
 		await _scene(int(args[1]), int(args[2]), args[3])
 	else:
 		quit(2)
@@ -59,7 +59,7 @@ func _queries() -> void:
 func _scene(nearby: int, distant: int, mode: String) -> void:
 	# A single normal scene and only the observer subtree of each extra
 	# instance. All guards share one target and wall, never a pose.
-	var scene: PackedScene = load("res://navigation.tscn" if mode == "navigation" else "res://wall.tscn")
+	var scene: PackedScene = load("res://navigation.tscn" if mode in ["navigation","passage"] else "res://wall.tscn")
 	var world := scene.instantiate()
 	var original = world.get_node("Sentry")
 	var guards := [original]
@@ -71,6 +71,8 @@ func _scene(nearby: int, distant: int, mode: String) -> void:
 		extra.free()
 		guard.target = world.get_node("Unit")
 		guard.wall = world.get_node("Wall/Collision")
+		if "second_wall" in guard:
+			guard.second_wall = world.get_node("Wall/Second")
 		guard.get_node("Cone").hide()
 		if far_away:
 			guard.position = Vector3(48 + (i % 25) * 2, 0, floori(i / 25.0) * 2)
@@ -80,18 +82,23 @@ func _scene(nearby: int, distant: int, mode: String) -> void:
 		else:
 			guard.position = Vector3(1.1 + (i % 10) * 1.62, 0, -4.35 + floori(i / 10.0) * 1.12)
 			# Keep the grid clear of the box both before and after rotation.
-			if mode == "navigation" and absf(guard.position.x - 10.0) < 1.5 and absf(guard.position.z + 1.55) < 1.8:
+			if mode in ["navigation","passage"] and absf(guard.position.x - 10.0) < 1.5 and absf(guard.position.z + 1.55) < 1.8:
 				guard.position.x -= 0.8 if guard.position.x < 10.0 else -0.8
 		guards.append(guard)
 		world.add_child(guard)
 	root.add_child(world)
 	current_scene = world
-	if mode == "navigation":
+	if mode in ["navigation","passage"]:
 		var panel = world.get_node("Parameters")
 		panel.wall_angle = 40
+		if mode == "passage":
+			panel.wall.passage_open = true
+			assert(panel.wall.passage_open)
 		assert(absf(panel.wall_angle - 40) < 0.001)
 		for guard in guards:
 			guard.refresh_wall()
+			if mode == "passage" and not guard._second_shadow:
+				push_error("Missing second wall shadow")
 	elif mode == "no_cone":
 		original.cone_visible = false
 	elif mode == "drawer":
@@ -127,7 +134,7 @@ func _scene(nearby: int, distant: int, mode: String) -> void:
 		timings.append(now - previous)
 		previous = now
 	var steps := Engine.get_physics_frames() - physics
-	if mode in ["active","navigation"] and "reduced" in original:
+	if mode in ["active","navigation","passage"] and "reduced" in original:
 		var reduced := 0
 		for guard in guards:
 			reduced += int(guard.reduced)

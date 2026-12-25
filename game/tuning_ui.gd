@@ -29,7 +29,7 @@ func _box(color: Color, radius := 6, pad := 0) -> StyleBoxFlat:
 	shape.set_content_margin_all(pad)
 	return shape
 
-func _button(parent: Control, title: String, color: Color, size_px := 14) -> Button:
+func _button(parent: Node, title: String, color: Color, size_px := 14) -> Button:
 	var b := Button.new()
 	parent.add_child(b)
 	_style(b, title, color, size_px)

@@ -33,6 +33,7 @@ const LOW_POSE := Vector3(1.335, 0.97, 0.36)
 const CROWN := 0.12
 var dot_pitch := 0.22
 @export var wall: CollisionShape3D
+@export var second_wall: CollisionShape3D
 @export_range(0.1, 32.0, 0.1, "suffix:m") var reach := 15.0:
 	set(value):
 		reach = value
@@ -107,6 +108,7 @@ var _before_contact := 0.0
 var _was_detected := false
 var _edge: Vector2
 var _shadow: WallShadow
+var _second_shadow: WallShadow
 var _local_sight := Basis.IDENTITY
 var _previous_sight := Basis.IDENTITY
 ## World-space bearing. The optional decal only receives a copy of this pose.
@@ -139,14 +141,32 @@ func refresh_wall(visual_height := -1.0) -> void:
 	if visual_height >= 0.0:
 		_wall_height = visual_height
 	_shadow = WallShadow.new(global_position, wall) if wall and not wall.disabled else null
+	_second_shadow = WallShadow.new(global_position, second_wall) if is_instance_valid(second_wall) and not second_wall.disabled else null
 	if _shadow and _wall_height >= 0.0:
 		_shadow.top = _shadow.bottom + _wall_height
+		if _second_shadow:
+			_second_shadow.top = _shadow.top
 	if _material:
 		if _shadow:
-			_material.set_shader_parameter("wall_planes", _shadow.planes)
-			_material.set_shader_parameter("wall_back", _shadow.back)
+			var planes := _shadow.planes.duplicate()
+			var back := _shadow.back.duplicate()
+			if _second_shadow:
+				planes.append_array(_second_shadow.planes)
+				back.append_array(_second_shadow.back)
+			planes.resize(8)
+			back.resize(8)
+			_material.set_shader_parameter("wall_planes", planes)
+			_material.set_shader_parameter("wall_back", back)
 			_material.set_shader_parameter("wall_top", _shadow.top)
-		_material.set_shader_parameter("has_wall", _shadow != null)
+		_material.set_shader_parameter("wall_count", int(_shadow != null) + int(_second_shadow != null))
+
+# Both jambs share their base and top but each has a separate silhouette.
+func _covered_by_wall(start_y: float, end_y: float, point: Vector2) -> bool:
+	if not _shadow or not _shadow.slice(start_y, end_y):
+		return false
+	if _second_shadow:
+		_second_shadow.slice(start_y, end_y)
+	return _shadow.covers(point, MARGIN) or (_second_shadow != null and _second_shadow.covers(point, MARGIN))
 
 func set_cover(column: PackedVector4Array, rock: PackedVector4Array) -> void:
 	if not _material:
@@ -261,9 +281,14 @@ func _touch(point: Vector3, radius: float, facing: Basis, use_wall := true) -> f
 	if outside > 0.0:
 		ray = forward * _edge.x + Vector2(facing.x.x, facing.x.z) * (signf(p.x) * _edge.y)
 	_contact = ray * touch
-	if not use_wall or not _shadow or not _shadow.slice(eye.y, point.y) or not _shadow.covers(_contact, MARGIN):
+	if not use_wall or not _shadow or not _covered_by_wall(eye.y, point.y, _contact):
 		return touch
-	var exposed := _shadow.exposed_touch(center, radius, forward, _edge, MARGIN)
+	var exposed := _shadow.exposed_touch(center, radius, forward, _edge, MARGIN, _second_shadow)
+	if _second_shadow:
+		var other := _second_shadow.exposed_touch(center, radius, forward, _edge, MARGIN, _shadow)
+		if other < exposed:
+			_contact = _second_shadow.exposed
+			return other
 	if is_finite(exposed):
 		_contact = _shadow.exposed
 	return exposed
@@ -317,7 +342,7 @@ func _part(point: Vector3, radius: float, facing: Basis, limit: float, physics: 
 		var candidate := ray * minimum
 		var center := Vector2(point.x - start.x, point.z - start.z)
 		if candidate.distance_to(center) <= radius + MARGIN:
-			if not _shadow or not _shadow.slice(start.y, point.y) or not _shadow.covers(candidate, MARGIN):
+			if not _covered_by_wall(start.y, point.y, candidate):
 				distance = minimum
 				_contact = candidate
 	var endpoint := Vector3(global_position.x + _contact.x, point.y, global_position.z + _contact.y)
@@ -400,7 +425,7 @@ func preview_at(point: Vector3, member: Unit) -> bool:
 		var dy := end.y - start.y
 		if dy > _slopes.x * distance or -dy > _slopes.y * distance:
 			continue
-		if _shadow and _shadow.slice(start.y, end.y) and _shadow.covers(direction, MARGIN):
+		if _covered_by_wall(start.y, end.y, direction):
 			continue
 		_ray.from = start
 		_ray.to = end

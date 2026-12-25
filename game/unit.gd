@@ -251,6 +251,9 @@ func _physics_process(delta: float) -> void:
 	var turn_time := delta
 	while active_order and active_order <= last_order:
 		if _checked != navigation.revision:
+			# An arrival listener can change the map between two Shift legs.
+			if navigation.settling():
+				return
 			support = navigation.support(self)
 			# Validate a sprint with the standing capsule. A refused order
 			# must not reveal a crouched unit, even on a queued double click.

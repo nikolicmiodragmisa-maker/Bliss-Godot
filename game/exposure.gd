@@ -34,10 +34,15 @@ var _notice_until := 0
 func _ready() -> void:
 	process_physics_priority = 2
 	field.edit_rejected.connect(_rejected)
+	if field.routed:
+		get_node("../Wall").layout_changed.connect(_clear_notice)
 	screen.drag_started.connect(_begin_pan)
 	screen.cursor_returned.connect(_restore_pointer)
 	get_window().mouse_exited.connect(_leave)
 	get_window().focus_exited.connect(_leave)
+
+func _clear_notice() -> void:
+	_notice_until = 0
 
 func _rejected(message: String) -> void:
 	if field.show_failures and not screen.panel_open:

@@ -44,8 +44,9 @@ size = Vector3(0.56, 2.8, 2.5)
 [node name="Unit" parent="." index="3"]
 collision_mask = 21
 
-[node name="Sentry" parent="." index="7" node_paths=PackedStringArray("wall")]
+[node name="Sentry" parent="." index="7" node_paths=PackedStringArray("wall", "second_wall")]
 wall = NodePath("../Wall/Collision")
+second_wall = NodePath("../Wall/Second")
 
 [node name="Wall" type="StaticBody3D" parent="."]
 script = ExtResource("wall")
@@ -65,6 +66,15 @@ collision_mask = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Wall/WalkBase"]
 shape = SubResource("WalkBase")
+disabled = true
+
+[node name="Second" type="CollisionShape3D" parent="Wall"]
+disabled = true
+
+[node name="SecondMasonry" type="MeshInstance3D" parent="Wall"]
+visible = false
+
+[node name="Second" type="CollisionShape3D" parent="Wall/WalkBase"]
 disabled = true
 
 [node name="Ledge" type="StaticBody3D" parent="."]

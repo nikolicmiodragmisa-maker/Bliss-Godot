@@ -60,6 +60,28 @@ func run() -> void:
 		previous = current
 	timings.sort()
 	print("Two units, three obstacles, cursor. GPU frames=180 median_us=", timings[90], " p95_us=",timings[170])
+	world.free()
+	world = load("res://navigation.tscn").instantiate()
+	root.add_child(world)
+	current_scene = world
+	camera = world.view
+	panel = world.get_node("Parameters")
+	guard = panel.observer
+	panel.guard.scan_rate = 0
+	guard.track_target = false
+	guard.show_low_cover = false
+	guard.near_ratio = 0.95
+	panel.length_m = 4
+	panel.wall.passage_open = true
+	var wide: int = await compare("passage", world.actor)
+	panel.wall.passage_width = 0.95
+	var narrow: int = await compare("narrow", world.actor)
+	if not panel.wall.passage_open or absf(panel.wall.passage_width - 0.95) > 0.001:
+		failures += 1
+	panel.wall.passage_open = false
+	var sealed: int = await compare("closed", world.actor)
+	if panel.wall.passage_open or not (wide > narrow + 100 and narrow > sealed + 100):
+		failures += 1
 	print("Projection failures=",failures)
 	quit(int(failures > 0))
 
@@ -74,7 +96,7 @@ func image(label: String) -> Image:
 		failures += 1
 	return img
 
-func compare(label: String, member) -> void:
+func compare(label: String, member) -> int:
 	guard.cone_visible = false
 	var blank: Image = await image(label + "-off")
 	guard.cone_visible = true
@@ -112,3 +134,4 @@ func compare(label: String, member) -> void:
 	print(label, " samples=", samples, " visible=", visible, " hidden=",samples-visible," mismatch=",mismatch)
 	if mismatch or visible < 100 or samples-visible < 100:
 		failures += 1
+	return visible

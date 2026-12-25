@@ -229,7 +229,7 @@ func settings() -> void:
 	var controls := {}
 	for e in panel.entries:
 		controls[e.key] = e.control
-	check(panel.entries.size() == 121, "Controls " + str(panel.entries.size()))
+	check(panel.entries.size() == 124, "Controls " + str(panel.entries.size()))
 	var first: float = panel.wall_angle
 	place(actor, Vector3.ZERO)
 	controls.wall_angle.value = -35
