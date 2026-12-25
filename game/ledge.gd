@@ -6,6 +6,11 @@ extends StaticBody3D
 @onready var collider: CollisionShape3D = $Collision
 @onready var stone: MeshInstance3D = $Rock
 @onready var lip: StaticBody3D = $Lip
+signal terrain_changed
+
+func height_at(x: float) -> float:
+	return height if (x > edge if right_high else x < edge) else 0.0
+
 var height := 0.0:
 	set(value):
 		if value > 0 and not safe_edge(edge, actor.footprint_radius):
@@ -60,7 +65,8 @@ func _rebuild() -> void:
 			member.position.y = y
 			member.get_node("Kain").last = member.global_position
 			member.reset_physics_interpolation()
-	observer.position.y = height if right_high else 0.0
+	observer.position.y = height if side * (observer.position.x - edge) > 0 else 0.0
 	observer.set_shelf(height, edge, side)
 	observer.reset_physics_interpolation()
 	reset_physics_interpolation()
+	terrain_changed.emit()

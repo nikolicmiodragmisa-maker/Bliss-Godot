@@ -68,7 +68,7 @@ func run() -> void:
 		if DirAccess.dir_exists_absolute(folder) or DirAccess.make_dir_recursive_absolute(folder) != OK:
 			quit(2)
 			return
-	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	world = load("res://navigation.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	view = world.view
@@ -88,7 +88,7 @@ func run() -> void:
 	check(no_hover(), "No targets over Kain during grab")
 	screen._focus(true)
 	check(screen.dragging, "Duplicate focus notification")
-	tap(KEY_F3)
+	tap(KEY_F8)
 	var expected: Vector3 = view._anchor(start)
 	var movement := Vector2.ZERO
 	for i in 120:
@@ -175,7 +175,7 @@ func interruptions() -> void:
 	button(centre, false)
 	check(not screen.dragging, "Zero wait")
 	screen.release_ms = 100
-	tap(KEY_F3)
+	tap(KEY_F8)
 	check(not screen.show_mouse, "Diagnostics off")
 
 func selection_overlap() -> void:

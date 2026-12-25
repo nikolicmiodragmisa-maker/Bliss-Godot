@@ -87,7 +87,7 @@ func _run() -> void:
 	quit(int(failures > 0))
 
 func _rotated() -> void:
-	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	var world = load("res://navigation.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	await physics_frame

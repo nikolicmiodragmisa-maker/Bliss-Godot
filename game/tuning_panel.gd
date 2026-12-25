@@ -13,11 +13,15 @@ extends "res://tuning_ui.gd"
 @onready var masonry: MeshInstance3D = $"../Wall/Masonry"
 
 var passage_button: Button
+var course
+var _opening_course := false
 
 func _layout() -> void:
 	super._layout()
 	if passage_button:
 		passage_button.visible = not menu.visible and not drawer.visible and get_viewport().get_visible_rect().size.x >= 540
+	if course:
+		course.layout()
 
 func _show_passage() -> void:
 	_notice_until = 0
@@ -44,11 +48,9 @@ func _ready() -> void:
 	slider(unit, "turn_half_life", "Poluvreme okreta", 1, 1000, 1, "%.0f ms", 1000.0)
 	switch(get_parent(), "allow_sprint", "Sprint na dvoklik")
 
-	if get_parent().routed:
+	if get_parent().routed and not get_parent().course:
 		group("Prolaz")
-		switch(wall, "passage_open", "Otvoren prolaz   ·   F4")
-		slider(wall, "passage_width", "Širina otvora", 0.3, 2.3, 0.01, "%.2f m")
-		switch(wall, "span_map", "Zid do ivica mape")
+		passage_controls()
 		_label(current, "Poluprečnici su u grupi Krugovi na tlu.", MUTED, 12)
 	group("Percepcija")
 	slider(observer, "reach", "Domet vida", 0.1, 32, 0.1, "%.1f m")
@@ -127,27 +129,13 @@ func _ready() -> void:
 	slider(field, "double_click_metres", "Razmak na tlu", 0.05, 2, 0.05, "%.2f m")
 	slider($"../Destination", "duration", "Trajanje oznake", 0.1, 1.5, 0.05, "%.2f s")
 
-	group("Visoki zid")
-	switch(wall, "wall_on", "Zid i zaklon")
-	if get_parent().routed:
-		slider(wall, "wall_angle", "Ugao zida", -90, 90, 0.1, "%.1f°")
-	slider(wall, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
-	slider(wall, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
-	slider(wall, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
-	slider(wall, "wall_x", "Položaj X", 3, 14.5, 0.05, "%.2f m")
-	slider(wall, "wall_z", "Položaj Z", -5, 5, 0.05, "%.2f m")
+	if not get_parent().course:
+		group("Visoki zid")
+		wall_controls()
 
-	group("Stub i stena")
-	switch(cover, "column_on", "Stub")
-	slider(cover, "column_x", "Stub · X", 3, 14, 0.05, "%.2f m")
-	slider(cover, "column_z", "Stub · Z", -6, 6, 0.05, "%.2f m")
-	slider(cover, "column_height", "Visina stuba", 0.3, 6, 0.05, "%.2f m")
-	slider(cover, "column_radius", "Poluprečnik stuba", 0.2, 1.2, 0.01, "%.2f m")
-	switch(cover, "rock_on", "Stena")
-	slider(cover, "rock_x", "Stena · X", 3, 13, 0.05, "%.2f m")
-	slider(cover, "rock_z", "Stena · Z", -6, 6, 0.05, "%.2f m")
-	slider(cover, "rock_height", "Visina stene", 0.3, 6, 0.05, "%.2f m")
-	slider(cover, "rock_radius", "Veličina osnove", 0.4, 2, 0.01, "%.2f m")
+		group("Stub i stena")
+		column_controls()
+		rock_controls()
 
 	group("Visina i pogled")
 	switch(observer, "draw_rays", "Prikaži zrake do tela")
@@ -157,9 +145,8 @@ func _ready() -> void:
 	slider(observer.profile, "eye_offset", "Oči iznad zgloba glave", -0.1, 0.3, 0.01, "%.2f m")
 	slider(observer, "upward_deg", "Pogled nagore", 1, 89, 1, "%.0f°")
 	slider(observer, "downward_deg", "Pogled nadole", 1, 89, 1, "%.0f°")
-	slider(ledge, "height", "Visina litice", 0, 6, 0.05, "%.2f m")
-	switch(ledge, "right_high", "Izdigni desnu stranu")
-	slider(ledge, "edge", "Ivica litice X", 1, 14.5, 0.05, "%.2f m")
+	if not get_parent().course:
+		ledge_controls()
 
 	group("Ekran i ivice")
 	switch(screen, "fullscreen", "Ceo ekran   ·   F11")
@@ -180,11 +167,13 @@ func _ready() -> void:
 	group("Kamera · miš")
 	_label(current, "Srednji taster   ·   pomeranje", MUTED)
 	_label(current, "Alt + srednji   ·   rotacija i nagib", MUTED)
-	switch(screen, "capture_drag", "Prevlačenje bez ivice")
+	switch(screen, "capture_drag", "Bez ivice i sidra")
+	if get_parent().course:
+		slider(screen, "anchor_size", "Veličina sidra", 60, 180, 5, "%.0f %%", 100.0)
 	switch(screen, "grab_with_g", "Drži G umesto srednjeg")
 	slider(screen, "release_ms", "Spoji kratke prekide", 0, 250, 5, "%.0f ms")
-	switch(screen, "show_mouse", "Prati srednji taster   ·   F3")
-	slider(screen, "drag_gain", "Brzina prevlačenja", 10, 250, 5, "%.0f %%", 100.0)
+	switch(screen, "show_mouse", "Prati srednji taster   ·   F8")
+	slider(screen, "drag_gain", "Brzina bez sidra", 10, 250, 5, "%.0f %%", 100.0)
 	slider(screen, "orbit_gain", "Osetljivost okreta", 0.05, 1, 0.01, "%.2f °/px")
 	switch(screen, "invert_tilt", "Obrni smer nagiba")
 	slider(camera, "zoom_step", "Korak točkića", 1.02, 1.5, 0.01, "%.2f ×")
@@ -204,10 +193,95 @@ func _ready() -> void:
 	slider(field, "idle_interval", "Razmak provera poze", 1, 30, 1, "%.0f kor.")
 	slider(field, "wake_margin", "Rezerva uz domet", 0, 12, 0.1, "%.1f m")
 
+	if field.course:
+		course = preload("res://course_tools.gd").new()
+		add_child(course)
+		move_child(course, 0)
+		course.build(self)
+		_layout()
+
+func passage_controls() -> void:
+	switch(wall, "passage_open", "Otvoren prolaz   ·   F4")
+	slider(wall, "passage_width", "Širina otvora", 0.3, 2.3, 0.01, "%.2f m")
+	switch(wall, "span_map", "Zid do ivica mape")
+
+func wall_controls() -> void:
+	switch(wall, "wall_on", "Zid i zaklon")
+	if get_parent().routed:
+		slider(wall, "wall_angle", "Ugao zida", -90, 90, 0.1, "%.1f°")
+	slider(wall, "length_m", "Dužina", 0.5, 8, 0.05, "%.2f m")
+	slider(wall, "width_m", "Debljina", 0.1, 2, 0.01, "%.2f m")
+	slider(wall, "height_m", "Visina zida", 0, 12, 0.05, "%.2f m")
+	_position_controls(wall, "wall", 14.5, 5.0)
+
+func column_controls() -> void:
+	switch(cover, "column_on", "Stub")
+	slider(cover, "column_height", "Visina stuba", 0.3, 6, 0.05, "%.2f m")
+	slider(cover, "column_radius", "Poluprečnik stuba", 0.2, 1.2, 0.01, "%.2f m")
+	_position_controls(cover, "column", 14.0, 6.0)
+
+func rock_controls() -> void:
+	switch(cover, "rock_on", "Stena")
+	slider(cover, "rock_height", "Visina stene", 0.3, 6, 0.05, "%.2f m")
+	slider(cover, "rock_radius", "Veličina osnove", 0.4, 2, 0.01, "%.2f m")
+	_position_controls(cover, "rock", 13.0, 6.0)
+
+func ledge_controls() -> void:
+	slider(ledge, "height", "Visina litice", 0, 6, 0.05, "%.2f m")
+	switch(ledge, "right_high", "Izdigni desnu stranu")
+	slider(ledge, "edge", "Ivica litice X", 1, 14.5, 0.05, "%.2f m")
+
+func _position_controls(obj, prefix: String, max_x: float, max_z: float) -> void:
+	var min_x := 3.0
+	if get_parent().course:
+		min_x = -course.HALF
+		max_x = course.HALF
+		max_z = course.HALF
+	var label: String = "Položaj" if get_parent().course else {"wall":"Položaj", "column":"Stub ·", "rock":"Stena ·"}[prefix]
+	slider(obj, prefix + "_x", label + " X", min_x, max_x, 0.05, "%.2f m")
+	slider(obj, prefix + "_z", label + " Z", -max_z, max_z, 0.05, "%.2f m")
+
+func toggle_course() -> void:
+	_opening_course = not get_parent().editing
+	_show_panel(drawer if _opening_course else null)
+
+func toggle_panel() -> void:
+	if get_parent().editing:
+		_show_panel(drawer)
+	else:
+		super.toggle_panel()
+
+func _show_panel(active: Control) -> void:
+	if course:
+		screen.cancel_controls()
+		course.set_active(active == drawer and _opening_course)
+		_opening_course = false
+	super._show_panel(active)
+
+func _input(event: InputEvent) -> void:
+	if course and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F3 and not menu.visible:
+			toggle_course()
+			get_viewport().set_input_as_handled()
+			return
+		if get_parent().editing and event.keycode in [KEY_ESCAPE,KEY_DELETE]:
+			if event.keycode == KEY_DELETE:
+				course.remove_selected()
+			elif course.busy():
+				course.cancel()
+			else:
+				_close_drawer()
+			get_viewport().set_input_as_handled()
+			return
+	super._input(event)
+
 func _readout() -> void:
 	var fps := "%d FPS" % Engine.get_frames_per_second() if Engine.get_process_frames() > 60 else "BLISS"
 	status.text = ("%s     ·     %s" % [fps,
 		["Osmatranje", "Uočavanje", "Otkriven", "Gubitak kontakta"][observer.state]])
+	if get_parent().editing:
+		course.readout()
+		return
 	for e in entries:
 		if e.key == "sprint_speed_ratio":
 			e.label.text = ("Sprint   ·   %.2f m/s" % (unit.speed * unit.sprint_speed_ratio)).replace(".", ",")
@@ -246,6 +320,16 @@ var guard_scale: float:
 	set(value): observer.profile.scale_y = value
 
 func restore_defaults() -> void:
+	if course:
+		if get_parent().editing:
+			course.restore()
+		else:
+			for e in entries:
+				if not e.has("terrain"):
+					e.obj.set(e.key, e.initial)
+			camera.return_home()
+		_refresh()
+		return
 	# Restore the whole box before checking whether it can be enabled.
 	# Never move the actor to resolve an overlap.
 	wall_on = false

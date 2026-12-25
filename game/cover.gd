@@ -3,12 +3,15 @@ extends Node3D
 ## hull and the half-spaces of the projection. Rebuild only on edits.
 @onready var field = get_parent()
 @onready var observer = $"../Sentry"
+signal layout_changed
 var _shapes: Array[StaticBody3D] = []
-var _centres := [Vector3(11.8, 0, -0.60), Vector3(8.25, 0, -3.5)]
+@export var _centres: Array[Vector3] = [Vector3(11.8, 0, -0.60), Vector3(8.25, 0, -3.5)]
 var _heights := [2.6, 2.0]
 var _widths := [0.46, 1.22]
+@export var start_active := false
 var _active := [false, false]
 var _surfaces: Array[PackedVector3Array] = []
+var _footprints: Array[PackedVector3Array] = []
 
 var column_on: bool:
 	get: return _active[0]
@@ -77,6 +80,38 @@ func _ready() -> void:
 		node.hide()
 		add_child(node)
 		_shapes.append(node)
+		_footprints.append(_outline(k))
+	for k in 2:
+		if start_active:
+			_edit(k, true, _centres[k], _heights[k], _widths[k])
+
+func footprint(k: int) -> PackedVector3Array:
+	return _footprints[k]
+
+func _outline(k: int) -> PackedVector3Array:
+	var out: Array[Vector3] = []
+	if k == 0:
+		for i in 17:
+			out.append(Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16.0) * column_radius)
+	else:
+		for v in _surfaces[k]:
+			if v.y <= 0:
+				var p := Vector3(v.x,0,v.z)
+				if not out.has(p):
+					out.append(p)
+		out.sort_custom(func(a,b): return atan2(a.z,a.x) < atan2(b.z,b.x))
+		out.append(out[0])
+		for i in out.size():
+			out[i] *= rock_radius
+	return PackedVector3Array(out)
+
+func place(k: int, point: Vector3) -> void:
+	_edit(k, true, point, _heights[k], _widths[k])
+
+func resettle() -> void:
+	for k in 2:
+		if _active[k] and not is_equal_approx(_centres[k].y,field.ground_height(_centres[k].x)):
+			place(k,_centres[k])
 
 # Asymmetric, sloping top. Bottom vertices slightly staggered to keep
 # supporting triangles unambiguous, below grade at every corner.
@@ -112,6 +147,7 @@ func _near(a: Vector3, b: Vector3, distance: float) -> bool:
 	return Vector2(a.x - b.x, a.z - b.z).length() < distance
 
 func _edit(k: int, enabled: bool, centre: Vector3, height: float, width: float) -> void:
+	centre.y = field.ground_height(centre.x)
 	if enabled:
 		if _near(centre, observer.position, width + 0.4):
 			field.edit_rejected.emit("Prepreka je preblizu Razielu.")
@@ -120,10 +156,12 @@ func _edit(k: int, enabled: bool, centre: Vector3, height: float, width: float) 
 			if _near(centre, unit.position, width + unit.footprint_radius):
 				field.edit_rejected.emit("Pomeri lika dalje od prepreke.")
 				return
+	if not is_equal_approx(_widths[k],width):
+		_widths[k] = width
+		_footprints[k] = _outline(k)
 	_active[k] = enabled
 	_centres[k] = centre
 	_heights[k] = height
-	_widths[k] = width
 	var node := _shapes[k]
 	node.visible = enabled
 	node.get_node("Solid").disabled = not enabled
@@ -161,6 +199,7 @@ func _edit(k: int, enabled: bool, centre: Vector3, height: float, width: float) 
 	node.force_update_transform()
 	field.navigation.changed()
 	_upload()
+	layout_changed.emit()
 
 func _upload() -> void:
 	var planes: Array[PackedVector4Array] = []

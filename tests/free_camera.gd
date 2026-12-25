@@ -66,7 +66,7 @@ func run() -> void:
 		if DirAccess.dir_exists_absolute(folder) or DirAccess.make_dir_recursive_absolute(folder) != OK:
 			quit(2)
 			return
-	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	world = load("res://navigation.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	cam = world.view
@@ -79,7 +79,7 @@ func run() -> void:
 	size = root.get_visible_rect().size
 	middle = size * 0.5
 	home = cam.global_transform
-	check(not screen._native and screen.capture_drag, "External test is isolated")
+	check(not screen._native and not screen.capture_drag, "External test is isolated")
 	check(absf(cam.yaw_deg) < 0.001 and absf(cam.tilt_deg - 56) < 0.001 and absf(panel.wall_angle - 40) < 0.001, "Default camera and building angles")
 	await drag()
 	await rotate()

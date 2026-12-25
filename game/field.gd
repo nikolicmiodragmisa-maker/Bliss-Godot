@@ -9,6 +9,8 @@ signal edit_rejected(message: String)
 
 var navigation := WalkSpace.new()
 @export var routed := false
+@export var course := false
+var editing := false
 var pick_solids := true
 var _last_marker: Vector3
 var show_slots := true
@@ -117,8 +119,11 @@ func _ready() -> void:
 	actor.movement_changed.connect(_sync_movement)
 	if routed:
 		$Wall.layout_changed.connect(_wall_changed)
+		$Cover.layout_changed.connect(_wall_changed)
 		navigation.configure([$Wall/Collision, $Wall/Second, $Cover/Column/Solid,
 			$Cover/Boulder/Solid, $Ledge/Lip/Collision], [$Wall])
+	if course:
+		$Ledge.terrain_changed.connect(_resettle)
 	if has_node("Exposure"):
 		$Exposure.watch(actor)
 	members.append(actor)
@@ -126,6 +131,16 @@ func _ready() -> void:
 	_select(true)
 	$View/Screen.drag_started.connect(cancel_drag)
 	get_window().focus_exited.connect(cancel_drag)
+
+func ground_height(x: float) -> float:
+	return $Ledge.height_at(x) if course else 0.0
+
+func _resettle() -> void:
+	# The centre of the footprint determines the support of each rigid prop.
+	if $Wall.visible:
+		$Wall.place($Wall.position)
+	$Cover.resettle()
+	_wall_changed()
 
 func radius_fits(point: Vector3, radius: float, report := true) -> bool:
 	var message := ""
@@ -140,7 +155,7 @@ func radius_fits(point: Vector3, radius: float, report := true) -> bool:
 	return message.is_empty()
 
 func _partner_start() -> Vector3:
-	var z := 2.1 if actor.position.z < 1.0 else -2.1
+	var z := -2.1 if course or actor.position.z >= 1.0 else 2.1
 	for point in [Vector3(0,0,z), Vector3(0,0,-z)]:
 		if radius_fits(point, partner_radius, false) and Vector2(actor.position.x, actor.position.z - point.z).length() >= partner_radius + actor.footprint_radius:
 			return point
@@ -240,6 +255,8 @@ func _input(event: InputEvent) -> void:
 			cancel_drag()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if editing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		return
 	if event is InputEventMouseMotion and _dragging:
 		var rect := Rect2(_start, event.position - _start).abs()
 		box.position = rect.position

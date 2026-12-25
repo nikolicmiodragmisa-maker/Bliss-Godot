@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://navigation.tscn" id="base"]
+
+[node name="Course" instance=ExtResource("base")]
+course = true
+
+[node name="View" parent="." index="1"]
+position = Vector3(6.051751100639927, 17.35, 5.775837883476338)
+frame_size = Vector2(23.6, 13.275)
+
+[node name="Unit" parent="." index="3"]
+rotation = Vector3(0, -0.8726646, 0)
+
+[node name="Sentry" parent="." index="7"]
+position = Vector3(12.103502201279854, 0, -10.156044233047322)
+rotation = Vector3(0, 2.268928, 0)
+
+[node name="Wall" parent="." index="8"]
+position = Vector3(8.003502201279854, 1.4, -6.056044233047322)
+rotation = Vector3(0, 0.78539816, 0)
+
+[node name="Cover" parent="." index="10"]
+_centres = Array[Vector3]([Vector3(4.6, 0, -6.65), Vector3(8.4, 0, -2.6)])
+start_active = true

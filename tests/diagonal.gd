@@ -114,7 +114,7 @@ func run() -> void:
 		if DirAccess.dir_exists_absolute(folder) or DirAccess.make_dir_recursive_absolute(folder) != OK:
 			quit(2)
 			return
-	field = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	field = load("res://navigation.tscn").instantiate()
 	root.add_child(field)
 	current_scene = field
 	panel = field.get_node("Parameters")

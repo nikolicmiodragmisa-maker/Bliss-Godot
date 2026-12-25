@@ -58,6 +58,17 @@ var span_map: bool:
 	get: return _span
 	set(value): _edit(_size, position, rotation.y, _enabled, _open, _gap, value)
 
+func extents_at(p: Vector3) -> Vector2:
+	if span_map:
+		return Vector2(-_edge(p, -basis.z), _edge(p, basis.z))
+	return Vector2(-length_m * 0.5, length_m * 0.5)
+
+func place(point: Vector3) -> void:
+	var size := _size
+	if size.y <= 0:
+		size.y = 2.8
+	_edit(size, point, rotation.y, true)
+
 func toggle_passage() -> void:
 	if not visible:
 		get_parent().edit_rejected.emit("Zid je isključen.")
@@ -97,7 +108,7 @@ func _edge(p: Vector3, direction: Vector3) -> float:
 func _edit(size: Vector3, center := position, yaw := rotation.y, enabled := _enabled,
 		opened := _open, gap := _gap, span := _span) -> void:
 	var active := enabled and size.y > 0
-	center.y = maxf(size.y, 0.05) * 0.5
+	center.y = get_parent().ground_height(center.x) + maxf(size.y, 0.05) * 0.5
 	var pose := Transform3D(Basis(Vector3.UP, yaw), center)
 	var lo := -_edge(center, -pose.basis.z) if span else -size.z * 0.5
 	var hi := _edge(center, pose.basis.z) if span else size.z * 0.5
@@ -143,7 +154,7 @@ func _set_part(body: CollisionShape3D, skirt: CollisionShape3D, art: MeshInstanc
 	art.material_override.set_shader_parameter("courses", maxf(1.0, roundf(size.z * 1.2)))
 	var base_height: float = skirt.shape.size.y
 	skirt.shape.size = Vector3(size.x, base_height, size.z)
-	skirt.position = body.position + Vector3.UP * (base_height * 0.5 - position.y)
+	skirt.position = body.position + Vector3.UP * ((base_height - maxf(height_m,0.05)) * 0.5)
 	skirt.disabled = not active or height_m >= base_height
 	body.force_update_transform()
 	skirt.force_update_transform()

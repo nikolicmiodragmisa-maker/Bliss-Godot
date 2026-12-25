@@ -91,7 +91,7 @@ func run() -> void:
 			return
 	else:
 		root.size = Vector2i(1280,720)
-	field = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	field = load("res://navigation.tscn").instantiate()
 	root.add_child(field)
 	current_scene = field
 	panel = field.get_node("Parameters")

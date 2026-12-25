@@ -17,7 +17,7 @@ func run() -> void:
 		quit(2)
 		return
 	out.store_line("case,batch,sample,usec")
-	var world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	var world = load("res://navigation.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	if args.size() == 2:

@@ -14,6 +14,9 @@ const RAIL := Color("364954")
 @onready var menu_tab := Button.new()
 @onready var groups := VBoxContainer.new()
 @onready var scroll := ScrollContainer.new()
+var heading_label: Label
+var close_button: Button
+var reset_button: Button
 var footer: Label
 var status: Label
 var entries: Array[Dictionary] = []
@@ -77,17 +80,23 @@ func build() -> void:
 	layout.add_theme_constant_override("separation", 9)
 	drawer.add_child(layout)
 	var header := _row(layout)
-	_label(header, "Parametri", LABEL, 21).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(header, " F2   × ", GOLD).pressed.connect(toggle_panel)
+	heading_label = _label(header, "Parametri", LABEL, 21)
+	heading_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_button = _button(header, " F2   × ", GOLD)
+	close_button.pressed.connect(_close_drawer)
 	status = _label(layout, "", MINT, 13)
 	layout.add_child(scroll)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	groups.add_theme_constant_override("separation", 4)
 	groups.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(groups)
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(pages)
+	pages.add_child(groups)
 	footer = _label(layout, "", MUTED, 12)
-	_button(layout, "Vrati početne vrednosti", GOLD).pressed.connect(restore_defaults)
+	reset_button = _button(layout, "Vrati početne vrednosti", GOLD)
+	reset_button.pressed.connect(restore_defaults)
 	add_child(menu)
 	add_child(menu_tab)
 	_style(menu_tab, "  Meni    F1  ", GOLD, 15)
@@ -113,6 +122,9 @@ func _layout() -> void:
 
 func toggle_menu() -> void:
 	_show_panel(null if menu.visible else menu)
+
+func _close_drawer() -> void:
+	_show_panel(null)
 
 func toggle_panel() -> void:
 	_show_panel(null if drawer.visible else drawer)

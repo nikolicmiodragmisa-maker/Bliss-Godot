@@ -13,7 +13,7 @@ func check(ok: bool, detail: String) -> void:
 		printerr("FAIL ", detail)
 
 func run() -> void:
-	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
+	var scene: PackedScene = load("res://navigation.tscn")
 	var field = scene.instantiate()
 	root.add_child(field)
 	current_scene = field

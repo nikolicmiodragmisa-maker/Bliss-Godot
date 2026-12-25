@@ -2,8 +2,8 @@ config_version=5
 
 [application]
 
-config/name="Bliss - Camera 04"
-run/main_scene="res://navigation.tscn"
+config/name="Bliss - Poligon 01"
+run/main_scene="res://course.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]

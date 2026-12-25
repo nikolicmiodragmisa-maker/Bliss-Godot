@@ -61,7 +61,7 @@ func sample(from: Vector3, target: Vector3) -> void:
 		t.origin = point
 
 func run() -> void:
-	field = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	field = load("res://navigation.tscn").instantiate()
 	root.add_child(field)
 	current_scene = field
 	wall = field.get_node("Wall")

@@ -38,7 +38,12 @@ var _velocity := Vector2.ZERO
 var drag_gain := 1.0
 var orbit_gain := 0.32
 var invert_tilt := false
-var capture_drag := true
+var capture_drag := false
+var anchor_size := 1.0
+@onready var _grip := preload("res://grip.gd").new()
+var _ray: PhysicsRayQueryParameters3D
+var anchor: Vector3
+var _returned := Vector2(-1,-1)
 var grab_with_g := true
 var release_ms := 100
 var show_mouse := false
@@ -68,6 +73,12 @@ const VIEW_KEYS := [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_Q, KEY_E,
 	KEY_PAGEUP, KEY_PAGEDOWN, KEY_MINUS, KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_KP_SUBTRACT]
 
 func _ready() -> void:
+	var overlay := CanvasLayer.new()
+	overlay.layer = 50
+	add_child(overlay)
+	overlay.add_child(_grip)
+	_grip.hide()
+	set_physics_process(false)
 	var window := get_window()
 	fullscreen = window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 	_native = DisplayServer.get_name() != "headless" and get_tree().get_script() == null
@@ -98,6 +109,8 @@ func _sync_cursor() -> void:
 	if _native:
 		if _captured:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif _grip.visible and _focused:
+			Input.mouse_mode = Input.MOUSE_MODE_CONFINED_HIDDEN
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CONFINED if confine and _focused else Input.MOUSE_MODE_VISIBLE
 
@@ -125,14 +138,44 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _begin_drag(pixel: Vector2, orbit: bool, keyboard: bool) -> void:
 	cancel_pan()
-	_last = pixel
+	_last = _limit_pixel(pixel)
 	_orbiting = orbit
 	_key_drag = keyboard
 	dragging = true
 	_captured = _native and capture_drag
 	_moves = 0
+	if not _captured and not orbit:
+		# All points on this orthographic ray have the same pixel displacement.
+		# Use the ground immediately, then resolve the actual surface once.
+		anchor = _view._anchor(_last)
+		_ray = _view.ray_at(_last, 1 | 4)
+		set_physics_process(_ray != null)
+		_grip.position = _last
+		_grip.scale = Vector2.ONE * anchor_size
+		_grip.show()
 	drag_started.emit()
 	_sync_cursor()
+
+func _physics_process(_dt: float) -> void:
+	set_physics_process(false)
+	var hit: Dictionary = _view.get_world_3d().direct_space_state.intersect_ray(_ray)
+	_ray = null
+	if not _captured and not hit.is_empty():
+		anchor = hit.position
+		_align()
+
+func _align() -> void:
+	var error: Vector2 = _last - _view.unproject_position(anchor)
+	if not error.is_zero_approx():
+		_view.drag_floor(error)
+	var actual: Vector2 = _view.unproject_position(anchor)
+	if actual.distance_squared_to(_last) > 0.0001:
+		# At a map limit the camera can no longer translate. Consume only
+		# the blocked part so the first pixel back moves the camera again.
+		anchor += _view._anchor(_last) - _view._anchor(actual)
+		set_physics_process(false)
+		_ray = null
+	_grip.position = _last
 
 func _window_middle() -> bool:
 	# On Windows the display server queries the window's GetKeyState.
@@ -169,10 +212,27 @@ func _drag(delta: Vector2) -> void:
 	else:
 		_view.drag_floor(delta * drag_gain)
 
+func _absolute(pixel: Vector2) -> void:
+	var before := _last
+	_last = _limit_pixel(pixel)
+	if _last == before:
+		return
+	if _orbiting:
+		_drag(_last - before)
+	else:
+		_moves += 1
+		_align()
+
 func _release(reason := "Prekinuto") -> void:
 	if not dragging:
 		return
 	_status = reason
+	set_physics_process(false)
+	_ray = null
+	if _grip.visible:
+		_grip.hide()
+		_sync_cursor()
+	_returned = _last
 	dragging = false
 	_key_drag = false
 	_up_at = -1
@@ -201,9 +261,12 @@ func _reconcile(pressed: bool, now: int) -> void:
 		if _up_at >= 0:
 			_up_at = -1
 			_bridged += 1
-			_drag(_pending_motion)
+			if _captured:
+				_drag(_pending_motion)
+			else:
+				_absolute(_last + _pending_motion)
 			_pending_motion = Vector2.ZERO
-	elif not _captured or release_ms == 0 or (_up_at >= 0 and now - _up_at >= release_ms):
+	elif (not _captured and not _middle_state.is_valid()) or release_ms == 0 or (_up_at >= 0 and now - _up_at >= release_ms):
 		_finish_drag()
 	elif _up_at < 0:
 		_up_at = now
@@ -212,8 +275,11 @@ func _drag_input(event: InputEventMouse) -> bool:
 	var now := Time.get_ticks_msec()
 	if event is InputEventMouseMotion:
 		if not _captured:
-			_drag(event.position - _last)
-			_last = event.position
+			if _up_at >= 0:
+				_pending_motion = _limit_pixel(event.position) - _last
+				_reconcile(_still_down(), now)
+			else:
+				_absolute(event.position)
 		elif _up_at >= 0:
 			_pending_motion += event.relative
 			_reconcile(_still_down(), now)
@@ -229,17 +295,20 @@ func _drag_input(event: InputEventMouse) -> bool:
 		if not middle or event.alt_pressed != _orbiting or now - _up_at >= release_ms:
 			# Deliver a distinct click at the restored cursor, including a new
 			# grab between frames or a switch from panning to orbiting.
+			if _captured:
+				event.position = _limit_pixel(_last + _pending_motion)
 			_finish_drag()
-			event.position = _last
 			return false
 	if not middle:
 		return event.pressed
 	if event.canceled:
 		_release()
 		return true
-	if not _captured and not event.pressed:
-		_drag(event.position - _last)
-		_last = event.position
+	if not _captured:
+		if _up_at >= 0:
+			_pending_motion = _limit_pixel(event.position) - _last
+		elif not event.pressed:
+			_absolute(event.position)
 	_reconcile(event.pressed or _still_down(), now)
 	return true
 
@@ -292,7 +361,7 @@ func _input(event: InputEvent) -> void:
 			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_F3:
+			KEY_F8:
 				show_mouse = not show_mouse
 			KEY_F11:
 				fullscreen = not fullscreen
@@ -312,6 +381,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index != MOUSE_BUTTON_RIGHT:
 		cancel_pan()
 	elif event is InputEventMouseMotion:
+		if _returned.x >= 0:
+			if event.position.distance_squared_to(_returned) <= 1.0:
+				return
+			_returned = Vector2(-1,-1)
 		if not _focused or panel_open or not edge_scroll or event.button_mask & ~MOUSE_BUTTON_MASK_RIGHT:
 			cancel_pan()
 			return

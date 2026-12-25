@@ -134,14 +134,14 @@ func _physics_process(_dt: float) -> void:
 	_mouse_info = screen.mouse_readout() if screen.show_mouse else ""
 	for member in _rings:
 		_rings[member].visible = not _markers.is_empty() and member in field.selected
-	var paint := [field.show_party, field.show_initials, field.actor in field.selected, field.partner in field.selected,
+	var paint := [field.editing, field.show_party, field.show_initials, field.actor in field.selected, field.partner in field.selected,
 		get_viewport_rect().size, field.view.right_inset, _pixel, result.duplicate(), _markers, _issues, _lines, field.selected.duplicate(), _mouse_info]
 	if paint != _paint:
 		_paint = paint
 		queue_redraw()
 
 func _inspect() -> void:
-	if screen.dragging or screen.menu_open or field.selected.is_empty() or field._dragging:
+	if field.editing or screen.dragging or screen.menu_open or field.selected.is_empty() or field._dragging:
 		return
 	var pixel := pointer
 	if pixel.x < 0 or get_viewport().gui_get_hovered_control():
@@ -241,7 +241,7 @@ func _draw() -> void:
 		var origin := p + Vector2(-4.5, 4.5)
 		draw_string_outline(font, origin, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, INK)
 		_text(origin, glyph, ink, 13)
-	if field.show_party and bounds.x >= 362:
+	if field.show_party and not field.editing and bounds.x >= 362:
 		var y := bounds.y - 50
 		var x := 14.0
 		for i in 3:

@@ -51,7 +51,7 @@ func _run() -> void:
 	folder = args[0]
 	if args.size() > 1:
 		_check("%dx%d" % [root.size.x, root.size.y] == args[1], "Requested resolution")
-	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	world = load("res://navigation.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	panel = world.get_node("Parameters")
